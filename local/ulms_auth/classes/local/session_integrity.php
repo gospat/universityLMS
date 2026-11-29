@@ -37,15 +37,20 @@ defined('MOODLE_INTERNAL') || die();
  *                  authenticated user. The identity cannot be trusted, so the
  *                  session is terminated through Moodle's own session manager
  *                  and the request continues as an anonymous guest, forcing
- *                  re-authentication.
+ *                  re-authentication. If that native termination cannot
+ *                  complete, the previous persisted session is deleted through
+ *                  the same manager; if even that cannot be confirmed the
+ *                  request is aborted rather than continued with an uncertain
+ *                  authentication state.
  *
  * Only the session *container* is ever considered. The $USER object is never
- * rebuilt or repaired: the sole exception is the fail-closed fallback inside
- * invalidation, which strips an untrusted identity to anonymous if the native
- * termination itself cannot complete. This class deliberately reads no query
- * string, cookie, session id, token or launch parameter, and it depends on
- * Moodle only through $CFG and \core\session\manager so that it can be unit
- * tested without a live session or a database.
+ * rebuilt or repaired: the sole exception is the fail-closed invalidation path,
+ * which reduces an untrusted identity to anonymous when the native termination
+ * cannot complete. This class deliberately reads no query string, cookie, token,
+ * launch parameter or credential; the only session value it reads is the current
+ * session id that Moodle's own manager needs to delete the persisted record, and
+ * it depends on Moodle only through $CFG and \core\session\manager so that it can
+ * be unit tested without a live session or a database.
  *
  * @package    local_ulms_auth
  * @copyright  2026 Bells University of Technology
@@ -138,8 +143,9 @@ final class session_integrity {
      * replaced with an empty one. A malformed container that claims an
      * authenticated user is terminated through Moodle's session manager. Every
      * non-healthy outcome is logged with the ULMS-SESSION-GUARD marker, and the
-     * request target is reduced to its path so that no query string, session
-     * key, token or launch parameter can ever reach the log.
+     * request target is reduced to a log-safe value so that no query string,
+     * session key, token, launch parameter or credential carried in the path can
+     * ever reach the log.
      *
      * @param callable|null $terminator Session terminator, injectable for testing.
      *                                  Defaults to \core\session\manager::terminate_current().
@@ -177,12 +183,12 @@ final class session_integrity {
      * The output never contains the query string, cookies, session ids,
      * authentication tokens, LTI launch parameters or passwords; only the
      * applied action, the container's type, whether an identity was claimed and
-     * the request path are recorded.
+     * the log-safe request target are recorded.
      *
      * @param string      $action     The applied action.
      * @param mixed       $container  The raw container value (only its type is logged).
      * @param mixed       $user       The raw session user (only the claim is logged).
-     * @param string|null $requesturi Raw request URI, reduced to its path.
+     * @param string|null $requesturi Raw request URI, reduced to a log-safe target.
      * @return string
      */
     public static function describe(string $action, $container, $user, ?string $requesturi = null): string {
@@ -193,10 +199,18 @@ final class session_integrity {
     }
 
     /**
-     * Reduce a request URI to its path, dropping the query string and fragment.
+     * Reduce a request URI to a value that is safe to write to a log.
+     *
+     * The query string and fragment are always dropped. A secret can also be
+     * carried in the path itself - for example a token or an authorisation code
+     * used as a URL segment - so the path is only recorded when it is a plain
+     * Moodle script path: every segment a short, simple identifier and the last
+     * segment a .php file. Anything else, which is where an embedded credential
+     * or token is most likely to appear, becomes the literal "redacted". The log
+     * line can therefore never contain a secret, whatever a caller passes.
      *
      * @param string|null $requesturi Raw request URI.
-     * @return string The path, or "unknown" when it cannot be determined.
+     * @return string The log-safe target, or "unknown"/"redacted".
      */
     public static function sanitise_request_target(?string $requesturi): string {
         if ($requesturi === null || $requesturi === '') {
@@ -204,14 +218,22 @@ final class session_integrity {
         }
 
         $path = parse_url($requesturi, PHP_URL_PATH);
-        if (!is_string($path) || $path === '') {
+        if (!is_string($path) || $path === '' || $path[0] !== '/') {
             return 'unknown';
         }
 
         // Belt and braces: nothing after a query or fragment delimiter may survive.
         $path = substr($path, 0, strcspn($path, "?#"));
 
-        return $path === '' ? 'unknown' : $path;
+        if ($path === '' || strlen($path) > 100) {
+            return 'redacted';
+        }
+
+        if (!preg_match('#^/(?:[A-Za-z0-9_.-]{1,20}/)*[A-Za-z0-9_]{1,20}\.php$#', $path)) {
+            return 'redacted';
+        }
+
+        return $path;
     }
 
     /**
@@ -225,29 +247,102 @@ final class session_integrity {
     }
 
     /**
-     * Terminate the current session, falling back to stripping the untrusted
-     * identity when the native session manager cannot complete the termination.
+     * Terminate the current session so the previous persisted record can never
+     * be reused, then continue as an anonymous guest that must re-authenticate.
+     *
+     * Moodle's own \core\session\manager::terminate_current() runs first; it
+     * regenerates the session id, deletes the persisted record and rebuilds an
+     * empty session. If that call does not complete, the previous persisted
+     * record is deleted directly through the same manager - the exact step
+     * terminate_current() performs for that purpose. If even that cannot be
+     * confirmed, the request is stopped rather than allowed to continue with an
+     * uncertain authentication state.
      *
      * The fallback is part of invalidation, not of repair: it never attempts to
      * rebuild the $USER object, it only removes an identity that could not be
-     * trusted so the request proceeds as an anonymous guest.
+     * trusted.
      *
-     * @param callable|null $terminator
+     * @param callable|null $terminator Session terminator, injectable for testing.
      * @return void
      */
     private static function terminate(?callable $terminator): void {
+        $terminator = $terminator ?? [\core\session\manager::class, 'terminate_current'];
+
+        // The id of the session that must not survive this request, captured
+        // before the terminator runs so a partial failure cannot make the
+        // fallback delete the wrong record.
+        $previoussid = session_id();
+
         try {
-            $terminator = $terminator ?? [\core\session\manager::class, 'terminate_current'];
             $terminator();
+            return;
         } catch (\Throwable $e) {
-            $GLOBALS['SESSION'] = new \stdClass();
-            $GLOBALS['USER'] = new \stdClass();
-            $GLOBALS['USER']->id = 0;
-            if (is_array($GLOBALS['_SESSION'] ?? null)) {
-                $_SESSION['SESSION'] =& $GLOBALS['SESSION'];
-                $_SESSION['USER'] =& $GLOBALS['USER'];
-            }
+            // The native terminator did not complete. Fall through to the direct
+            // deletion of the persisted session below.
         }
+
+        if (self::invalidate_persisted_session($previoussid)) {
+            \core\session\manager::init_empty_session();
+            return;
+        }
+
+        self::fail_closed();
+    }
+
+    /**
+     * Delete the persisted session through Moodle's own session manager.
+     *
+     * This mirrors the record-removal step \core\session\manager::terminate_current()
+     * performs: regenerate the session id when the session is active, then ask
+     * the manager to destroy the given id. It is only the fallback for the case
+     * where terminate_current() itself could not run. The manager reports true
+     * once no record with that id remains, so a true result proves the previous
+     * session cannot be reused.
+     *
+     * @param mixed $previoussid The session id captured before termination was attempted.
+     * @return bool True only when the manager confirmed the deletion.
+     */
+    private static function invalidate_persisted_session($previoussid): bool {
+        try {
+            if (!is_string($previoussid) || $previoussid === '') {
+                // Without the id of the session that was current when
+                // invalidation started there is no record whose deletion can be
+                // confirmed, so the invalidation is not proven.
+                return false;
+            }
+
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_regenerate_id(true);
+            }
+
+            return \core\session\manager::destroy($previoussid) === true;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Stop the request after reducing the in-memory identity to anonymous.
+     *
+     * Reached only when the previous persisted session could neither be
+     * terminated nor deleted. Continuing would use an identity that cannot be
+     * trusted, so a \core\session\exception is raised for Moodle's own handler -
+     * the same exception Moodle raises on an unrecoverable session error. The
+     * identity is reduced to anonymous first so nothing downstream can read the
+     * untrusted claim.
+     *
+     * @return void
+     * @throws \core\session\exception Always.
+     */
+    private static function fail_closed(): void {
+        self::install_empty_container();
+        $GLOBALS['USER'] = new \stdClass();
+        $GLOBALS['USER']->id = 0;
+        if (is_array($GLOBALS['_SESSION'] ?? null)) {
+            $_SESSION['USER'] =& $GLOBALS['USER'];
+        }
+
+        throw new \core\session\exception('sessionerroruser2', 'error');
     }
 
     /**

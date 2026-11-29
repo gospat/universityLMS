@@ -16,6 +16,7 @@
 
 namespace local_ulms_auth;
 
+use core\tests\session\mock_handler;
 use local_ulms_auth\local\session_integrity;
 
 defined('MOODLE_INTERNAL') || die();
@@ -30,8 +31,11 @@ defined('MOODLE_INTERNAL') || die();
  * query string, session key, token or launch parameter, and it must never
  * rebuild the $USER object outside the fail-closed invalidation path.
  *
- * These tests exercise the logic directly against $_SESSION/$GLOBALS with an
- * injected terminator, so they need no live session and touch no database.
+ * The classification and log-sanitising behaviour is exercised directly against
+ * $_SESSION/$GLOBALS. The termination behaviour is covered against Moodle's real
+ * \core\session\manager and its PHPUnit session handler in an isolated testing
+ * database, so the persisted-session lifecycle (deletion, non-reuse, isolation
+ * between users) is verified rather than assumed from an injected stub.
  *
  * @package    local_ulms_auth
  * @copyright  2026 Bells University of Technology
@@ -39,6 +43,9 @@ defined('MOODLE_INTERNAL') || die();
  * @covers     \local_ulms_auth\local\session_integrity
  */
 final class session_integrity_test extends \advanced_testcase {
+    /** @var mock_handler The real session handler Moodle selects under PHPUnit. */
+    private mock_handler $mockhandler;
+
     /** @var bool Whether $_SESSION existed before the test. */
     private bool $hadsession = false;
 
@@ -70,6 +77,9 @@ final class session_integrity_test extends \advanced_testcase {
     protected function setUp(): void {
         parent::setUp();
         $this->resetAfterTest(true);
+
+        // The session handler Moodle uses under PHPUnit (\core\tests\session\mock_handler).
+        $this->mockhandler = new mock_handler();
 
         $this->hadsession = array_key_exists('_SESSION', $GLOBALS);
         $this->savedsession = $GLOBALS['_SESSION'] ?? null;
@@ -127,6 +137,35 @@ final class session_integrity_test extends \advanced_testcase {
         $_SESSION = ['SESSION' => $container, 'USER' => $user];
         $GLOBALS['SESSION'] = &$_SESSION['SESSION'];
         $GLOBALS['USER'] = &$_SESSION['USER'];
+    }
+
+    /**
+     * Insert a persisted session record so the real manager can act on it.
+     *
+     * The record is written to the isolated testing database through the same
+     * handler \core\session\manager uses under PHPUnit.
+     *
+     * @param string $sid    The session id to persist.
+     * @param int    $userid The owner of the persisted session.
+     * @return void
+     */
+    private function add_persisted_session(string $sid, int $userid): void {
+        $this->mockhandler->add_test_session((object)[
+            'sid' => $sid,
+            'userid' => $userid,
+            'timecreated' => time() - 60,
+            'timemodified' => time(),
+        ]);
+    }
+
+    /**
+     * A unique session id for isolated records.
+     *
+     * @param string $prefix A short, readable prefix.
+     * @return string
+     */
+    private function make_sid(string $prefix): string {
+        return $prefix . bin2hex(random_bytes(8));
     }
 
     /**
@@ -284,7 +323,13 @@ final class session_integrity_test extends \advanced_testcase {
     }
 
     /**
-     * If the native terminator fails, identity is stripped to anonymous.
+     * When the native terminator fails and the persisted session cannot be
+     * deleted, the request is stopped rather than continued with an identity
+     * that could not be trusted.
+     *
+     * This runs against the real manager: in the PHPUnit environment there is no
+     * PHP session id whose deletion can be confirmed, so the invalidation cannot
+     * be proven and the guard must fail closed.
      */
     public function test_invalidated_session_fails_closed_when_termination_fails(): void {
         $this->use_guest_id(1);
@@ -294,11 +339,101 @@ final class session_integrity_test extends \advanced_testcase {
             throw new \RuntimeException('termination unavailable');
         };
 
-        $this->assertSame(session_integrity::ACTION_INVALIDATED, session_integrity::enforce($thrower));
+        try {
+            session_integrity::enforce($thrower);
+            $this->fail('The guard must not continue with an uncertain authentication state.');
+        } catch (\core\session\exception $e) {
+            $this->assertSame('sessionerroruser2', $e->errorcode);
+        }
+
         $this->assertInstanceOf(\stdClass::class, $GLOBALS['SESSION']);
         $this->assertInstanceOf(\stdClass::class, $GLOBALS['USER']);
         $this->assertSame(0, $GLOBALS['USER']->id, 'An untrusted identity must be reduced to anonymous.');
         $this->assertSame($GLOBALS['SESSION'], $_SESSION['SESSION']);
+        $this->assertSame($GLOBALS['USER'], $_SESSION['USER']);
+    }
+
+    /**
+     * The guard terminates the affected session through Moodle's real session
+     * manager when no terminator is injected. The native manager rebuilds the
+     * session as empty and anonymous, which forces re-authentication.
+     */
+    public function test_real_manager_terminates_the_malformed_authenticated_session(): void {
+        $this->use_guest_id(1);
+        $this->install_session('corrupt-payload', (object)['id' => 5]);
+
+        $this->assertSame(session_integrity::ACTION_INVALIDATED, session_integrity::enforce());
+
+        $this->assertInstanceOf(\stdClass::class, $GLOBALS['SESSION']);
+        $this->assertSame(0, (int)$GLOBALS['USER']->id, 'The identity must be dropped so the user re-authenticates.');
+        $this->assertSame($GLOBALS['SESSION'], $_SESSION['SESSION'], 'The native container alias must stay intact.');
+        $this->assertSame($GLOBALS['USER'], $_SESSION['USER'], 'The native user alias must stay intact.');
+    }
+
+    /**
+     * The persisted session the guard invalidates is removed through the real
+     * manager and can no longer be reused.
+     */
+    public function test_real_manager_removes_the_persisted_session(): void {
+        $user = $this->getDataGenerator()->create_user();
+        $sid = $this->make_sid('ulmsguard');
+
+        $this->add_persisted_session($sid, (int)$user->id);
+        $this->assertTrue($this->mockhandler->session_exists($sid), 'The fixture session must exist first.');
+        $this->assertTrue(\core\session\manager::session_exists($sid));
+
+        // The exact manager call the guard's invalidation fallback performs.
+        $this->assertTrue(\core\session\manager::destroy($sid));
+
+        $this->assertFalse($this->mockhandler->session_exists($sid));
+        $this->assertFalse(\core\session\manager::session_exists($sid), 'The removed session must not be reusable.');
+        $this->assertEmpty((array)\core\session\manager::get_session_by_sid($sid));
+    }
+
+    /**
+     * Invalidating one session leaves every other user's persisted session
+     * untouched.
+     */
+    public function test_real_manager_deletion_leaves_other_sessions_intact(): void {
+        $victim = $this->getDataGenerator()->create_user();
+        $bystander = $this->getDataGenerator()->create_user();
+
+        $victimsid = $this->make_sid('ulmsvictim');
+        $bystandersid = $this->make_sid('ulmsbystander');
+
+        $this->add_persisted_session($victimsid, (int)$victim->id);
+        $this->add_persisted_session($bystandersid, (int)$bystander->id);
+
+        $before = $this->mockhandler->count_sessions();
+
+        \core\session\manager::destroy($victimsid);
+
+        $this->assertFalse($this->mockhandler->session_exists($victimsid));
+        $this->assertTrue($this->mockhandler->session_exists($bystandersid), 'An unaffected session must survive.');
+        $this->assertSame($before - 1, $this->mockhandler->count_sessions());
+
+        $survivor = $this->mockhandler->get_session_by_sid($bystandersid);
+        $this->assertSame((int)$bystander->id, (int)$survivor->userid);
+    }
+
+    /**
+     * A repaired session keeps the native $_SESSION keys and their aliases
+     * consistent.
+     */
+    public function test_repaired_session_keeps_session_keys_consistent(): void {
+        $this->use_guest_id(1);
+        $this->install_session('corrupt-payload', (object)['id' => 0]);
+
+        $this->assertSame(session_integrity::ACTION_REPAIRED, session_integrity::enforce());
+
+        $this->assertArrayHasKey('USER', $_SESSION);
+        $this->assertArrayHasKey('SESSION', $_SESSION);
+        $this->assertSame($GLOBALS['SESSION'], $_SESSION['SESSION']);
+        $this->assertSame($GLOBALS['USER'], $_SESSION['USER']);
+
+        // Writes through either alias stay visible through the other.
+        $GLOBALS['SESSION']->sesskey = 'key-1';
+        $this->assertSame('key-1', $_SESSION['SESSION']->sesskey);
     }
 
     /**
@@ -346,13 +481,21 @@ final class session_integrity_test extends \advanced_testcase {
     }
 
     /**
-     * The request target is reduced to its path.
+     * The request target is reduced to a log-safe value: only a plain Moodle
+     * script path survives, everything else - including a credential or token
+     * embedded in the path - is redacted.
      */
     public function test_request_target_is_sanitised(): void {
         $this->assertSame('/login/index.php', session_integrity::sanitise_request_target('/login/index.php?token=SECRET&sesskey=abc'));
         $this->assertSame('/mod/lti/launch.php', session_integrity::sanitise_request_target('/mod/lti/launch.php?lti_message_hint=SECRET'));
         $this->assertSame('/course/view.php', session_integrity::sanitise_request_target('/course/view.php?id=1#fragment'));
-        $this->assertSame('/plain/path', session_integrity::sanitise_request_target('/plain/path'));
+
+        // A credential or token carried as part of the path must never be logged.
+        $this->assertSame('redacted', session_integrity::sanitise_request_target('/plain/path'));
+        $this->assertSame('redacted', session_integrity::sanitise_request_target('/auth/reset/SECRETTOKEN123'));
+        $this->assertSame('redacted', session_integrity::sanitise_request_target('/login/index.php/SECRETTOKEN'));
+        $this->assertSame('redacted', session_integrity::sanitise_request_target('/' . str_repeat('a', 200) . '.php'));
+
         $this->assertSame('unknown', session_integrity::sanitise_request_target(null));
         $this->assertSame('unknown', session_integrity::sanitise_request_target(''));
         $this->assertSame('unknown', session_integrity::sanitise_request_target('?only=query'));
