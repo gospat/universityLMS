@@ -694,28 +694,31 @@ final class ratelimit_limiter_test extends \advanced_testcase {
 
     public function test_completion_after_reservation_expiration_cannot_release_a_newer_window(): void {
         // A reservation taken in an earlier window must never be able to decrement a
-        // reservation taken in a newer one. The owner record expires with the window, so a
-        // late completion finds nothing of its own to release.
+        // reservation taken in a newer one. The owner record expires with the reservation's
+        // own window, so a late completion finds nothing of its own to release. A bucket's
+        // window is fixed by policy, so both attempts use the same window here.
         $store = new file_counter_store(make_request_directory());
         $key = 'reserve:combo:expired';
         $staleowner = 'stale-owner-token';
         $freshowner = 'fresh-owner-token';
+        $window = 2;
 
-        // A reservation in a one-second window, then left to lapse.
-        $this->assertIsArray($store->reserve($key, $staleowner, 1));
-        sleep(2);
+        // A reservation in a short window, then left to lapse.
+        $this->assertIsArray($store->reserve($key, $staleowner, $window));
+        sleep($window + 1);
 
         // A new window opens: the counter and the owner map roll over, and a new request
         // takes the only live reservation.
-        $this->assertIsArray($store->reserve($key, $freshowner, 120));
-        $this->assertSame(1, $store->inspect($key, 120)['count']);
+        $this->assertIsArray($store->reserve($key, $freshowner, $window));
+        $this->assertSame(1, $store->inspect($key, $window)['count']);
 
         // The stale completion is a harmless no-op — it cannot free the newer window's slot.
-        $this->assertTrue($store->release($key, 120, $staleowner));
-        $this->assertSame(1, $store->inspect($key, 120)['count'], 'An expired reservation must not release a newer window\'s slot.');
+        $this->assertTrue($store->release($key, $window, $staleowner));
+        $this->assertSame(1, $store->inspect($key, $window)['count'], 'An expired reservation must not release a newer window\'s slot.');
 
-        $this->assertTrue($store->release($key, 120, $freshowner));
-        $this->assertSame(0, $store->inspect($key, 120)['count']);
+        // The live reservation can still be released by its own request.
+        $this->assertTrue($store->release($key, $window, $freshowner));
+        $this->assertSame(0, $store->inspect($key, $window)['count']);
     }
 
     public function test_concurrent_success_failure_and_neutral_outcomes_are_isolated(): void {
