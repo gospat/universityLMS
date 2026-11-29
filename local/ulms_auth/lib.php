@@ -820,3 +820,230 @@ function local_ulms_auth_require_password_toggle(moodle_page $page, string $fiel
 JS
     );
 }
+
+/**
+ * Adds independent visibility toggles and live feedback to Moodle's reset form.
+ *
+ * The core toggle module keeps a single active field ID, so initializing it for
+ * both password fields causes its document handlers to act on the same input.
+ * This page-scoped initializer gives each field its own visibility control.
+ *
+ * @param moodle_page $page
+ * @return void
+ */
+function local_ulms_auth_require_password_reset_controls(moodle_page $page): void {
+    global $CFG;
+
+    $fields = json_encode([
+        'password' => 'id_password',
+        'confirmation' => 'id_password2',
+    ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+
+    $policy = json_encode([
+        'enabled' => !empty($CFG->passwordpolicy),
+        'minimumlength' => max(0, (int)($CFG->minpasswordlength ?? 0)),
+        'digits' => max(0, (int)($CFG->minpassworddigits ?? 0)),
+        'lowercase' => max(0, (int)($CFG->minpasswordlower ?? 0)),
+        'uppercase' => max(0, (int)($CFG->minpasswordupper ?? 0)),
+        'special' => max(0, (int)($CFG->minpasswordnonalphanum ?? 0)),
+    ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+
+    $strings = json_encode([
+        'show' => get_string('portalshowpassword', 'local_ulms_auth'),
+        'hide' => get_string('portalhidepassword', 'local_ulms_auth'),
+        'feedbackheading' => get_string('passwordresetfeedbackheading', 'local_ulms_auth'),
+        'matchheading' => get_string('passwordresetmatchheading', 'local_ulms_auth'),
+        'matchempty' => get_string('passwordresetmatchempty', 'local_ulms_auth'),
+        'matchsuccess' => get_string('passwordresetmatchsuccess', 'local_ulms_auth'),
+        'matchfailure' => get_string('passwordresetmatchfailure', 'local_ulms_auth'),
+        'met' => get_string('passwordresetrequirementmet', 'local_ulms_auth'),
+        'unmet' => get_string('passwordresetrequirementunmet', 'local_ulms_auth'),
+        'servercheck' => get_string('passwordresetservercheck', 'local_ulms_auth'),
+        'length' => get_string('informminpasswordlength', 'auth', (int)($CFG->minpasswordlength ?? 0)),
+        'digits' => get_string('informminpassworddigits', 'auth', (int)($CFG->minpassworddigits ?? 0)),
+        'lowercase' => get_string('informminpasswordlower', 'auth', (int)($CFG->minpasswordlower ?? 0)),
+        'uppercase' => get_string('informminpasswordupper', 'auth', (int)($CFG->minpasswordupper ?? 0)),
+        'special' => get_string('informminpasswordnonalphanum', 'auth', (int)($CFG->minpasswordnonalphanum ?? 0)),
+        'policyoff' => get_string('passwordresetpolicyoff', 'local_ulms_auth'),
+    ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+
+    $page->requires->js_init_code(<<<JS
+(function() {
+    var fields = {$fields};
+    var policy = {$policy};
+    var strings = {$strings};
+
+    var initialise = function() {
+        var password = document.getElementById(fields.password);
+        var confirmation = document.getElementById(fields.confirmation);
+        if (!password || !confirmation) {
+            return;
+        }
+
+        var addToggle = function(input) {
+            if (input.parentNode.classList.contains('ulms-password-reset__input-wrap')) {
+                return;
+            }
+
+            var wrapper = document.createElement('div');
+            wrapper.className = 'ulms-password-reset__input-wrap';
+            input.parentNode.insertBefore(wrapper, input);
+            wrapper.appendChild(input);
+
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn btn-light ulms-password-reset__toggle';
+            button.setAttribute('aria-controls', input.id);
+            button.setAttribute('aria-pressed', 'false');
+            button.setAttribute('aria-label', strings.show);
+            button.title = strings.show;
+
+            var icon = document.createElement('span');
+            icon.className = 'fa fa-eye';
+            icon.setAttribute('aria-hidden', 'true');
+            button.appendChild(icon);
+            wrapper.appendChild(button);
+
+            button.addEventListener('click', function() {
+                var visible = input.type === 'password';
+                input.type = visible ? 'text' : 'password';
+                button.setAttribute('aria-pressed', visible ? 'true' : 'false');
+                button.setAttribute('aria-label', visible ? strings.hide : strings.show);
+                button.title = visible ? strings.hide : strings.show;
+                icon.className = visible ? 'fa fa-eye-slash' : 'fa fa-eye';
+                input.focus();
+            });
+        };
+
+        addToggle(password);
+        addToggle(confirmation);
+
+        var feedback = document.createElement('section');
+        feedback.className = 'ulms-password-reset__feedback';
+        feedback.setAttribute('aria-labelledby', 'ulms-password-reset-feedback-heading');
+
+        var heading = document.createElement('h3');
+        heading.id = 'ulms-password-reset-feedback-heading';
+        heading.textContent = strings.feedbackheading;
+        feedback.appendChild(heading);
+
+        var checklist = document.createElement('ul');
+        checklist.className = 'ulms-password-reset__requirements';
+        feedback.appendChild(checklist);
+
+        var ruleDefinitions = [
+            ['minimumlength', strings.length, function(value) {
+                return Array.from(value).length >= policy.minimumlength;
+            }],
+            ['digits', strings.digits, function(value) {
+                return countMatches(value, /\p{Nd}/u) >= policy.digits;
+            }],
+            ['lowercase', strings.lowercase, function(value) {
+                return countMatches(value, /\p{Ll}/u) >= policy.lowercase;
+            }],
+            ['uppercase', strings.uppercase, function(value) {
+                return countMatches(value, /\p{Lu}/u) >= policy.uppercase;
+            }],
+            ['special', strings.special, function(value) {
+                return countMatches(value, /[^\p{Lu}\p{Ll}\p{Nd}]/u) >= policy.special;
+            }],
+        ];
+
+        var activeRules = policy.enabled ? ruleDefinitions.filter(function(rule) {
+            return policy[rule[0]] > 0;
+        }) : [];
+
+        if (activeRules.length === 0) {
+            var noRules = document.createElement('li');
+            noRules.className = 'ulms-password-reset__requirement';
+            noRules.textContent = strings.policyoff;
+            checklist.appendChild(noRules);
+        } else {
+            activeRules.forEach(function(rule) {
+                var item = document.createElement('li');
+                item.className = 'ulms-password-reset__requirement';
+                item.setAttribute('data-rule', rule[0]);
+
+                var label = document.createElement('span');
+                label.className = 'ulms-password-reset__requirement-label';
+                label.textContent = rule[1];
+                item.appendChild(label);
+
+                var status = document.createElement('span');
+                status.className = 'ulms-password-reset__requirement-status';
+                item.appendChild(status);
+                checklist.appendChild(item);
+                rule[3] = status;
+            });
+        }
+
+        var serverNote = document.createElement('p');
+        serverNote.className = 'ulms-password-reset__server-note';
+        serverNote.textContent = strings.servercheck;
+        feedback.appendChild(serverNote);
+
+        var match = document.createElement('div');
+        match.className = 'ulms-password-reset__match';
+        match.setAttribute('role', 'status');
+        match.setAttribute('aria-live', 'polite');
+
+        var matchHeading = document.createElement('strong');
+        matchHeading.textContent = strings.matchheading;
+        match.appendChild(matchHeading);
+
+        var matchMessage = document.createElement('span');
+        matchMessage.textContent = strings.matchempty;
+        match.appendChild(matchMessage);
+        feedback.appendChild(match);
+
+        var policyrow = document.getElementById('fitem_id_passwordpolicyinfo');
+        var passwordrow = password.closest('.fitem');
+        var insertAfter = policyrow || passwordrow;
+        if (insertAfter && insertAfter.parentNode) {
+            insertAfter.parentNode.insertBefore(feedback, insertAfter === policyrow
+                ? insertAfter.nextSibling : insertAfter);
+        }
+        if (policyrow) {
+            policyrow.setAttribute('aria-hidden', 'true');
+        }
+
+        var update = function() {
+            var value = password.value;
+            activeRules.forEach(function(rule) {
+                var valid = value.length > 0 && rule[2](value);
+                rule[3].textContent = valid ? strings.met : strings.unmet;
+                rule[3].parentNode.classList.toggle('is-met', valid);
+                rule[3].parentNode.classList.toggle('is-unmet', value.length > 0 && !valid);
+            });
+
+            var confirmationvalue = confirmation.value;
+            var bothentered = value.length > 0 && confirmationvalue.length > 0;
+            var matched = bothentered && value === confirmationvalue;
+            var mismatched = bothentered && !matched;
+            matchMessage.textContent = matched ? strings.matchsuccess
+                : (mismatched ? strings.matchfailure : strings.matchempty);
+            match.classList.toggle('is-matched', matched);
+            match.classList.toggle('is-mismatched', mismatched);
+            confirmation.setAttribute('aria-invalid', mismatched ? 'true' : 'false');
+        };
+
+        password.addEventListener('input', update);
+        confirmation.addEventListener('input', update);
+        update();
+    };
+
+    var countMatches = function(value, expression) {
+        return Array.from(value).filter(function(character) {
+            return expression.test(character);
+        }).length;
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initialise, {once: true});
+    } else {
+        initialise();
+    }
+})();
+JS
+    );
+}

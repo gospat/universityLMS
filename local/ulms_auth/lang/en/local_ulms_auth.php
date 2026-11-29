@@ -76,6 +76,7 @@ $string['passwordresetcompleteheading'] = 'Reset your ULMS password';
 $string['passwordresetcompleteintro'] = 'Complete your password reset using the secure one-time link from your email.';
 $string['passwordresetcompletenote'] = 'This reset link is single-use and will expire automatically.';
 $string['passwordresetcompletesignin'] = 'Your password has been reset successfully. Sign in with your new password.';
+$string['passwordresetfeedbackheading'] = 'Password requirements';
 $string['passwordresetemailbody'] = 'Hello {$a->firstname},
 
 We received a request to reset the password for your {$a->sitename} account.
@@ -104,10 +105,18 @@ $string['passwordresetidentifierlabel'] = 'Username or email address';
 $string['passwordresetidentifierrequired'] = 'Enter your username or email address to continue.';
 $string['passwordresetintro'] = 'Request a one-time password reset link using your verified account details.';
 $string['passwordresetlink'] = 'Forgot your password?';
+$string['passwordresetmatchfailure'] = 'The passwords do not match yet.';
+$string['passwordresetmatchheading'] = 'Confirm your password';
+$string['passwordresetmatchempty'] = 'Enter both passwords to check that they match.';
+$string['passwordresetmatchsuccess'] = 'The passwords match.';
+$string['passwordresetpolicyoff'] = 'No extra character requirements are configured.';
 $string['passwordresetratelimitednotice'] = 'If the account details you entered match an active account, recovery instructions will be sent shortly. Please wait a few minutes before trying again.';
 $string['passwordresetreturnlanding'] = 'Back to portal selection';
 $string['passwordresetreturnportal'] = 'Back to {$a} sign-in';
 $string['passwordresetreturnsignin'] = 'Open unified sign-in';
+$string['passwordresetrequirementmet'] = 'Met';
+$string['passwordresetrequirementunmet'] = 'Not met';
+$string['passwordresetservercheck'] = 'Moodle checks the complete password policy when you save, including any additional site or plugin rules.';
 $string['passwordresetsecuritynote'] = 'For privacy, the recovery screen never confirms whether a username or email address exists in the system.';
 $string['passwordresetsubmit'] = 'Send recovery instructions';
 $string['passwordresetsubmitting'] = 'Sending instructions...';
