@@ -99,7 +99,10 @@ class ulms_conc_dead_store implements \local_ulms_auth\local\service\ratelimit\c
     public function clear(string $key): bool {
         return false;
     }
-    public function release(string $key, int $windowseconds): bool {
+    public function reserve(string $key, string $owner, int $windowseconds): ?array {
+        return null;
+    }
+    public function release(string $key, int $windowseconds, string $owner): bool {
         return false;
     }
     public function is_available(): bool {
@@ -559,5 +562,74 @@ WORKER;
         // full total: the transition dropped nothing, even under concurrency.
         $expected = self::PROCESSES * self::OPS;
         $this->assertSame($expected, $this->max_counter_in_dir($dir));
+    }
+
+    public function test_redis_parallel_authentication_admissions_are_bounded_and_released(): void {
+        if (!redis_counter_store::extension_loaded()) {
+            $this->markTestSkipped('The phpredis extension is not installed, so the Redis store cannot be exercised.');
+        }
+        $probe = new redis_counter_store(
+            (string)(getenv('ULMS_REDIS_HOST') ?: '127.0.0.1'),
+            (int)(getenv('ULMS_REDIS_PORT') ?: 6379),
+            (string)(getenv('ULMS_REDIS_ACL_USER') ?: 'ulms_auth'),
+            (string)(getenv('ULMS_REDIS_SECRET_FILE') ?: '/etc/ulms/redis-auth.secret'),
+            1.5,
+            1.5
+        );
+        if (!$probe->is_available()) {
+            $this->fail('Redis must be reachable whenever phpredis is installed; the store reported: ' . (string)$probe->last_failure());
+        }
+
+        $key = 'redis-admission-' . bin2hex(random_bytes(8));
+        $ip = '203.0.113.201';
+        $limit = 3;
+        $environments = [];
+        for ($i = 0; $i < self::PROCESSES; $i++) {
+            $environments[] = [
+                'ULMS_RL_BACKEND' => 'redis',
+                'ULMS_RL_MODE' => 'admission',
+                'ULMS_RL_KEY' => $key,
+                'ULMS_RL_IP' => $ip,
+                'ULMS_RL_LIMIT' => (string)$limit,
+            ];
+        }
+
+        $outputs = $this->run_children($environments);
+
+        $admitted = 0;
+        foreach ($outputs as $output) {
+            $this->assertMatchesRegularExpression('/^OK admitted=\d+$/', $output);
+            preg_match('/admitted=(\d+)/', $output, $matches);
+            $admitted += (int)$matches[1];
+        }
+
+        // The Lua reservation is server-side atomic, so the parallel Redis clients are cut
+        // off at exactly the combined allowance, just as the file store is.
+        $this->assertSame(
+            $limit,
+            $admitted,
+            'Concurrent Redis admissions must be cut off at exactly the combined allowance.'
+        );
+        $this->assertLessThan(self::PROCESSES * self::OPS, $admitted);
+
+        // Every refused attempt refunded its own reservation inside check(), and every
+        // admitted failure converted its own, so no reservation is left holding capacity:
+        // the counter nets to zero while the failure ledger holds exactly the admitted
+        // failures. The per-owner marker keys expire with their window.
+        $identsha = sha1($key);
+        $reservecombo = 'reserve:combo:' . sha1($ip . '|' . $identsha);
+        $combo = 'combo:' . sha1($ip . '|' . $identsha);
+        $this->assertSame(
+            0,
+            (int)($probe->inspect($reservecombo, 120)['count'] ?? -1),
+            'No reservation may be left behind once every attempt has completed.'
+        );
+        $this->assertSame($limit, (int)($probe->inspect($combo, 120)['count'] ?? -1));
+
+        $probe->clear($reservecombo);
+        $probe->clear($combo);
+        $probe->clear('reserve:account:' . $identsha);
+        $probe->clear('account:' . $identsha);
+        $probe->clear('abuseip:' . sha1($ip));
     }
 }

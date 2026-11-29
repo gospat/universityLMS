@@ -108,25 +108,38 @@ addresses, without introducing a separate lockout. The `abuseip` bucket is a pur
 failure ledger with no reservation. Every window is anchored to its first hit, so a
 request that is already blocked cannot extend its own restriction.
 
-Once the outcome is known, `record()` resolves the reservation exactly once: a
-genuine credential failure **converts** it into a recorded failure (the ledger is
-charged and the reservation is refunded, so the attempt is never counted twice),
-a **neutral** outcome (a stale session or login token, an MFA redirect, a caught
-internal error) **releases** it so it is never counted against the account, and a
-**success** clears the account's ledgers and reservations. Because a release only
-ever decrements a reservation counter, one request can never consume or erase
-another request's recorded failure, and the counter can never go negative. A
-reservation that is never completed — a request that dies between the gate and the
-outcome — simply expires with the window it was created under. A request that is
-**refused** at the gate also refunds the reservation it took, so hammering the gate
-cannot keep an account restricted: the account-lockout denial-of-service that a
-per-account bound must not introduce.
+Once the outcome is known, `record()` resolves **this request's own** reservation
+exactly once, identified by an opaque **owner token**. The token is generated at the
+gate, returned by `check()` as `owner`, and handed back to `record()` as its third
+argument — so ownership survives the facade, which builds a separate limiter for
+pre-login enforcement and for outcome recording. Each store writes the reservation
+together with the owner token (a `…:owner:<token>` marker key with `SET … EX <window>`
+in Redis; an `owners` map inside the same `flock`-held read-modify-write in the file
+store), and a release is a **no-op unless that token is still present and unexpired**.
+The consequence is strict isolation: a release can only ever decrement the slot its own
+token took, so it can never consume, clear or release another request's in-flight
+reservation, and the counter can never go negative.
+
+A genuine credential failure **converts** its own reservation into a recorded failure
+(the ledger is charged and its own reservation is refunded, so the attempt is never
+counted twice); a **neutral** outcome (a stale session or login token, an MFA redirect,
+a caught internal error) **releases** its own reservation so it is never counted
+against the account, and deliberately never touches the ledger; a **success** clears
+the account's *failure ledgers* (`combo`, `account`) and releases **its own**
+reservation. A success deliberately does **not** clear the shared reservation
+counters — doing so would wipe the in-flight reservations of other requests for the
+same account that have not yet completed. A reservation that is never completed — a
+request that dies between the gate and the outcome, or a duplicate completion that
+finds its token already spent — simply expires with the window it was created under.
+A request that is **refused** at the gate also refunds its own reservation, so
+hammering the gate cannot keep an account restricted: the account-lockout
+denial-of-service that a per-account bound must not introduce.
 
 The consequence is that a reservation is **not** charged unless the credential
-actually fails: a neutral outcome leaves no trace, and a successful sign-in clears
-both the `combo` and `account` buckets, so ordinary traffic never accumulates
-against them; only the short 3-minute `combo` window can briefly hold a handful of
-genuinely in-flight attempts.
+actually fails: a neutral outcome leaves no trace, and a successful sign-in clears the
+account's failure ledgers, so ordinary traffic never accumulates against them; only the
+short 3-minute `combo` window can briefly hold a handful of genuinely in-flight
+attempts.
 
 | Bucket | Key scope | Default limit / window | Defeats |
 |---|---|---|---|
@@ -308,10 +321,13 @@ and their residual limitations are:
   fail, a `ratelimit_degraded` event is emitted and the degraded-mode policy applies.
   Reads always take the stronger of the two observations, so a lagging or restarted
   store can never *lower* an active restriction.
-- **Guaranteed:** the failure ledger and the reservation counter are separate keys,
-  and a release only ever decrements a reservation counter (clamped at zero), so a
-  concurrent success, failure or neutral request can never consume or erase another
-  request's recorded failure, and no counter can go negative.
+- **Guaranteed:** the failure ledger and the reservation counter are separate keys, and
+  a reservation is written together with its request's opaque owner token. A release
+  only ever decrements the reservation counter for its **own** live token (clamped at
+  zero) and never touches the ledger, so a concurrent success, failure or neutral
+  request can never consume or erase another request's recorded failure or in-flight
+  reservation, and no counter can go negative. The token is mirrored onto the standby
+  with the reservation, so the isolation holds across a backend transition too.
 - **Residual limitation:** a write that succeeds on the primary but whose *mirror*
   write fails leaves the standby momentarily behind that one write. The divergence is
   bounded to the in-flight operation and is self-healing on the next request, because
@@ -493,6 +509,14 @@ The credential file must be readable only by the web user (e.g.
 `root:www-data 0640`). **Never commit the password**, and never give the
 application the Redis admin credential.
 
+The owner-scoped reservation release requires **no** additional ACL permission. The
+`RESERVE`/`RELEASE` Lua scripts call only `INCR`, `TTL`, `EXPIRE`, `SET`, `GET` and
+`DEL` — all already granted — and the per-owner marker key
+(`ulms:auth:reserve:…:owner:<token>`) stays inside the granted `ulms:auth:*`
+namespace. `DECR` is deliberately **not** used: the refund is a clamped
+read-modify-write performed inside the script, so the counter can never go negative
+and the ACL need never be widened.
+
 #### 3.1.9 Transition plan (JSON/cache → Redis)
 
 1. Deploy the plugin code with `ratelimitbackend = auto` and
@@ -641,10 +665,10 @@ concurrency, and the role login controller regression:
 | [tests/bootstrap_output_buffer_guard_test.php](./tests/bootstrap_output_buffer_guard_test.php) | No ULMS entry point flushes or ends an output buffer without first proving one exists. |
 | [tests/ratelimit_login_outcome_test.php](./tests/ratelimit_login_outcome_test.php) | `login_outcome::classify()` for every `AUTH_LOGIN_*` code: only `FAILED`/`NOUSER` count, everything else is neutral. |
 | [tests/ratelimit_client_ip_test.php](./tests/ratelimit_client_ip_test.php) | Trusted-proxy forwarding, XFF/CF header handling, IPv4 + IPv6 canonicalisation, CIDR matching, malformed-input fallback. |
-| [tests/ratelimit_limiter_test.php](./tests/ratelimit_limiter_test.php) | Bucket thresholds, one account not blocking unrelated accounts, blocked requests not extending the window, success clearing account counters without resetting the abuse counter, Retry-After reflecting the real expiry. Also covers the reservation lifecycle (neutral outcomes leave no trace, refused attempts refund their reservation, an unknown outcome never charges the ledger), progressive shared-IP modes, the opt-in abuse hard limit, runtime store handover, and both degraded-mode branches. |
-| [tests/ratelimit_redis_store_test.php](./tests/ratelimit_redis_store_test.php) | Redis integration against a real server: atomic increment + expiry, inspect-does-not-increment, clear, the `ulms:auth:*` ACL namespace enforcing least privilege, a release that refunds a reservation (clamped at zero, window preserved) without touching the failure ledger, and the limiter tripping/completing/refunding through Redis. |
-| [tests/ratelimit_redis_validation_test.php](./tests/ratelimit_redis_validation_test.php) | The Redis driver's reply handling, exercised against a fake client so it runs on every PHP install: connect/`AUTH`/`PING`, a failed `GET` distinguished from a missing key, `TTL -1`/`-2` handling with `EXPIRE` repair, and `DEL`/`EVAL`/`EXPIRE`/release validated in **both** failure modes — a thrown `\RedisException` and a `false` return each trigger the fallback, and a release validates the script's success marker. |
-| [tests/ratelimit_concurrency_test.php](./tests/ratelimit_concurrency_test.php) | **Genuine parallel-process** concurrency: simultaneous counter increments (file and Redis), concurrent authentication admissions cut off at exactly the combined allowance, simultaneous requests for one account from many addresses bounded at exactly the per-account allowance, counter expiry under parallel load, simultaneous success + failure, and a Redis→file runtime transition that loses no increment. |
+| [tests/ratelimit_limiter_test.php](./tests/ratelimit_limiter_test.php) | Bucket thresholds, one account not blocking unrelated accounts, blocked requests not extending the window, success clearing account counters without resetting the abuse counter, Retry-After reflecting the real expiry. Also covers the reservation lifecycle (neutral outcomes leave no trace, refused attempts refund their reservation, an unknown outcome never charges the ledger) and **request-specific reservation ownership**: a success releasing only its own slot while other requests are in flight, duplicate completion being a no-op, a completion after the reservation expired never decrementing a newer window, concurrent success/failure/neutral outcomes staying isolated, and ownership surviving a primary→fallback transition. Plus progressive shared-IP modes, the opt-in abuse hard limit, runtime store handover, and both degraded-mode branches. |
+| [tests/ratelimit_redis_store_test.php](./tests/ratelimit_redis_store_test.php) | Redis integration against a real server: atomic increment + expiry, inspect-does-not-increment, clear, the `ulms:auth:*` ACL namespace enforcing least privilege, owner-scoped reservations (`reserve`/`release`) where a foreign owner is a no-op and a release refunds only its own slot (clamped at zero, window preserved, failure ledger untouched), and the limiter tripping/completing/refunding through Redis. |
+| [tests/ratelimit_redis_validation_test.php](./tests/ratelimit_redis_validation_test.php) | The Redis driver's reply handling, exercised against a fake client so it runs on every PHP install: connect/`AUTH`/`PING`, a failed `GET` distinguished from a missing key, `TTL -1`/`-2` handling with `EXPIRE` repair, and `DEL`/`EVAL`/`EXPIRE`/`reserve`/`release` validated in **both** failure modes — a thrown `\RedisException` and a `false` return each trigger the fallback, a structured reply is only trusted when complete, and the counter/owner-marker keys the scripts receive are asserted. |
+| [tests/ratelimit_concurrency_test.php](./tests/ratelimit_concurrency_test.php) | **Genuine parallel-process** concurrency: simultaneous counter increments (file and Redis), concurrent authentication admissions cut off at exactly the combined allowance (file and Redis, with every reservation refunded so none is left holding capacity), simultaneous requests for one account from many addresses bounded at exactly the per-account allowance, counter expiry under parallel load, simultaneous success + failure, and a Redis→file runtime transition that loses no increment. |
 | [tests/role_login_regression_test.php](./tests/role_login_regression_test.php) | Integration regression for the role login controller against Moodle's real auth: valid/invalid login tokens, wrong portal, unconfirmed account, internal exceptions staying neutral, and the LTI/SSO token-validation exemption, plus log redaction. |
 
 #### 6.1 Atomic counter update vs atomic admission
@@ -659,7 +683,7 @@ Two different properties are exercised, and the tests assert both:
   return an allow/deny decision *before* the credential is verified, so admission
   cannot be made atomic by accounting the failure afterwards. Instead the limiter
   **reserves** a slot in both the shared `combo` bucket and the per-account
-  `account` bucket at the gate, through the same atomic `hit()`, and the
+  `account` bucket at the gate, through the same atomic `reserve()`, and the
   reservation that crosses an allowance is refused there. A burst of simultaneous
   requests therefore cannot all pass the gate and only record their failures
   afterwards: exactly `ratelimitcombolimit` attempts (or
@@ -677,16 +701,19 @@ cut-off, and the concurrency suite asserts an **exact** ceiling for both: the
 total admitted across all parallel processes equals the allowance, with no
 overshoot.
 
-The reservation is **resolved exactly once** once the outcome is known: a genuine
-credential failure converts it into a recorded ledger failure (the reservation is
-refunded in the same step, so the attempt is never counted twice); a neutral
-outcome releases it, so a stale token, an MFA redirect or a caught internal error
-is never charged against the account; a success clears the account's ledgers and
-reservations; and a **refused** attempt refunds the reservation it took, so a
-single account cannot be kept restricted merely by being hammered. The failure
-ledger and the reservation are separate keys, so a release can never consume or
-erase another request's recorded failure. A reservation that is never completed
-expires with the window it was created under.
+The reservation is **resolved exactly once** by **its own request**, identified by the
+opaque owner token returned from `check()`: a genuine credential failure converts its
+own reservation into a recorded ledger failure (the reservation is refunded in the same
+step, so the attempt is never counted twice); a neutral outcome releases its own
+reservation, so a stale token, an MFA redirect or a caught internal error is never
+charged against the account; a success clears the account's *failure ledgers* and
+releases **its own** reservation — never the shared reservation counters, which would
+otherwise wipe another in-flight request's slot; and a **refused** attempt refunds its
+own reservation, so a single account cannot be kept restricted merely by being
+hammered. A release is a no-op unless the caller's own token is still present and
+unexpired, so duplicate, late and concurrent completions are isolated and the failure
+ledger (a separate key) can never be consumed or erased by another request. A
+reservation that is never completed expires with the window it was created under.
 
 Run with the standard Moodle phpunit runner:
 

@@ -319,7 +319,7 @@ final class ratelimit_redis_validation_test extends \advanced_testcase {
         $client = new fake_redis_client();
         $client->evalreply = 1;
 
-        $this->assertTrue($this->store_with($client)->release('reserve:combo:abc', 120));
+        $this->assertTrue($this->store_with($client)->release('reserve:combo:abc', 120, 'owner-token-1'));
     }
 
     public function test_release_false_return_triggers_fallback(): void {
@@ -327,7 +327,7 @@ final class ratelimit_redis_validation_test extends \advanced_testcase {
         $client->evalreply = false;
         $store = $this->store_with($client);
 
-        $this->assertFalse($store->release('reserve:combo:abc', 120));
+        $this->assertFalse($store->release('reserve:combo:abc', 120, 'owner-token-1'));
         $this->assertSame('release_response', $store->last_failure());
         $this->assertSame('response', $store->last_failure_category());
     }
@@ -339,7 +339,7 @@ final class ratelimit_redis_validation_test extends \advanced_testcase {
         $client->evalreply = 0;
         $store = $this->store_with($client);
 
-        $this->assertFalse($store->release('reserve:combo:abc', 120));
+        $this->assertFalse($store->release('reserve:combo:abc', 120, 'owner-token-1'));
         $this->assertSame('release_response', $store->last_failure());
     }
 
@@ -348,17 +348,76 @@ final class ratelimit_redis_validation_test extends \advanced_testcase {
         $client->evalexception = $this->driver_exception('read error on connection');
         $store = $this->store_with($client);
 
-        $this->assertFalse($store->release('reserve:combo:abc', 120));
+        $this->assertFalse($store->release('reserve:combo:abc', 120, 'owner-token-1'));
         $this->assertSame('release_exception', $store->last_failure());
         $this->assertSame('connect', $store->last_failure_category());
     }
 
-    public function test_release_uses_the_mandatory_namespaced_key(): void {
+    public function test_release_targets_the_counter_and_the_owner_marker(): void {
         $client = new fake_redis_client();
         $client->evalreply = 1;
 
-        $this->assertTrue($this->store_with($client)->release('reserve:combo:abc', 120));
-        $this->assertSame(['ulms:auth:reserve:combo:abc', 120], $client->call_args('eval'));
+        $this->assertTrue($this->store_with($client)->release('reserve:combo:abc', 120, 'owner-token-1'));
+        // The owner-scoped refund passes both keys plus the token: the counter to
+        // decrement, the per-owner marker to claim, the owner itself and the window.
+        $this->assertSame(
+            [
+                'ulms:auth:reserve:combo:abc',
+                'ulms:auth:reserve:combo:abc:owner:owner-token-1',
+                'owner-token-1',
+                120,
+            ],
+            $client->call_args('eval')
+        );
+    }
+
+    public function test_reserve_targets_the_counter_and_the_owner_marker(): void {
+        $client = new fake_redis_client();
+        $client->evalreply = [1, 120];
+
+        $result = $this->store_with($client)->reserve('reserve:combo:abc', 'owner-token-1', 120);
+
+        $this->assertSame(['count' => 1, 'ttl' => 120], $result);
+        $this->assertSame(
+            [
+                'ulms:auth:reserve:combo:abc',
+                'ulms:auth:reserve:combo:abc:owner:owner-token-1',
+                'owner-token-1',
+                120,
+            ],
+            $client->call_args('eval')
+        );
+    }
+
+    public function test_reserve_false_return_triggers_fallback(): void {
+        $client = new fake_redis_client();
+        $client->evalreply = false;
+        $store = $this->store_with($client);
+
+        $this->assertNull($store->reserve('reserve:combo:abc', 'owner-token-1', 120));
+        $this->assertSame('reserve_response', $store->last_failure());
+        $this->assertSame('response', $store->last_failure_category());
+    }
+
+    public function test_reserve_unexpected_reply_triggers_fallback(): void {
+        $client = new fake_redis_client();
+        // A structured reply is only trusted when it carries the counter and the TTL.
+        $client->evalreply = [1];
+        $store = $this->store_with($client);
+
+        $this->assertNull($store->reserve('reserve:combo:abc', 'owner-token-1', 120));
+        $this->assertSame('reserve_partial', $store->last_failure());
+        $this->assertSame('response', $store->last_failure_category());
+    }
+
+    public function test_reserve_exception_triggers_fallback(): void {
+        $client = new fake_redis_client();
+        $client->evalexception = $this->driver_exception('read error on connection');
+        $store = $this->store_with($client);
+
+        $this->assertNull($store->reserve('reserve:combo:abc', 'owner-token-1', 120));
+        $this->assertSame('reserve_exception', $store->last_failure());
+        $this->assertSame('connect', $store->last_failure_category());
     }
 
     public function test_commands_use_the_mandatory_namespaced_key(): void {

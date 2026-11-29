@@ -27,6 +27,14 @@ defined('MOODLE_INTERNAL') || die();
  * start, so a restriction can never become permanent. The directory is periodically
  * pruned so counters cannot grow without bound.
  *
+ * Admission reservations are owned: reserve() increments the shared reservation counter
+ * and, under the same lock, records the requesting request's opaque owner token in an
+ * owner map, while release() decrements the counter only after it has confirmed that the
+ * request's own reservation is still present and unexpired. A duplicate completion, a
+ * completion after the window expired, and a completion by a request whose slot is held
+ * by someone else are all successful no-ops, so one request can never consume or release
+ * another request's reservation.
+ *
  * @package    local_ulms_auth
  * @copyright  2026 Bells University of Technology
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -132,6 +140,49 @@ final class file_counter_store implements counter_store {
     }
 
     /**
+     * Atomically reserves one admission slot owned by $owner under an exclusive lock.
+     *
+     * This is the pre-login counterpart to release(). It increments the shared reservation
+     * counter (bounding concurrent attempts exactly like hit()) and, in the same locked
+     * read-modify-write, records $owner's reservation with an expiry equal to the window,
+     * so the later release can be scoped to this request alone. An abandoned reservation
+     * expires with its window and never leaks capacity.
+     *
+     * @param string $key
+     * @param string $owner Opaque, unguessable per-request owner token.
+     * @param int $windowseconds
+     * @return array{count:int,ttl:int}|null
+     */
+    public function reserve(string $key, string $owner, int $windowseconds): ?array {
+        $path = $this->path($key);
+        if ($path === null) {
+            return null;
+        }
+        $handle = @fopen($path, 'c+');
+        if ($handle === false) {
+            return null;
+        }
+        try {
+            if (!flock($handle, LOCK_EX)) {
+                return null;
+            }
+            $now = time();
+            $state = $this->read_locked($handle, $windowseconds, $now);
+            $state['count']++;
+            $state['owners'][$owner] = $state['start'] + max(1, $windowseconds);
+            $this->write_locked($handle, $state);
+
+            return [
+                'count' => $state['count'],
+                'ttl' => max(0, $state['start'] + $windowseconds - $now),
+            ];
+        } finally {
+            flock($handle, LOCK_UN);
+            fclose($handle);
+        }
+    }
+
+    /**
      * Reads the current value and remaining lifetime without incrementing.
      *
      * @param string $key
@@ -184,20 +235,22 @@ final class file_counter_store implements counter_store {
     }
 
     /**
-     * Releases one admission reservation under an exclusive lock, clamped at zero.
+     * Releases one owned admission reservation under an exclusive lock, clamped at zero.
      *
      * The read-modify-write happens entirely under flock(), so two concurrent releases
-     * cannot lose an update or drive the counter negative. The window start is preserved
-     * so the reservation keeps expiring with the window it was created under, and a key
-     * that does not exist or whose window has already elapsed is a successful no-op:
-     * releasing a reservation that has gone must never fail the request, and this method
-     * never touches the failure ledger because that is a separate key.
+     * cannot lose an update or drive the counter negative. The release is scoped to
+     * $owner: the counter is decremented only when the request's own reservation is still
+     * present and unexpired. A request that has already released, whose reservation has
+     * expired, or whose reservation belongs to another in-flight request finds no live
+     * record of its own and is a successful no-op — it can never touch the failure ledger,
+     * which is a separate key, and can never consume another request's slot.
      *
      * @param string $key
      * @param int $windowseconds
+     * @param string $owner Owner token that reserved the slot.
      * @return bool
      */
-    public function release(string $key, int $windowseconds): bool {
+    public function release(string $key, int $windowseconds, string $owner): bool {
         $path = $this->path($key);
         if ($path === null) {
             return false;
@@ -213,19 +266,18 @@ final class file_counter_store implements counter_store {
             if (!flock($handle, LOCK_EX)) {
                 return false;
             }
-            rewind($handle);
-            $raw = stream_get_contents($handle);
-            $data = $raw !== false ? json_decode($raw, true) : null;
-            if (!is_array($data)) {
-                return true;
-            }
             $now = time();
-            $start = (int)($data['start'] ?? $now);
-            $count = (int)($data['count'] ?? 0);
-            if (($now - $start) >= $windowseconds || $start > $now || $count <= 0) {
+            $state = $this->read_locked($handle, $windowseconds, $now);
+            if ($state['count'] <= 0
+                    || !isset($state['owners'][$owner])
+                    || (int)$state['owners'][$owner] < $now) {
+                // This request does not own a live reservation: it has already released it,
+                // the reservation expired, or the slot belongs to another request.
                 return true;
             }
-            $this->write_locked($handle, ['start' => $start, 'count' => $count - 1]);
+            unset($state['owners'][$owner]);
+            $state['count']--;
+            $this->write_locked($handle, $state);
             return true;
         } finally {
             flock($handle, LOCK_UN);
@@ -267,40 +319,66 @@ final class file_counter_store implements counter_store {
     /**
      * Reads the counter state under the held lock, resetting an expired window.
      *
+     * The owner map records which request holds each admission reservation, keyed by the
+     * request's opaque owner token and holding the instant that reservation expires. It is
+     * pruned as it is read so a long-lived key cannot accumulate stale reservations, and it
+     * is reset together with the window, so a reservation taken in an earlier window can
+     * never be released against a newer one.
+     *
      * @param resource $handle
      * @param int $windowseconds
      * @param int $now
-     * @return array{start:int,count:int}
+     * @return array{start:int,count:int,owners:array<string,int>}
      */
     private function read_locked($handle, int $windowseconds, int $now): array {
         rewind($handle);
         $raw = stream_get_contents($handle);
         $data = $raw !== false ? json_decode($raw, true) : null;
         if (!is_array($data)) {
-            return ['start' => $now, 'count' => 0];
+            return ['start' => $now, 'count' => 0, 'owners' => []];
         }
         $start = (int)($data['start'] ?? $now);
         if (($now - $start) >= $windowseconds || $start > $now) {
-            return ['start' => $now, 'count' => 0];
+            return ['start' => $now, 'count' => 0, 'owners' => []];
         }
-        return ['start' => $start, 'count' => max(0, (int)($data['count'] ?? 0))];
+        $owners = [];
+        if (isset($data['owners']) && is_array($data['owners'])) {
+            foreach ($data['owners'] as $token => $expiry) {
+                if ((int)$expiry >= $now) {
+                    $owners[(string)$token] = (int)$expiry;
+                }
+            }
+        }
+        return [
+            'start' => $start,
+            'count' => max(0, (int)($data['count'] ?? 0)),
+            'owners' => $owners,
+        ];
     }
 
     /**
      * Writes the counter state under the held lock.
      *
+     * The owner map is only written when it holds at least one live reservation, so
+     * ordinary failure-ledger keys keep the compact `{start,count}` shape they have always
+     * had and existing files remain readable.
+     *
      * @param resource $handle
-     * @param array{start:int,count:int} $state
+     * @param array{start:int,count:int,owners?:array<string,int>} $state
      * @return void
      */
     private function write_locked($handle, array $state): void {
-        $payload = json_encode(['start' => $state['start'], 'count' => $state['count']], JSON_UNESCAPED_SLASHES);
-        if ($payload === false) {
+        $payload = ['start' => $state['start'], 'count' => $state['count']];
+        if (!empty($state['owners']) && is_array($state['owners'])) {
+            $payload['owners'] = $state['owners'];
+        }
+        $encoded = json_encode($payload, JSON_UNESCAPED_SLASHES);
+        if ($encoded === false) {
             return;
         }
         ftruncate($handle, 0);
         rewind($handle);
-        fwrite($handle, $payload);
+        fwrite($handle, $encoded);
         fflush($handle);
     }
 

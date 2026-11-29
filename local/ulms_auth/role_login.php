@@ -99,8 +99,14 @@ if (data_submitted()) {
             ? $username
             : trim(core_text::strtolower($username));
         $ratelimitenabled = class_exists(\local_ulms_auth\local\service\login_rate_limit::class, false);
+        $ratelimitowner = null;
         if ($ratelimitenabled) {
-            \local_ulms_auth\local\service\login_rate_limit::enforce_pre_login($normalisedusername, true);
+            $ratelimitresult = \local_ulms_auth\local\service\login_rate_limit::enforce_pre_login($normalisedusername, true);
+            // The admission reservation was taken by this attempt and is owned by the token
+            // returned here. Carry it to every record_outcome() below: enforcement and
+            // recording run on separate limiter instances, so the token is what ensures the
+            // outcome releases this request's own reservation and nothing else.
+            $ratelimitowner = isset($ratelimitresult['owner']) ? (string)$ratelimitresult['owner'] : null;
         }
         // Resolved before authenticate_user_login() consumes the token so an
         // invalid/expired token is not mis-counted as a wrong password.
@@ -113,7 +119,8 @@ if (data_submitted()) {
                 if ($ratelimitenabled) {
                     \local_ulms_auth\local\service\login_rate_limit::record_outcome(
                         $normalisedusername,
-                        \local_ulms_auth\local\service\ratelimit\login_outcome::classify(false, (int)$errorcode, $tokenvalid)
+                        \local_ulms_auth\local\service\ratelimit\login_outcome::classify(false, (int)$errorcode, $tokenvalid),
+                        $ratelimitowner
                     );
                 }
                 local_ulms_auth_log_security_event('portal_login_failed', [
@@ -127,7 +134,8 @@ if (data_submitted()) {
                 if ($ratelimitenabled) {
                     \local_ulms_auth\local\service\login_rate_limit::record_outcome(
                         $normalisedusername,
-                        \local_ulms_auth\local\service\ratelimit\login_outcome::SUCCESS
+                        \local_ulms_auth\local\service\ratelimit\login_outcome::SUCCESS,
+                        $ratelimitowner
                     );
                 }
             } else if (!$service->user_matches_portal($user, $portalkey)) {
@@ -140,14 +148,16 @@ if (data_submitted()) {
                 if ($ratelimitenabled) {
                     \local_ulms_auth\local\service\login_rate_limit::record_outcome(
                         $normalisedusername,
-                        \local_ulms_auth\local\service\ratelimit\login_outcome::SUCCESS
+                        \local_ulms_auth\local\service\ratelimit\login_outcome::SUCCESS,
+                        $ratelimitowner
                     );
                 }
             } else {
                 if ($ratelimitenabled) {
                     \local_ulms_auth\local\service\login_rate_limit::record_outcome(
                         $normalisedusername,
-                        \local_ulms_auth\local\service\ratelimit\login_outcome::SUCCESS
+                        \local_ulms_auth\local\service\ratelimit\login_outcome::SUCCESS,
+                        $ratelimitowner
                     );
                 }
                 complete_user_login($user);
@@ -165,7 +175,8 @@ if (data_submitted()) {
             if ($ratelimitenabled) {
                 \local_ulms_auth\local\service\login_rate_limit::record_outcome(
                     $normalisedusername,
-                    \local_ulms_auth\local\service\ratelimit\login_outcome::NEUTRAL
+                    \local_ulms_auth\local\service\ratelimit\login_outcome::NEUTRAL,
+                    $ratelimitowner
                 );
             }
             local_ulms_auth_log_security_event('portal_login_exception', [

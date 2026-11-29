@@ -27,13 +27,17 @@ defined('MOODLE_INTERNAL') || die();
  * production ACL user is granted are used: INCR, EXPIRE, TTL, GET, SET, DEL, PING and
  * EVAL.
  *
- * The admission reservation is refunded by a second Lua script. It is deliberately
- * written with GET/SET/TTL/EXPIRE rather than DECR, because the production ACL grants no
- * DECR permission; because Redis checks the ACL for every command a script calls, a
- * `redis.call('DECR', ...)` would be denied. The decrement is a server-side
- * compare-and-swap (read, clamp at zero, write the value back with SET and keep the
- * remaining lifetime) so two concurrent releases can never lose an update or drive the
- * counter below zero, and no new ACL permission is required.
+ * The admission reservation is taken and refunded by two further Lua scripts, both
+ * deliberately written with only GET/SET/TTL/EXPIRE/DEL rather than DECR, because the
+ * production ACL grants no DECR permission; because Redis checks the ACL for every command
+ * a script calls, a `redis.call('DECR', ...)` would be denied. A reservation is owned:
+ * reserve() increments the shared counter and writes a short-lived ownership marker for
+ * the calling request, and release() decrements the counter only after it has atomically
+ * claimed and removed that request's own marker. A duplicate completion, or a completion
+ * arriving after the reservation expired, finds no marker and is a no-op, so it can never
+ * decrement another request's reservation or a newer window's counter. The decrement is a
+ * server-side compare-and-swap (read, clamp at zero, write the value back with SET and
+ * keep the remaining lifetime) and no new ACL permission is required.
  *
  * Every key is forced into the `ulms:auth:` namespace. Plaintext identifiers are never
  * sent to Redis: the caller supplies an already-hashed logical key.
@@ -73,22 +77,49 @@ return {c, t}
 LUA;
 
     /**
-     * Atomic release of one reservation, clamped at zero, preserving the remaining
+     * Atomic reservation owned by one request. Returns {count, ttl}.
+     *
+     * It increments the shared reservation counter (with guaranteed expiry, exactly like
+     * HIT_SCRIPT) and, in the same atomic step, writes the caller's ownership marker with
+     * the same window. A later release() can therefore decrement the shared counter only
+     * for the request whose marker it can claim. Written only from commands the production
+     * ACL grants (INCR, TTL, EXPIRE, SET).
+     */
+    private const RESERVE_SCRIPT = <<<'LUA'
+local c = redis.call('INCR', KEYS[1])
+local t = redis.call('TTL', KEYS[1])
+if t < 0 then
+  redis.call('EXPIRE', KEYS[1], ARGV[2])
+  t = tonumber(ARGV[2])
+end
+redis.call('SET', KEYS[2], ARGV[1], 'EX', ARGV[2])
+return {c, t}
+LUA;
+
+    /**
+     * Atomic release of one owned reservation, clamped at zero, preserving the remaining
      * lifetime. Returns 1 on success.
      *
-     * Written only from commands the production ACL grants (GET, SET, TTL, EXPIRE) so it
-     * needs no `DECR`; the decrement is a server-side compare-and-swap. A missing key, a
-     * non-numeric value or a value already at zero is a successful no-op: a reservation
-     * that has expired or was never taken can never turn a release into a decrement of
-     * some other request's recorded failure.
+     * The caller's ownership marker is claimed and removed first; only then is the shared
+     * counter decremented. This is what makes the release owner-scoped: a missing marker, a
+     * marker belonging to a different request, or a marker whose window has already elapsed
+     * (the marker is written with the same window as the reservation) is a successful no-op
+     * and never decrements the counter — so a duplicate completion can never release
+     * another request's reservation, and an expired reservation can never decrement a newer
+     * window's counter.
      *
-     * The remaining lifetime is deliberately preserved rather than cleared, mirroring the
-     * file store. A refunded reservation therefore keeps the window it was created under
-     * instead of starting a fresh one, so a request that is being refused cannot advertise
-     * a freshly-extended retry window, and the key expires naturally with its window. The
-     * value is written back even when it reaches zero, so the window start is not lost.
+     * Written only from commands the production ACL grants (GET, DEL, SET, TTL, EXPIRE) so
+     * it needs no `DECR`; the decrement is a server-side compare-and-swap. The remaining
+     * lifetime is deliberately preserved rather than cleared, mirroring the file store: a
+     * refunded reservation keeps the window it was created under instead of starting a
+     * fresh one, and the value is written back even at zero so the window start is not lost.
      */
     private const RELEASE_SCRIPT = <<<'LUA'
+local owner = redis.call('GET', KEYS[2])
+if owner == false or owner ~= ARGV[1] then
+  return 1
+end
+redis.call('DEL', KEYS[2])
 local v = redis.call('GET', KEYS[1])
 if v == false then
   return 1
@@ -101,7 +132,7 @@ n = n - 1
 local t = redis.call('TTL', KEYS[1])
 if t < 0 then
   redis.call('SET', KEYS[1], n)
-  redis.call('EXPIRE', KEYS[1], ARGV[1])
+  redis.call('EXPIRE', KEYS[1], ARGV[2])
 else
   redis.call('SET', KEYS[1], n, 'KEEPTTL')
 end
@@ -367,7 +398,8 @@ LUA;
             'connect_failed', 'connect_exception' => 'connect',
             'auth_failed' => 'auth',
             'unexpected_response', 'partial_update', 'inspect_response',
-                'del_response', 'release_response', 'ping_failed', 'inspect_repair_failed' => 'response',
+                'del_response', 'release_response', 'ping_failed', 'inspect_repair_failed',
+                'reserve_partial', 'reserve_response' => 'response',
             default => 'exception',
         };
     }
@@ -384,6 +416,21 @@ LUA;
             return $key;
         }
         return self::KEY_PREFIX . $key;
+    }
+
+    /**
+     * Builds the namespaced ownership-marker key for one reservation.
+     *
+     * The marker is scoped to both the reservation key and the request's opaque owner
+     * token, so the token (never a plaintext identifier, and unguessable) is what entitles
+     * a request to release the reservation it took.
+     *
+     * @param string $key Reservation key from the caller.
+     * @param string $owner Owner token returned by reserve().
+     * @return string
+     */
+    private function markerkey(string $key, string $owner): string {
+        return $this->namespaced($key . ':owner:' . $owner);
     }
 
     /**
@@ -410,6 +457,54 @@ LUA;
             // fallback, which can only over-count in the safe direction.
             return $this->fail(
                 is_array($result) ? 'partial_update' : 'unexpected_response',
+                'response'
+            );
+        }
+        return [
+            'count' => max(0, (int)$result[0]),
+            'ttl' => max(0, (int)$result[1]),
+        ];
+    }
+
+    /**
+     * Atomically reserves one admission slot owned by $owner and guarantees expiry.
+     *
+     * This is the pre-login counterpart to release(). It increments the shared reservation
+     * counter (bounding concurrent attempts exactly like hit()) and, in the same atomic
+     * step, writes the caller's short-lived ownership marker so the later release can be
+     * scoped to this request alone. Because the marker is written with the same window as
+     * the reservation, an abandoned reservation expires with the counter and never leaks
+     * capacity, and a reservation taken in a newer window can never be affected by an old
+     * request. Only commands the production ACL grants are used (INCR, TTL, EXPIRE, SET).
+     *
+     * @param string $key
+     * @param string $owner Opaque, unguessable per-request owner token.
+     * @param int $windowseconds
+     * @return array{count:int,ttl:int}|null
+     */
+    public function reserve(string $key, string $owner, int $windowseconds): ?array {
+        $redis = $this->connection();
+        if ($redis === null) {
+            return null;
+        }
+        $window = max(1, $windowseconds);
+        try {
+            $result = $redis->eval(self::RESERVE_SCRIPT, [
+                $this->namespaced($key),
+                $this->markerkey($key, $owner),
+                $owner,
+                $window,
+            ], 2);
+        } catch (\Throwable $exception) {
+            return $this->fail('reserve_exception', self::classify_exception($exception));
+        }
+        if (!is_array($result) || count($result) < 2 || !is_numeric($result[0]) || !is_numeric($result[1])) {
+            // A partial or malformed reply means the INCR may or may not have landed.
+            // The counter is only ever used to restrict, so an uncertain update is never
+            // allowed to under-count: the limiter re-applies the reservation in the file
+            // fallback, which can only over-count in the safe direction.
+            return $this->fail(
+                is_array($result) ? 'reserve_partial' : 'reserve_response',
                 'response'
             );
         }
@@ -528,25 +623,34 @@ LUA;
     }
 
     /**
-     * Releases one admission reservation atomically, clamped at zero.
+     * Releases one owned admission reservation atomically, clamped at zero.
      *
      * The refund is a single EVAL, so two concurrent releases are serialised by Redis,
      * the value can never go negative, and the reservation's remaining lifetime is
-     * preserved. A missing key or an elapsed window is a successful no-op — releasing a
-     * reservation that no longer exists must never fail the request, and must never
-     * touch the failure ledger, which is a separate key.
+     * preserved. The release is scoped to $owner: the script claims and removes the
+     * caller's own ownership marker before it decrements, so a request that no longer
+     * holds the reservation — because it already released it, because the reservation
+     * expired, or because the reservation belongs to another in-flight request — is a
+     * successful no-op. Releasing a reservation that is no longer owned must never fail
+     * the request, and must never touch the failure ledger, which is a separate key.
      *
      * @param string $key
      * @param int $windowseconds
+     * @param string $owner Owner token that reserved the slot.
      * @return bool
      */
-    public function release(string $key, int $windowseconds): bool {
+    public function release(string $key, int $windowseconds, string $owner): bool {
         $redis = $this->connection();
         if ($redis === null) {
             return false;
         }
         try {
-            $result = $redis->eval(self::RELEASE_SCRIPT, [$this->namespaced($key), max(1, $windowseconds)], 1);
+            $result = $redis->eval(self::RELEASE_SCRIPT, [
+                $this->namespaced($key),
+                $this->markerkey($key, $owner),
+                $owner,
+                max(1, $windowseconds),
+            ], 2);
         } catch (\Throwable $exception) {
             $this->fail('release_exception', self::classify_exception($exception));
             return false;

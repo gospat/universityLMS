@@ -99,17 +99,24 @@ sudo REDISCLI_AUTH="$(sudo cat <root-only-admin-credential>)" \
 sudo REDISCLI_AUTH="$(sudo cat <root-only-admin-credential>)" \
   redis-cli -h 127.0.0.1 -p 6379 TTL <one-of-the-keys-above>   # -> positive integer
 
-# 4.4 A successful login clears the account-specific counters
-#     (keys prefixed account:/combo: and their reserve:account:/reserve:combo:
-#      counterparts for that account disappear; abuseip: stays).
+# 4.4 A successful login clears the account-specific *failure ledgers*
+#     (the account:/combo: keys for that account disappear; abuseip: stays).
+#     It does NOT clear the shared reservation counters: any reservation still
+#     held by another in-flight request for that account survives. Only the
+#     successful request's own reservation is released.
 
 # 4.5 Reservation lifecycle. During an in-flight attempt a reserve:combo:<..> or
-#     reserve:account:<..> key exists alongside the ledger. After the outcome is
-#     known the reservation is gone again: a neutral outcome (expired session /
-#     login token, MFA redirect, caught internal error) and a refused attempt both
-#     leave the ledger untouched and the reservation at zero, and a genuine
-#     failure leaves the ledger incremented with no reservation outstanding. Any
-#     reserve:* key left at a non-zero value after a completed attempt is a defect.
+#     reserve:account:<..> key exists alongside the ledger, and alongside it a
+#     per-owner marker key ulms:auth:reserve:<..>:owner:<token> that records which
+#     request holds the slot. After the outcome is known both are gone again: a
+#     neutral outcome (expired session / login token, MFA redirect, caught internal
+#     error) and a refused attempt both leave the ledger untouched and the
+#     reservation released, and a genuine failure leaves the ledger incremented with
+#     no reservation outstanding. A release is a no-op unless the caller's own owner
+#     marker is still present and unexpired, so a concurrent request can never
+#     release another request's slot; an abandoned reservation (and its marker)
+#     expires with the window. Any reserve:* key left at a non-zero value after a
+#     completed attempt is a defect.
 sudo REDISCLI_AUTH="$(sudo cat <root-only-admin-credential>)" \
   redis-cli -h 127.0.0.1 -p 6379 --scan --pattern 'ulms:auth:reserve:*'
 

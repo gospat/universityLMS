@@ -628,6 +628,196 @@ final class ratelimit_limiter_test extends \advanced_testcase {
         $this->assertTrue($result['blocked']);
         $this->assertSame('degraded', $result['bucket']);
     }
+
+    public function test_success_releases_only_its_own_reservation_while_others_are_in_flight(): void {
+        // The allowance is ample, so two simultaneous attempts are both admitted and each
+        // holds its own reservation. A sign-in for one of them must hand back only that
+        // request's own slot: the reservations of requests still in flight must survive.
+        $policy = new rate_limit_policy(true, 'file', true, true, 10, 120, 10, 900, 300, 300, 1, 900);
+        $store = new file_counter_store(make_request_directory());
+        $ip = '198.51.100.40';
+
+        // Two independent requests for the same account arrive together. Each carries its
+        // own owner token, exactly as the facade hands one back per enforce_pre_login().
+        $requesta = new login_rate_limiter($policy, $store, $ip);
+        $requestb = new login_rate_limiter($policy, $store, $ip);
+        $ownera = $requesta->check('student1')['owner'];
+        $ownerb = $requestb->check('student1')['owner'];
+        $this->assertIsString($ownera);
+        $this->assertIsString($ownerb);
+        $this->assertNotSame($ownera, $ownerb, 'Each attempt must carry its own owner token.');
+
+        // Both buckets now hold two reservations. The key derivation mirrors
+        // login_rate_limiter::keys().
+        $identsha = sha1('student1');
+        $reservecombo = 'reserve:combo:' . sha1($ip . '|' . $identsha);
+        $reserveaccount = 'reserve:account:' . $identsha;
+        $this->assertSame(2, $store->inspect($reservecombo, 120)['count']);
+        $this->assertSame(2, $store->inspect($reserveaccount, 900)['count']);
+
+        // Request A signs in. It releases only its own reservation in each bucket; the
+        // still-in-flight request B keeps its slot.
+        $requesta->record('student1', login_outcome::SUCCESS, $ownera);
+        $this->assertSame(1, $store->inspect($reservecombo, 120)['count'], 'A sign-in must not release another request\'s reservation.');
+        $this->assertSame(1, $store->inspect($reserveaccount, 900)['count']);
+
+        // Request B then completes and hands back its own slot.
+        $requestb->record('student1', login_outcome::FAILURE, $ownerb);
+        $this->assertSame(0, $store->inspect($reservecombo, 120)['count']);
+        $this->assertSame(0, $store->inspect($reserveaccount, 900)['count']);
+    }
+
+    public function test_duplicate_completion_cannot_release_another_reservation(): void {
+        $policy = new rate_limit_policy(true, 'file', true, true, 10, 120, 10, 900, 300, 300, 1, 900);
+        $store = new file_counter_store(make_request_directory());
+        $ip = '198.51.100.41';
+
+        $requesta = new login_rate_limiter($policy, $store, $ip);
+        $requestb = new login_rate_limiter($policy, $store, $ip);
+        $ownera = $requesta->check('student1')['owner'];
+        $requestb->check('student1');
+
+        $identsha = sha1('student1');
+        $reservecombo = 'reserve:combo:' . sha1($ip . '|' . $identsha);
+        $reserveaccount = 'reserve:account:' . $identsha;
+        $this->assertSame(2, $store->inspect($reservecombo, 120)['count']);
+        $this->assertSame(2, $store->inspect($reserveaccount, 900)['count']);
+
+        // Request A completes and then completes again — a duplicated outcome callback.
+        // The second completion finds no live reservation of its own and is a no-op, so it
+        // can never consume request B's still-held slot.
+        $requesta->record('student1', login_outcome::SUCCESS, $ownera);
+        $requesta->record('student1', login_outcome::SUCCESS, $ownera);
+        $this->assertSame(1, $store->inspect($reservecombo, 120)['count']);
+        $this->assertSame(1, $store->inspect($reserveaccount, 900)['count']);
+    }
+
+    public function test_completion_after_reservation_expiration_cannot_release_a_newer_window(): void {
+        // A reservation taken in an earlier window must never be able to decrement a
+        // reservation taken in a newer one. The owner record expires with the window, so a
+        // late completion finds nothing of its own to release.
+        $store = new file_counter_store(make_request_directory());
+        $key = 'reserve:combo:expired';
+        $staleowner = 'stale-owner-token';
+        $freshowner = 'fresh-owner-token';
+
+        // A reservation in a one-second window, then left to lapse.
+        $this->assertIsArray($store->reserve($key, $staleowner, 1));
+        sleep(2);
+
+        // A new window opens: the counter and the owner map roll over, and a new request
+        // takes the only live reservation.
+        $this->assertIsArray($store->reserve($key, $freshowner, 120));
+        $this->assertSame(1, $store->inspect($key, 120)['count']);
+
+        // The stale completion is a harmless no-op — it cannot free the newer window's slot.
+        $this->assertTrue($store->release($key, 120, $staleowner));
+        $this->assertSame(1, $store->inspect($key, 120)['count'], 'An expired reservation must not release a newer window\'s slot.');
+
+        $this->assertTrue($store->release($key, 120, $freshowner));
+        $this->assertSame(0, $store->inspect($key, 120)['count']);
+    }
+
+    public function test_concurrent_success_failure_and_neutral_outcomes_are_isolated(): void {
+        $policy = new rate_limit_policy(true, 'file', true, true, 10, 120, 10, 900, 300, 300, 1, 900);
+        $store = new file_counter_store(make_request_directory());
+        $ip = '198.51.100.42';
+
+        // Three requests for the same account are admitted together, each with its own
+        // owner token, before any outcome is known.
+        $requests = [];
+        $owners = [];
+        for ($i = 0; $i < 3; $i++) {
+            $limiter = new login_rate_limiter($policy, $store, $ip);
+            $owners[$i] = $limiter->check('student1')['owner'];
+            $requests[$i] = $limiter;
+        }
+
+        $identsha = sha1('student1');
+        $reservecombo = 'reserve:combo:' . sha1($ip . '|' . $identsha);
+        $reserveaccount = 'reserve:account:' . $identsha;
+        $combokey = 'combo:' . sha1($ip . '|' . $identsha);
+        $accountkey = 'account:' . $identsha;
+        $this->assertSame(3, $store->inspect($reservecombo, 120)['count']);
+        $this->assertSame(3, $store->inspect($reserveaccount, 900)['count']);
+
+        // One failure and one neutral outcome complete while the third request is still in
+        // flight. Only the failure is charged; the neutral outcome charges nothing.
+        $requests[0]->record('student1', login_outcome::FAILURE, $owners[0]);
+        $requests[1]->record('student1', login_outcome::NEUTRAL, $owners[1]);
+        $this->assertSame(1, $store->inspect($combokey, 120)['count'], 'Exactly one failure must be recorded.');
+        $this->assertSame(1, $store->inspect($accountkey, 900)['count']);
+
+        // The successful request then completes: it clears the account's failure ledgers
+        // and releases only its own reservation.
+        $requests[2]->record('student1', login_outcome::SUCCESS, $owners[2]);
+        $this->assertSame(0, $store->inspect($combokey, 120)['count']);
+        $this->assertSame(0, $store->inspect($accountkey, 900)['count']);
+        $this->assertSame(0, $store->inspect($reservecombo, 120)['count']);
+        $this->assertSame(0, $store->inspect($reserveaccount, 900)['count']);
+    }
+
+    public function test_reservation_ownership_survives_a_backend_transition(): void {
+        // A Redis primary that fails mid-request hands the accounting to the file fallback.
+        // The reservation taken at admission was mirrored with its owner token, so the
+        // release after the transition must still free exactly that request's own slot on
+        // the fallback — never a concurrent request's slot.
+        $policy = new rate_limit_policy(
+            true,
+            'redis',
+            true,
+            true,
+            10,
+            120,
+            10,
+            900,
+            300,
+            300,
+            1,
+            900
+        );
+        $ip = '198.51.100.43';
+        $primaryinner = new file_counter_store(make_request_directory());
+        $fallbackinner = new file_counter_store(make_request_directory());
+        $primary = new ratelimit_toggle_store($primaryinner);
+        $fallback = new ratelimit_toggle_store($fallbackinner);
+
+        // Two requests are admitted while the primary is healthy; both the primary and the
+        // mirrored fallback record each attempt's reservation and owner token.
+        $requesta = new login_rate_limiter($policy, $primary, $ip, $fallback);
+        $requestb = new login_rate_limiter($policy, $primary, $ip, $fallback);
+        $ownera = $requesta->check('student1')['owner'];
+        $ownerb = $requestb->check('student1')['owner'];
+
+        $identsha = sha1('student1');
+        $reservecombo = 'reserve:combo:' . sha1($ip . '|' . $identsha);
+        $reserveaccount = 'reserve:account:' . $identsha;
+        $this->assertSame(2, $primaryinner->inspect($reservecombo, 120)['count']);
+        $this->assertSame(
+            2,
+            $fallbackinner->inspect($reservecombo, 120)['count'],
+            'The reservation must be mirrored onto the fallback with its owner token.'
+        );
+
+        // The primary now fails at runtime.
+        $primary->broken = true;
+
+        // Request A completes. Its release cannot be served by the primary, so it transitions
+        // to the fallback and frees only its own mirrored reservation there.
+        $requesta->record('student1', login_outcome::SUCCESS, $ownera);
+        $this->assertSame(
+            1,
+            $fallbackinner->inspect($reservecombo, 120)['count'],
+            'A transition must release only the completing request\'s own reservation.'
+        );
+        $this->assertSame(1, $fallbackinner->inspect($reserveaccount, 900)['count']);
+
+        // Request B, still in flight, then completes on the now-authoritative fallback and
+        // frees the last slot.
+        $requestb->record('student1', login_outcome::FAILURE, $ownerb);
+        $this->assertSame(0, $fallbackinner->inspect($reservecombo, 120)['count']);
+        $this->assertSame(0, $fallbackinner->inspect($reserveaccount, 900)['count']);
+    }
 }
 
 /**
@@ -691,14 +881,27 @@ final class ratelimit_toggle_store implements counter_store {
     }
 
     /**
+     * Reserves admission, or reports a runtime failure when broken.
+     *
+     * @param string $key
+     * @param string $owner
+     * @param int $windowseconds
+     * @return array{count:int,ttl:int}|null
+     */
+    public function reserve(string $key, string $owner, int $windowseconds): ?array {
+        return $this->broken ? null : $this->inner->reserve($key, $owner, $windowseconds);
+    }
+
+    /**
      * Releases a reservation, or reports a runtime failure when broken.
      *
      * @param string $key
      * @param int $windowseconds
+     * @param string $owner
      * @return bool
      */
-    public function release(string $key, int $windowseconds): bool {
-        return $this->broken ? false : $this->inner->release($key, $windowseconds);
+    public function release(string $key, int $windowseconds, string $owner): bool {
+        return $this->broken ? false : $this->inner->release($key, $windowseconds, $owner);
     }
 
     /**

@@ -51,9 +51,14 @@ class login_rate_limit {
      * Pre-login enforcement. Must be called immediately before authenticate_user_login()
      * so a blocked client never consumes password-hashing resources.
      *
+     * The returned array carries the request's opaque reservation owner token. The caller
+     * must pass it back to record_outcome()/record_login_result() so the outcome releases
+     * exactly this attempt's reservation; enforcement and recording run on separate limiter
+     * instances, so the token is the only thing that carries ownership between them.
+     *
      * @param string $identifier username/email (normalised)
      * @param bool $echo_response if true and blocked => emit a branded HTTP 429 page + exit
-     * @return array{blocked:bool,retry_after:int,bucket:string|null}
+     * @return array{blocked:bool,retry_after:int,bucket:string|null,challenged:bool,abuse_level:int,degraded:bool,owner:string|null}
      */
     public static function enforce_pre_login(string $identifier, bool $echo_response = true): array {
         $limiter = login_rate_limiter::instance();
@@ -79,27 +84,33 @@ class login_rate_limit {
      *
      * @param string $identifier
      * @param bool $success true for a full success, false for a credential failure.
+     * @param string|null $owner Reservation owner token from enforce_pre_login(), if held.
      * @return void
      */
-    public static function record_login_result(string $identifier, bool $success): void {
-        self::record_outcome($identifier, $success ? login_outcome::SUCCESS : login_outcome::FAILURE);
+    public static function record_login_result(string $identifier, bool $success, ?string $owner = null): void {
+        self::record_outcome($identifier, $success ? login_outcome::SUCCESS : login_outcome::FAILURE, $owner);
     }
 
     /**
      * Records a login outcome using the three-state contract.
      *
+     * The owner token from enforce_pre_login() scopes the reservation release to this
+     * attempt. When it is omitted every reservation this request took is left to expire
+     * with its window rather than risk releasing a slot that belongs to another request.
+     *
      * @param string $identifier
      * @param string $outcome One of login_outcome::SUCCESS|FAILURE|NEUTRAL.
+     * @param string|null $owner Reservation owner token from enforce_pre_login(), if held.
      * @return void
      */
-    public static function record_outcome(string $identifier, string $outcome): void {
-        login_rate_limiter::instance()->record($identifier, $outcome);
+    public static function record_outcome(string $identifier, string $outcome, ?string $owner = null): void {
+        login_rate_limiter::instance()->record($identifier, $outcome, $owner);
     }
 
     /**
      * Emits a structured security event for a blocked attempt.
      *
-     * @param array{blocked:bool,retry_after:int,bucket:string|null} $result
+     * @param array{blocked:bool,retry_after:int,bucket:string|null,challenged:bool,abuse_level:int,degraded:bool,owner:string|null} $result
      * @param string $ip
      * @param string $identifier
      * @return void

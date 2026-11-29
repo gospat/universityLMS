@@ -40,15 +40,23 @@ defined('MOODLE_INTERNAL') || die();
  *   - `record()` completes the reservation once the outcome is known: a genuine
  *     credential failure converts it into a recorded failure, a neutral outcome (a stale
  *     login token, an MFA redirect, a caught internal error) releases it so it is never
- *     counted against the account, and a success clears the account's ledgers and
- *     reservations while the shared per-IP abuse counter is preserved.
+ *     counted against the account, and a success releases *its own* reservations and
+ *     clears the account's failure ledgers while the shared per-IP abuse counter is
+ *     preserved.
  *
- * The failure ledger and the reservation are separate keys. A recorded failure lives in
- * the ledger; an in-flight attempt lives in the reservation. `record()` only ever
- * releases a reservation, so it can never consume or erase another request's recorded
- * failure, and the two cannot double-count the same attempt. A reservation that is never
- * completed — a request that dies between the gate and the outcome — simply expires with
- * the window it was created under.
+ * The failure ledger and the reservation are separate keys, and a reservation is *owned*.
+ * When `check()` takes a slot it stamps the request's own opaque owner token onto the
+ * reservation, and only that token can hand the slot back, so `record()` releases exactly
+ * the reservations this request took and nothing else. A recorded failure lives in the
+ * ledger; an in-flight attempt lives in the reservation. A success therefore clears the
+ * account ledger without wiping the reservations of other attempts that are still in
+ * flight, `record()` can never consume or erase another request's recorded failure, and a
+ * duplicate completion (or a completion after the reservation expired) is a harmless
+ * no-op rather than a double decrement. Because the token is handed to the caller in the
+ * result of `check()` and accepted back by `record()`, ownership survives the fact that
+ * the facade builds a separate limiter for enforcement and for outcome recording. A
+ * reservation that is never completed, and a reservation whose owner token is not
+ * supplied, simply expires with the window it was created under.
  *
  * Shared-IP protection is progressive rather than absolute. The per-IP abuse bucket
  * detects distributed abuse but, in the default "detect" mode, crossing it only
@@ -96,6 +104,15 @@ final class login_rate_limiter {
     private bool $operationfailed = false;
     /** @var string */
     private string $clientip;
+    /**
+     * @var string|null Owner token issued by the most recent check() on this instance.
+     *
+     * This is the in-process handoff used when enforcement and outcome recording share a
+     * limiter instance. The facade builds a separate limiter for the two steps, so it
+     * carries the token explicitly through the result of check() and back into record();
+     * this property is the same convenience for an instance that does both.
+     */
+    private ?string $lastowner = null;
 
     /**
      * Constructor.
@@ -351,22 +368,49 @@ final class login_rate_limiter {
     }
 
     /**
-     * Mirrors a reservation refund onto the standby store. Best effort by design.
+     * Mirrors an admission reservation onto the standby store. Best effort by design.
      *
-     * A mirror failure must never trigger a failover: the authoritative store has already
-     * released the reservation, and a reservation that is not released on the mirror
-     * simply expires with its window rather than restricting anyone.
+     * The reservation is written with the same owner token on the mirror, so whichever
+     * store becomes authoritative can honour the later owner-scoped release.
      *
      * @param string $key Reservation key.
+     * @param string $owner Owner token for this request.
      * @param int $windowseconds Window length in seconds.
      * @return void
      */
-    private function mirror_release(string $key, int $windowseconds): void {
+    private function mirror_reserve(string $key, string $owner, int $windowseconds): void {
         $mirror = $this->mirror();
         if ($mirror === null) {
             return;
         }
-        if (!$mirror->release($key, $windowseconds)) {
+        if ($mirror->reserve($key, $owner, $windowseconds) === null) {
+            $this->log('ratelimit_mirror_failed', [
+                'backend' => $mirror->name(),
+                'operation' => 'reserve',
+                'reason' => (string)($mirror->last_failure() ?? 'operation_failed'),
+            ]);
+        }
+    }
+
+    /**
+     * Mirrors a reservation refund onto the standby store. Best effort by design.
+     *
+     * A mirror failure must never trigger a failover: the authoritative store has already
+     * released the reservation, and a reservation that is not released on the mirror
+     * simply expires with its window rather than restricting anyone. The refund is
+     * owner-scoped, so it can only ever release the mirror copy of this request's own slot.
+     *
+     * @param string $key Reservation key.
+     * @param int $windowseconds Window length in seconds.
+     * @param string $owner Owner token for this request.
+     * @return void
+     */
+    private function mirror_release(string $key, int $windowseconds, string $owner): void {
+        $mirror = $this->mirror();
+        if ($mirror === null) {
+            return;
+        }
+        if (!$mirror->release($key, $windowseconds, $owner)) {
             $this->log('ratelimit_mirror_failed', [
                 'backend' => $mirror->name(),
                 'operation' => 'release',
@@ -440,7 +484,7 @@ final class login_rate_limiter {
      * extend its own restriction.
      *
      * @param string $identifier Normalised username or email.
-     * @return array{blocked:bool,retry_after:int,bucket:string|null,challenged:bool,abuse_level:int,degraded:bool}
+     * @return array{blocked:bool,retry_after:int,bucket:string|null,challenged:bool,abuse_level:int,degraded:bool,owner:string|null}
      */
     public function check(string $identifier): array {
         $result = [
@@ -450,6 +494,7 @@ final class login_rate_limiter {
             'challenged' => false,
             'abuse_level' => 0,
             'degraded' => false,
+            'owner' => null,
         ];
         if (!$this->policy->enabled()) {
             return $result;
@@ -458,6 +503,14 @@ final class login_rate_limiter {
         if ($this->store() === null) {
             return $this->degraded_result($identifier, $result);
         }
+
+        // One owner token identifies this attempt for its whole lifetime. It is returned
+        // to the caller so the outcome can be recorded on a different limiter instance,
+        // and it is what entitles this attempt — and only this attempt — to hand back the
+        // reservations it takes below.
+        $owner = self::owner_token();
+        $this->lastowner = $owner;
+        $result['owner'] = $owner;
 
         $keys = $this->keys($identifier);
         $definitions = $this->policy->buckets();
@@ -476,9 +529,9 @@ final class login_rate_limiter {
                 continue;
             }
             $key = $keys['reserve' . $name];
-            $reservation = $this->invoke('hit', [$key, $definition['window']]);
+            $reservation = $this->invoke('reserve', [$key, $owner, $definition['window']]);
             if (is_array($reservation)) {
-                $this->mirror_hit($key, $definition['window']);
+                $this->mirror_reserve($key, $owner, $definition['window']);
             }
             $states[$name]['reserved'] = $this->strongest(
                 is_array($reservation) ? $reservation : null,
@@ -571,8 +624,8 @@ final class login_rate_limiter {
             // denial-of-service the per-account bound must not introduce. Refunding the
             // reservation leaves the failure ledger (the actual restriction) untouched.
             foreach ($reservations as $reservation) {
-                $this->invoke('release', [$reservation['key'], $reservation['window']]);
-                $this->mirror_release($reservation['key'], $reservation['window']);
+                $this->invoke('release', [$reservation['key'], $reservation['window'], $owner]);
+                $this->mirror_release($reservation['key'], $reservation['window'], $owner);
             }
 
             $result['blocked'] = true;
@@ -590,8 +643,8 @@ final class login_rate_limiter {
      * `ratelimit_degraded` event is emitted so the outage is visible to monitoring.
      *
      * @param string $identifier Normalised username or email.
-     * @param array{blocked:bool,retry_after:int,bucket:string|null,challenged:bool,abuse_level:int,degraded:bool} $result
-     * @return array{blocked:bool,retry_after:int,bucket:string|null,challenged:bool,abuse_level:int,degraded:bool}
+     * @param array{blocked:bool,retry_after:int,bucket:string|null,challenged:bool,abuse_level:int,degraded:bool,owner:string|null} $result
+     * @return array{blocked:bool,retry_after:int,bucket:string|null,challenged:bool,abuse_level:int,degraded:bool,owner:string|null}
      */
     private function degraded_result(string $identifier, array $result): array {
         $failopen = $this->policy->degraded_fail_open();
@@ -614,30 +667,37 @@ final class login_rate_limiter {
     /**
      * Completes the reservation taken by check() once the authentication outcome is known.
      *
-     * The reservation is always resolved exactly once:
+     * The reservation taken for this attempt — and only this attempt — is resolved exactly
+     * once, identified by the owner token returned from check(). The caller passes the
+     * token back because the facade builds a separate limiter for enforcement and for
+     * outcome recording; when the same instance handled both, the token is remembered and
+     * may be omitted.
      *
-     *   - a genuine credential FAILURE **converts** the reservation into a recorded
-     *     failure: the failure ledgers (`combo`, `account`, `abuseip`) are charged and the
-     *     reservation is refunded, so the effective pressure the gate sees is unchanged
-     *     and the attempt is never counted twice;
+     *   - a genuine credential FAILURE **converts** it into a recorded failure: the failure
+     *     ledgers (`combo`, `account`, `abuseip`) are charged and this request's own
+     *     reservation is refunded, so the effective pressure the gate sees is unchanged and
+     *     the attempt is never counted twice;
      *   - a NEUTRAL outcome (a stale login token, an MFA redirect, a caught internal
-     *     error) **releases** the reservation so it is never counted against the account,
-     *     and deliberately never touches the failure ledger;
-     *   - a SUCCESS **clears** the account's ledgers and reservations while the shared
-     *     per-IP abuse counter is preserved.
+     *     error) **releases** this request's own reservation so it is never counted against
+     *     the account, and deliberately never touches the failure ledger;
+     *   - a SUCCESS **releases this request's own reservations and clears** the account's
+     *     failure ledgers, while the shared per-IP abuse counter is preserved.
      *
-     * Because a release only ever decrements the reservation counter, a concurrent
-     * success, failure or neutral request can never consume or erase another request's
-     * recorded failure, and the counter can never go negative. Every write goes through
-     * invoke(), so a primary backend that starts failing mid-request hands the accounting
-     * over to the fallback instead of dropping it, and each write is mirrored onto the
-     * standby store so a later transition or recovery cannot lose the count.
+     * The release is owner-scoped, so a concurrent success, failure or neutral request can
+     * never consume, clear or release another request's reservation or recorded failure,
+     * and the counter can never go negative. A completion that finds no live reservation of
+     * its own — because it already completed, because the reservation expired, or because a
+     * backend transition moved the accounting — is a harmless no-op. Every write goes
+     * through invoke(), so a primary backend that starts failing mid-request hands the
+     * accounting over to the fallback instead of dropping it, and each write is mirrored
+     * onto the standby store so a later transition or recovery cannot lose the count.
      *
      * @param string $identifier Normalised username or email.
      * @param string $outcome One of login_outcome::SUCCESS|FAILURE|NEUTRAL.
+     * @param string|null $owner Owner token returned by check() for this attempt.
      * @return void
      */
-    public function record(string $identifier, string $outcome): void {
+    public function record(string $identifier, string $outcome, ?string $owner = null): void {
         if (!$this->policy->enabled() || !login_outcome::is_valid($outcome)) {
             return;
         }
@@ -655,30 +715,31 @@ final class login_rate_limiter {
             return;
         }
 
+        if ($owner === null || $owner === '') {
+            $owner = $this->lastowner;
+        }
+
         $keys = $this->keys($identifier);
-        $definitions = $this->policy->buckets();
 
         if ($outcome === login_outcome::SUCCESS) {
-            // A successful sign-in clears the account's own ledgers and reservations; the
-            // shared per-IP abuse counter is deliberately preserved.
-            foreach (['account', 'reserveaccount', 'combo', 'reservecombo'] as $name) {
+            // A successful sign-in clears the account's own failure ledgers; the shared
+            // per-IP abuse counter is deliberately preserved. The reservations, however,
+            // are *not* cleared: only this request's own reservation is handed back, so a
+            // sign-in cannot wipe the in-flight reservations of other requests for the
+            // same account that have not yet completed.
+            foreach (['account', 'combo'] as $name) {
                 $this->invoke('clear', [$keys[$name]]);
                 $this->mirror_clear($keys[$name]);
             }
+            $this->release_own_reservations($keys, $owner);
             return;
         }
 
         if ($outcome === login_outcome::NEUTRAL) {
-            // Neutral is not a credential failure. Refund the admission reservation so it
-            // is never counted against the account, without ever touching the ledger.
-            foreach ($definitions as $definition) {
-                $reserve = 'reserve' . $definition['name'];
-                if (!isset($keys[$reserve])) {
-                    continue;
-                }
-                $this->invoke('release', [$keys[$reserve], $definition['window']]);
-                $this->mirror_release($keys[$reserve], $definition['window']);
-            }
+            // Neutral is not a credential failure. Refund this request's own admission
+            // reservation so it is never counted against the account, without ever touching
+            // the ledger or another request's reservation.
+            $this->release_own_reservations($keys, $owner);
             if ($this->operationfailed) {
                 $this->log('ratelimit_degraded', [
                     'mode' => $this->policy->degraded_mode(),
@@ -690,7 +751,10 @@ final class login_rate_limiter {
             return;
         }
 
-        // A genuine credential failure: convert the reservation into a recorded failure.
+        // A genuine credential failure: convert this request's reservation into a recorded
+        // failure. The ledger is charged first, then this request's own reservation is
+        // refunded, so the attempt is never counted twice.
+        $definitions = $this->policy->buckets();
         $ipmode = $this->policy->ip_mode();
         foreach ($definitions as $definition) {
             $name = $definition['name'];
@@ -699,13 +763,8 @@ final class login_rate_limiter {
             }
             $this->invoke('hit', [$keys[$name], $definition['window']]);
             $this->mirror_hit($keys[$name], $definition['window']);
-
-            $reserve = 'reserve' . $name;
-            if (isset($keys[$reserve])) {
-                $this->invoke('release', [$keys[$reserve], $definition['window']]);
-                $this->mirror_release($keys[$reserve], $definition['window']);
-            }
         }
+        $this->release_own_reservations($keys, $owner);
 
         if ($this->operationfailed) {
             // The attempt could not be accounted on any store. It is never silently
@@ -716,6 +775,53 @@ final class login_rate_limiter {
                 'outcome' => $outcome,
                 'ip_sha' => sha1($this->clientip),
             ]);
+        }
+    }
+
+    /**
+     * Refunds the reservations owned by one request, and only those.
+     *
+     * A reservation is released through the request's own owner token, so a store can only
+     * ever decrement the counter for the slot that token took. Without a token there is
+     * nothing this request may release, and the reservation is left to expire with its
+     * window rather than risk touching a slot that belongs to someone else.
+     *
+     * @param array<string,string> $keys Bucket keys from keys().
+     * @param string|null $owner Owner token for this attempt.
+     * @return void
+     */
+    private function release_own_reservations(array $keys, ?string $owner): void {
+        if ($owner === null || $owner === '') {
+            return;
+        }
+        foreach ($this->policy->buckets() as $definition) {
+            $reserve = 'reserve' . $definition['name'];
+            if (!isset($keys[$reserve])) {
+                continue;
+            }
+            $this->invoke('release', [$keys[$reserve], $definition['window'], $owner]);
+            $this->mirror_release($keys[$reserve], $definition['window'], $owner);
+        }
+    }
+
+    /**
+     * Generates an opaque, unguessable owner token for one admission attempt.
+     *
+     * The token is what entitles a request to release the reservations it took, so it must
+     * be unpredictable and unique per attempt. It is never derived from the identifier or
+     * the address — those are shared by many attempts — and it is only ever used inside a
+     * hashed marker key, never stored next to a plaintext identifier.
+     *
+     * @return string
+     */
+    private static function owner_token(): string {
+        try {
+            return bin2hex(random_bytes(16));
+        } catch (\Throwable $exception) {
+            // random_bytes() only throws when no CSPRNG is available. Fall back to a
+            // still-unique value rather than failing admission: the token only has to be
+            // unguessable enough that one request cannot name another request's slot.
+            return sha1(uniqid((string)mt_rand(), true));
         }
     }
 

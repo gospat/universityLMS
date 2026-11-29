@@ -266,20 +266,30 @@ final class ratelimit_redis_store_test extends \advanced_testcase {
         $store = $this->available_store();
         $reservation = $this->unique('reserve');
         $ledger = $this->unique('ledger');
+        $ownerone = bin2hex(random_bytes(16));
+        $ownertwo = bin2hex(random_bytes(16));
+        $foreign = bin2hex(random_bytes(16));
 
-        $store->hit($reservation, 120);
-        $store->hit($reservation, 120);
+        $store->reserve($reservation, $ownerone, 120);
+        $store->reserve($reservation, $ownertwo, 120);
         $store->hit($ledger, 120);
 
-        $this->assertTrue($store->release($reservation, 120));
+        // An owner that never reserved can never refund another request's reservation.
+        $this->assertTrue($store->release($reservation, 120, $foreign));
+        $this->assertSame(2, $store->inspect($reservation, 120)['count']);
+
+        // A release removes only the caller's own reservation.
+        $this->assertTrue($store->release($reservation, 120, $ownerone));
         $this->assertSame(1, $store->inspect($reservation, 120)['count']);
         // The refund must be confined to the reservation: a recorded failure lives in a
         // separate key and can never be consumed by another request's release.
         $this->assertSame(1, $store->inspect($ledger, 120)['count'], 'A release must never touch the failure ledger.');
 
-        // Releasing an already-empty reservation is a successful no-op clamped at zero.
-        $this->assertTrue($store->release($reservation, 120));
-        $this->assertTrue($store->release($reservation, 120));
+        // Duplicate completion cannot release a reservation belonging to another request.
+        $this->assertTrue($store->release($reservation, 120, $ownerone));
+        $this->assertSame(1, $store->inspect($reservation, 120)['count']);
+
+        $this->assertTrue($store->release($reservation, 120, $ownertwo));
         $this->assertSame(0, $store->inspect($reservation, 120)['count']);
 
         // The window is preserved rather than restarted, so the key still expires.
