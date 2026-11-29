@@ -140,6 +140,60 @@ final class file_counter_store implements counter_store {
     }
 
     /**
+     * Atomically increments a counter at most once per owner under an exclusive lock.
+     *
+     * This is the idempotent counterpart of hit(), used when an authentication outcome is
+     * recorded: a duplicate completion carrying the same owner token finds its settled
+     * record still present and is a no-op, so the failure ledger is charged exactly once
+     * per attempt while two different attempts are each charged. The owner claim and the
+     * increment happen in the same locked read-modify-write, so an uncertain or repeated
+     * write can neither double-count nor lose an increment. The settled record expires with
+     * the counter's own window, so a duplicate that arrives only after the window elapsed
+     * starts a fresh charge in the new window.
+     *
+     * @param string $key
+     * @param int $windowseconds
+     * @param string $owner Owner token for this attempt.
+     * @return array{count:int,ttl:int,applied:bool}|null
+     */
+    public function hit_owned(string $key, int $windowseconds, string $owner): ?array {
+        $path = $this->path($key);
+        if ($path === null) {
+            return null;
+        }
+        $handle = @fopen($path, 'c+');
+        if ($handle === false) {
+            return null;
+        }
+        try {
+            if (!flock($handle, LOCK_EX)) {
+                return null;
+            }
+            $now = time();
+            $state = $this->read_locked($handle, $windowseconds, $now);
+            if (isset($state['settled'][$owner])) {
+                return [
+                    'count' => $state['count'],
+                    'ttl' => max(0, $state['start'] + $windowseconds - $now),
+                    'applied' => false,
+                ];
+            }
+            $state['count']++;
+            $state['settled'][$owner] = $state['start'] + max(1, $windowseconds);
+            $this->write_locked($handle, $state);
+
+            return [
+                'count' => $state['count'],
+                'ttl' => max(0, $state['start'] + $windowseconds - $now),
+                'applied' => true,
+            ];
+        } finally {
+            flock($handle, LOCK_UN);
+            fclose($handle);
+        }
+    }
+
+    /**
      * Atomically reserves one admission slot owned by $owner under an exclusive lock.
      *
      * This is the pre-login counterpart to release(). It increments the shared reservation
@@ -320,26 +374,28 @@ final class file_counter_store implements counter_store {
      * Reads the counter state under the held lock, resetting an expired window.
      *
      * The owner map records which request holds each admission reservation, keyed by the
-     * request's opaque owner token and holding the instant that reservation expires. It is
-     * pruned as it is read so a long-lived key cannot accumulate stale reservations, and it
-     * is reset together with the window, so a reservation taken in an earlier window can
-     * never be released against a newer one.
+     * request's opaque owner token and holding the instant that reservation expires. The
+     * settled map records which requests have already charged this counter, so a duplicate
+     * completion is an idempotent no-op. Both are keyed by the request's opaque token and
+     * pruned as they are read so a long-lived key cannot accumulate stale entries, and both
+     * are reset together with the window, so a reservation or a charge taken in an earlier
+     * window can never affect a newer one.
      *
      * @param resource $handle
      * @param int $windowseconds
      * @param int $now
-     * @return array{start:int,count:int,owners:array<string,int>}
+     * @return array{start:int,count:int,owners:array<string,int>,settled:array<string,int>}
      */
     private function read_locked($handle, int $windowseconds, int $now): array {
         rewind($handle);
         $raw = stream_get_contents($handle);
         $data = $raw !== false ? json_decode($raw, true) : null;
         if (!is_array($data)) {
-            return ['start' => $now, 'count' => 0, 'owners' => []];
+            return ['start' => $now, 'count' => 0, 'owners' => [], 'settled' => []];
         }
         $start = (int)($data['start'] ?? $now);
         if (($now - $start) >= $windowseconds || $start > $now) {
-            return ['start' => $now, 'count' => 0, 'owners' => []];
+            return ['start' => $now, 'count' => 0, 'owners' => [], 'settled' => []];
         }
         $owners = [];
         if (isset($data['owners']) && is_array($data['owners'])) {
@@ -349,28 +405,40 @@ final class file_counter_store implements counter_store {
                 }
             }
         }
+        $settled = [];
+        if (isset($data['settled']) && is_array($data['settled'])) {
+            foreach ($data['settled'] as $token => $expiry) {
+                if ((int)$expiry >= $now) {
+                    $settled[(string)$token] = (int)$expiry;
+                }
+            }
+        }
         return [
             'start' => $start,
             'count' => max(0, (int)($data['count'] ?? 0)),
             'owners' => $owners,
+            'settled' => $settled,
         ];
     }
 
     /**
      * Writes the counter state under the held lock.
      *
-     * The owner map is only written when it holds at least one live reservation, so
-     * ordinary failure-ledger keys keep the compact `{start,count}` shape they have always
-     * had and existing files remain readable.
+     * The owner and settled maps are only written when they hold at least one live entry,
+     * so ordinary failure-ledger keys keep the compact `{start,count}` shape they have
+     * always had and existing files remain readable.
      *
      * @param resource $handle
-     * @param array{start:int,count:int,owners?:array<string,int>} $state
+     * @param array{start:int,count:int,owners?:array<string,int>,settled?:array<string,int>} $state
      * @return void
      */
     private function write_locked($handle, array $state): void {
         $payload = ['start' => $state['start'], 'count' => $state['count']];
         if (!empty($state['owners']) && is_array($state['owners'])) {
             $payload['owners'] = $state['owners'];
+        }
+        if (!empty($state['settled']) && is_array($state['settled'])) {
+            $payload['settled'] = $state['settled'];
         }
         $encoded = json_encode($payload, JSON_UNESCAPED_SLASHES);
         if ($encoded === false) {

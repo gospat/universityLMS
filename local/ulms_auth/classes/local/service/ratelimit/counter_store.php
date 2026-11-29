@@ -38,14 +38,16 @@ defined('MOODLE_INTERNAL') || die();
  * in flight — a bare shared counter cannot tell them apart. Once the outcome is known the
  * reservation is released with release(): it becomes a recorded failure on a genuine
  * credential failure, is simply released for a neutral outcome, and on success the
- * request releases its own reservations and clears the account's failure ledgers. Because
- * a release only ever touches the reservation counter through the owner's own record, a
- * concurrent request can never consume, clear or release another request's recorded
- * failure or in-flight reservation. The shared per-IP abuse bucket stays a pure failure
- * ledger, read at the gate and written on the outcome; see the README for the concurrency
- * contract.
+ * request releases its own reservations and clears the account's failure ledgers. The
+ * failure-ledger charge itself is owner-scoped and idempotent (hit_owned()): a duplicate
+ * completion of the same attempt charges the ledger exactly once, while two different
+ * attempts are each charged. Because a release only ever touches the reservation counter
+ * through the owner's own record, a concurrent request can never consume, clear or release
+ * another request's recorded failure or in-flight reservation. The shared per-IP abuse
+ * bucket stays a pure failure ledger, read at the gate and written on the outcome; see the
+ * README for the concurrency contract.
  *
- * All read/write methods return null (from hit()/inspect()) or false (from
+ * All read/write methods return null (from hit()/hit_owned()/inspect()) or false (from
  * clear()/release()) on a storage failure, so the caller can fall back safely, and
  * last_failure() explains a runtime failure so the caller can distinguish a transient
  * outage (reconnect, timeout, memory pressure) from a permanent misconfiguration.
@@ -64,6 +66,27 @@ interface counter_store {
      * @return array{count:int,ttl:int}|null Null when the storage is unavailable.
      */
     public function hit(string $key, int $windowseconds): ?array;
+
+    /**
+     * Atomically increments a counter at most once per owner, and guarantees expiry.
+     *
+     * This is the idempotent counterpart of hit(), used when an authentication outcome is
+     * recorded. A duplicate completion callback carrying the same owner token must charge
+     * the failure ledger exactly once, while two different attempts must each be charged:
+     * the owner claim and the increment therefore happen in a single atomic operation, so
+     * an uncertain or repeated write can neither double-count nor lose an increment. The
+     * owner record expires with the counter's own window, so a duplicate that arrives only
+     * after that window elapsed starts a fresh charge rather than being permanently
+     * suppressed. The record must not be the admission reservation marker; it is scoped to
+     * the counter key and the owner token, so recording a failure can never release, or be
+     * released by, an in-flight reservation.
+     *
+     * @param string $key Bucket key (already namespaced/hashed by the caller).
+     * @param int $windowseconds Window length in seconds; the counter expires after it.
+     * @param string $owner Opaque, unguessable per-request owner token.
+     * @return array{count:int,ttl:int,applied:bool}|null Null when the storage is unavailable.
+     */
+    public function hit_owned(string $key, int $windowseconds, string $owner): ?array;
 
     /**
      * Returns the current counter value and remaining lifetime without incrementing it.

@@ -348,6 +348,33 @@ final class login_rate_limiter {
     }
 
     /**
+     * Mirrors an owner-scoped, idempotent ledger charge onto the standby store.
+     *
+     * The charge is keyed by the owner token on the mirror too, so a duplicate completion
+     * cannot charge the mirror twice even if the two stores are briefly out of step. As
+     * with mirror_hit(), a mirror failure is logged but never triggers a failover or
+     * degraded mode: the authoritative store has already accounted for the attempt.
+     *
+     * @param string $key Bucket key.
+     * @param int $windowseconds Window length in seconds.
+     * @param string $owner Owner token for this request.
+     * @return void
+     */
+    private function mirror_hit_owned(string $key, int $windowseconds, string $owner): void {
+        $mirror = $this->mirror();
+        if ($mirror === null) {
+            return;
+        }
+        if ($mirror->hit_owned($key, $windowseconds, $owner) === null) {
+            $this->log('ratelimit_mirror_failed', [
+                'backend' => $mirror->name(),
+                'operation' => 'hit_owned',
+                'reason' => (string)($mirror->last_failure() ?? 'operation_failed'),
+            ]);
+        }
+    }
+
+    /**
      * Mirrors a clear onto the standby store, so a successful sign-in resets both copies.
      *
      * @param string $key Bucket key.
@@ -674,9 +701,13 @@ final class login_rate_limiter {
      * may be omitted.
      *
      *   - a genuine credential FAILURE **converts** it into a recorded failure: the failure
-     *     ledgers (`combo`, `account`, `abuseip`) are charged and this request's own
-     *     reservation is refunded, so the effective pressure the gate sees is unchanged and
-     *     the attempt is never counted twice;
+     *     ledgers (`combo`, `account`, `abuseip`) are charged **at most once for this
+     *     attempt** and this request's own reservation is refunded, so the effective
+     *     pressure the gate sees is unchanged and the attempt is never counted twice. The
+     *     charge itself is idempotent, keyed on this attempt's owner token, so a duplicate
+     *     completion — a controller that records the same failure twice, a retried request,
+     *     a replayed outcome — cannot inflate the ledgers. A *different* attempt carries a
+     *     different token and is charged normally;
      *   - a NEUTRAL outcome (a stale login token, an MFA redirect, a caught internal
      *     error) **releases** this request's own reservation so it is never counted against
      *     the account, and deliberately never touches the failure ledger;
@@ -753,16 +784,26 @@ final class login_rate_limiter {
 
         // A genuine credential failure: convert this request's reservation into a recorded
         // failure. The ledger is charged first, then this request's own reservation is
-        // refunded, so the attempt is never counted twice.
+        // refunded, so the attempt is never counted twice. The charge is owner-scoped and
+        // idempotent — a duplicate completion of this same attempt cannot charge the ledger
+        // a second time — while a *different* attempt (a different owner token) is always
+        // charged. Without an owner token (an outcome recorded outside the admission flow)
+        // there is nothing to key idempotency on, so the ledger is charged directly.
         $definitions = $this->policy->buckets();
         $ipmode = $this->policy->ip_mode();
+        $ownerknown = ($owner !== null && $owner !== '');
         foreach ($definitions as $definition) {
             $name = $definition['name'];
             if ($name === 'abuseip' && $ipmode === rate_limit_policy::IP_MODE_OFF) {
                 continue;
             }
-            $this->invoke('hit', [$keys[$name], $definition['window']]);
-            $this->mirror_hit($keys[$name], $definition['window']);
+            if ($ownerknown) {
+                $this->invoke('hit_owned', [$keys[$name], $definition['window'], $owner]);
+                $this->mirror_hit_owned($keys[$name], $definition['window'], $owner);
+            } else {
+                $this->invoke('hit', [$keys[$name], $definition['window']]);
+                $this->mirror_hit($keys[$name], $definition['window']);
+            }
         }
         $this->release_own_reservations($keys, $owner);
 

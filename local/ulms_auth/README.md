@@ -85,7 +85,7 @@ its own:
 | Layer | File | Responsibility |
 |---|---|---|
 | Client address | [classes/local/service/ratelimit/client_ip.php](./classes/local/service/ratelimit/client_ip.php) | Resolve one canonical, spoof-safe client IP. |
-| Store contract | [classes/local/service/ratelimit/counter_store.php](./classes/local/service/ratelimit/counter_store.php) | `hit` / `inspect` / `clear` / `release` / `is_available`. |
+| Store contract | [classes/local/service/ratelimit/counter_store.php](./classes/local/service/ratelimit/counter_store.php) | `hit` / `hit_owned` / `reserve` / `inspect` / `clear` / `release` / `is_available`. |
 | Redis store | [classes/local/service/ratelimit/redis_counter_store.php](./classes/local/service/ratelimit/redis_counter_store.php) | Atomic counters via a server-side Lua script. |
 | File store | [classes/local/service/ratelimit/file_counter_store.php](./classes/local/service/ratelimit/file_counter_store.php) | Bounded, `flock`-serialised local fallback. |
 | Policy | [classes/local/service/ratelimit/rate_limit_policy.php](./classes/local/service/ratelimit/rate_limit_policy.php) | Thresholds, windows, backend, retry clamp. |
@@ -113,19 +113,32 @@ exactly once, identified by an opaque **owner token**. The token is generated at
 gate, returned by `check()` as `owner`, and handed back to `record()` as its third
 argument — so ownership survives the facade, which builds a separate limiter for
 pre-login enforcement and for outcome recording. Each store writes the reservation
-together with the owner token (a `…:owner:<token>` marker key with `SET … EX <window>`
-in Redis; an `owners` map inside the same `flock`-held read-modify-write in the file
-store), and a release is a **no-op unless that token is still present and unexpired**.
-The consequence is strict isolation: a release can only ever decrement the slot its own
-token took, so it can never consume, clear or release another request's in-flight
-reservation, and the counter can never go negative.
+together with the owner token (a `…:owner:<token>` marker key in Redis; an `owners`
+map inside the same `flock`-held read-modify-write in the file store). The marker is
+given the **counter's own remaining generation lifetime**, not a fresh window: Redis
+sets it with `SET … EX <counter-remaining-ttl>` (clamped to at least 1 s) and the file
+store anchors it to `window_start + window`. A release is therefore a **no-op unless
+that token is still present and unexpired**, and — because the marker can never
+outlive the counter generation it belongs to — a token from an older window can never
+decrement a counter that belongs to a newer window. The consequence is strict
+isolation: a release can only ever decrement the slot its own token took, so it can
+never consume, clear or release another request's in-flight reservation, and the
+counter can never go negative.
 
-A genuine credential failure **converts** its own reservation into a recorded failure
-(the ledger is charged and its own reservation is refunded, so the attempt is never
-counted twice); a **neutral** outcome (a stale session or login token, an MFA redirect,
-a caught internal error) **releases** its own reservation so it is never counted
-against the account, and deliberately never touches the ledger; a **success** clears
-the account's *failure ledgers* (`combo`, `account`) and releases **its own**
+A genuine credential failure **converts** its own reservation into a recorded failure:
+the ledger is charged and its own reservation is refunded, so the attempt is never
+counted twice. The charge itself is **owner-scoped and idempotent** — it is written
+through `hit_owned()` together with a distinct `…:settled:<token>` marker (Redis) /
+`settled` map (file) in the same atomic operation, so a **duplicate completion of the
+same attempt charges the ledger exactly once**, while a different attempt (a different
+token) is always charged. The settled marker shares the counter's generation lifetime,
+so a delayed duplicate that arrives only after the window elapsed starts a fresh charge
+rather than being permanently suppressed. (It is a *different* key from the reservation
+marker on purpose: an attempt that is refunded at the gate must still be able to record
+its genuine failure.) A **neutral** outcome (a stale session or login token, an MFA
+redirect, a caught internal error) **releases** its own reservation so it is never
+counted against the account, and deliberately never touches the ledger; a **success**
+clears the account's *failure ledgers* (`combo`, `account`) and releases **its own**
 reservation. A success deliberately does **not** clear the shared reservation
 counters — doing so would wipe the in-flight reservations of other requests for the
 same account that have not yet completed. A reservation that is never completed — a
@@ -134,6 +147,10 @@ finds its token already spent — simply expires with the window it was created 
 A request that is **refused** at the gate also refunds its own reservation, so
 hammering the gate cannot keep an account restricted: the account-lockout
 denial-of-service that a per-account bound must not introduce.
+
+Every completion path is idempotent, including the failure ledger: recording the same
+attempt twice — a repeated success `clear`, a repeated neutral `release`, or a repeated
+failure charge — leaves the counters exactly as a single completion would.
 
 The consequence is that a reservation is **not** charged unless the credential
 actually fails: a neutral outcome leaves no trace, and a successful sign-in clears the

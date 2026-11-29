@@ -317,4 +317,86 @@ final class ratelimit_redis_store_test extends \advanced_testcase {
             $limiter->record($identifier, login_outcome::NEUTRAL);
         }
     }
+
+    public function test_owned_charge_is_idempotent_per_owner_in_redis(): void {
+        $store = $this->available_store();
+        $key = $this->unique('owned');
+        $ownera = bin2hex(random_bytes(16));
+        $ownerb = bin2hex(random_bytes(16));
+
+        $first = $store->hit_owned($key, 120, $ownera);
+        $this->assertSame(1, $first['count']);
+        $this->assertTrue($first['applied']);
+        $this->assertGreaterThan(0, $first['ttl']);
+
+        // A duplicate completion for the same attempt is a no-op: the ledger is charged
+        // exactly once no matter how many times the outcome is recorded.
+        $duplicate = $store->hit_owned($key, 120, $ownera);
+        $this->assertSame(1, $duplicate['count']);
+        $this->assertFalse($duplicate['applied'], 'A duplicate charge for the same owner must be a no-op.');
+        $this->assertSame(1, $store->inspect($key, 120)['count']);
+
+        // A different attempt is charged normally.
+        $other = $store->hit_owned($key, 120, $ownerb);
+        $this->assertSame(2, $other['count']);
+        $this->assertTrue($other['applied']);
+        $this->assertSame(2, $store->inspect($key, 120)['count']);
+
+        $store->clear($key);
+    }
+
+    public function test_owned_charge_marker_expires_with_the_counter_generation(): void {
+        $store = $this->available_store();
+        $key = $this->unique('owned-expiry');
+        $owner = bin2hex(random_bytes(16));
+        $window = 2;
+
+        $first = $store->hit_owned($key, $window, $owner);
+        $this->assertSame(1, $first['count']);
+        $this->assertTrue($first['applied']);
+        $this->assertFalse(
+            $store->hit_owned($key, $window, $owner)['applied'],
+            'The idempotency record must be live within the window.'
+        );
+
+        sleep($window + 1);
+
+        // The counter and its idempotency record expired together, so a delayed completion
+        // in the new window is a fresh charge rather than a permanent suppression.
+        $fresh = $store->hit_owned($key, $window, $owner);
+        $this->assertSame(1, $fresh['count'], 'A charge in a new window must not be suppressed by a stale record.');
+        $this->assertTrue($fresh['applied']);
+
+        $store->clear($key);
+    }
+
+    public function test_expired_reservation_marker_cannot_release_a_newer_window_in_redis(): void {
+        $store = $this->available_store();
+        $key = $this->unique('reserve-expiry');
+        $staleowner = bin2hex(random_bytes(16));
+        $freshowner = bin2hex(random_bytes(16));
+        $window = 2;
+
+        $store->reserve($key, $staleowner, $window);
+        $this->assertSame(1, $store->inspect($key, $window)['count']);
+
+        // The reservation and its ownership marker carry the same generation lifetime, so
+        // both lapse together.
+        sleep($window + 1);
+        $this->assertSame(0, $store->inspect($key, $window)['count'], 'The reservation window must have elapsed.');
+
+        // A new window opens and a new request takes the only live reservation.
+        $store->reserve($key, $freshowner, $window);
+        $this->assertSame(1, $store->inspect($key, $window)['count']);
+
+        // The stale completion must not decrement the newer window's reservation.
+        $this->assertTrue($store->release($key, $window, $staleowner));
+        $this->assertSame(1, $store->inspect($key, $window)['count'], 'An expired reservation must not release a newer window\'s slot.');
+
+        // The live reservation can still be refunded by its own request.
+        $this->assertTrue($store->release($key, $window, $freshowner));
+        $this->assertSame(0, $store->inspect($key, $window)['count']);
+
+        $store->clear($key);
+    }
 }

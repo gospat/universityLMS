@@ -420,6 +420,58 @@ final class ratelimit_redis_validation_test extends \advanced_testcase {
         $this->assertSame('connect', $store->last_failure_category());
     }
 
+    public function test_owned_charge_targets_the_counter_and_the_settled_marker(): void {
+        $client = new fake_redis_client();
+        $client->evalreply = [1, 120, 1];
+
+        $result = $this->store_with($client)->hit_owned('combo:abc', 120, 'owner-token-1');
+
+        $this->assertSame(['count' => 1, 'ttl' => 120, 'applied' => true], $result);
+        // The idempotent charge passes the counter to increment, the per-owner settled
+        // marker to claim atomically with it, the owner itself and the window.
+        $this->assertSame(
+            [
+                'ulms:auth:combo:abc',
+                'ulms:auth:combo:abc:settled:owner-token-1',
+                'owner-token-1',
+                120,
+            ],
+            $client->call_args('eval')
+        );
+    }
+
+    public function test_owned_charge_duplicate_reply_is_reported_as_not_applied(): void {
+        $client = new fake_redis_client();
+        // A duplicate completion is answered with the current value and applied = 0.
+        $client->evalreply = [3, 45, 0];
+
+        $result = $this->store_with($client)->hit_owned('combo:abc', 120, 'owner-token-1');
+
+        $this->assertSame(['count' => 3, 'ttl' => 45, 'applied' => false], $result);
+    }
+
+    public function test_owned_charge_false_return_triggers_fallback(): void {
+        $client = new fake_redis_client();
+        $client->evalreply = false;
+        $store = $this->store_with($client);
+
+        $this->assertNull($store->hit_owned('combo:abc', 120, 'owner-token-1'));
+        $this->assertSame('unexpected_response', $store->last_failure());
+        $this->assertSame('response', $store->last_failure_category());
+    }
+
+    public function test_owned_charge_partial_reply_triggers_fallback(): void {
+        $client = new fake_redis_client();
+        // A structured reply is only trusted when it carries the counter, the TTL and the
+        // applied flag.
+        $client->evalreply = [1, 120];
+        $store = $this->store_with($client);
+
+        $this->assertNull($store->hit_owned('combo:abc', 120, 'owner-token-1'));
+        $this->assertSame('partial_update', $store->last_failure());
+        $this->assertSame('response', $store->last_failure_category());
+    }
+
     public function test_commands_use_the_mandatory_namespaced_key(): void {
         $client = new fake_redis_client();
         $client->getreply = '1';

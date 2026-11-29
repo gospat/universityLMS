@@ -77,13 +77,55 @@ return {c, t}
 LUA;
 
     /**
+     * Atomic increment charged at most once per owner. Returns {count, ttl, applied}.
+     *
+     * This is the idempotent counterpart of HIT_SCRIPT used to record an authentication
+     * outcome. If the caller's settled marker is already present the counter is returned
+     * untouched and `applied` is 0, so a duplicated completion callback can never
+     * double-charge the failure ledger; otherwise the counter is incremented and the
+     * marker is written in the same atomic step with the counter's own remaining lifetime
+     * (never a fresh window), so the marker can never outlive the counter's generation and
+     * a duplicate that arrives after the window elapsed is a fresh charge in the new
+     * window. The marker is a distinct key from the reservation marker, so recording a
+     * failure can never release, or be released by, an in-flight reservation. Written only
+     * from commands the production ACL grants (GET, INCR, TTL, EXPIRE, SET).
+     */
+    private const HIT_OWNED_SCRIPT = <<<'LUA'
+local settled = redis.call('GET', KEYS[2])
+if settled == ARGV[1] then
+  local v = redis.call('GET', KEYS[1])
+  if v == false then
+    return {0, 0, 0}
+  end
+  return {tonumber(v), redis.call('TTL', KEYS[1]), 0}
+end
+local c = redis.call('INCR', KEYS[1])
+local t = redis.call('TTL', KEYS[1])
+if t < 0 then
+  redis.call('EXPIRE', KEYS[1], ARGV[2])
+  t = tonumber(ARGV[2])
+end
+if t < 1 then
+  t = 1
+end
+redis.call('SET', KEYS[2], ARGV[1], 'EX', t)
+return {c, t, 1}
+LUA;
+
+    /**
      * Atomic reservation owned by one request. Returns {count, ttl}.
      *
      * It increments the shared reservation counter (with guaranteed expiry, exactly like
      * HIT_SCRIPT) and, in the same atomic step, writes the caller's ownership marker with
-     * the same window. A later release() can therefore decrement the shared counter only
-     * for the request whose marker it can claim. Written only from commands the production
-     * ACL grants (INCR, TTL, EXPIRE, SET).
+     * the counter's actual remaining lifetime (the generation the counter currently lives
+     * in), not a fresh window measured from now. When the counter was created in an earlier
+     * window, the counter is not extended but the marker must not outlive it: deriving the
+     * marker's expiry from the counter's TTL keeps the marker inside the same generation, so
+     * a stale owner token can never decrement a counter belonging to a newer reservation
+     * window. This mirrors the file store, whose owner expiry is anchored to the stored
+     * window start rather than to the current time. A later release() can therefore
+     * decrement the shared counter only for the request whose marker it can claim. Written
+     * only from commands the production ACL grants (INCR, TTL, EXPIRE, SET).
      */
     private const RESERVE_SCRIPT = <<<'LUA'
 local c = redis.call('INCR', KEYS[1])
@@ -92,7 +134,10 @@ if t < 0 then
   redis.call('EXPIRE', KEYS[1], ARGV[2])
   t = tonumber(ARGV[2])
 end
-redis.call('SET', KEYS[2], ARGV[1], 'EX', ARGV[2])
+if t < 1 then
+  t = 1
+end
+redis.call('SET', KEYS[2], ARGV[1], 'EX', t)
 return {c, t}
 LUA;
 
@@ -103,10 +148,10 @@ LUA;
      * The caller's ownership marker is claimed and removed first; only then is the shared
      * counter decremented. This is what makes the release owner-scoped: a missing marker, a
      * marker belonging to a different request, or a marker whose window has already elapsed
-     * (the marker is written with the same window as the reservation) is a successful no-op
-     * and never decrements the counter — so a duplicate completion can never release
-     * another request's reservation, and an expired reservation can never decrement a newer
-     * window's counter.
+     * (the marker is written with the counter's remaining generation lifetime, never a fresh
+     * window measured from now) is a successful no-op and never decrements the counter — so a
+     * duplicate completion can never release another request's reservation, and an expired
+     * reservation can never decrement a newer window's counter.
      *
      * Written only from commands the production ACL grants (GET, DEL, SET, TTL, EXPIRE) so
      * it needs no `DECR`; the decrement is a server-side compare-and-swap. The remaining
@@ -434,6 +479,22 @@ LUA;
     }
 
     /**
+     * Builds the namespaced settled-marker key for one counter and owner.
+     *
+     * This is deliberately a different suffix from the reservation marker: it records
+     * that one request has already charged a failure ledger, so a duplicate completion is
+     * an idempotent no-op, and it can never be confused with a reservation the request
+     * might later release.
+     *
+     * @param string $key Counter key from the caller.
+     * @param string $owner Owner token for this attempt.
+     * @return string
+     */
+    private function settledkey(string $key, string $owner): string {
+        return $this->namespaced($key . ':settled:' . $owner);
+    }
+
+    /**
      * Atomically increments a counter and guarantees expiry.
      *
      * @param string $key
@@ -467,15 +528,65 @@ LUA;
     }
 
     /**
+     * Atomically increments a counter at most once per owner and guarantees expiry.
+     *
+     * This is the idempotent counterpart of hit(), used when an authentication outcome is
+     * recorded: a duplicate completion carrying the same owner token returns the current
+     * value with `applied` false instead of charging the failure ledger twice, and the
+     * claim and the increment happen in one EVAL so an uncertain or repeated write can
+     * neither double-count nor lose an increment. The settled marker is written with the
+     * counter's own remaining lifetime, so it can never outlive the counter's generation.
+     *
+     * @param string $key
+     * @param int $windowseconds
+     * @param string $owner Owner token for this attempt.
+     * @return array{count:int,ttl:int,applied:bool}|null
+     */
+    public function hit_owned(string $key, int $windowseconds, string $owner): ?array {
+        $redis = $this->connection();
+        if ($redis === null) {
+            return null;
+        }
+        try {
+            $result = $redis->eval(self::HIT_OWNED_SCRIPT, [
+                $this->namespaced($key),
+                $this->settledkey($key, $owner),
+                $owner,
+                max(1, $windowseconds),
+            ], 2);
+        } catch (\Throwable $exception) {
+            return $this->fail('hit_owned_exception', self::classify_exception($exception));
+        }
+        if (!is_array($result) || count($result) < 3
+                || !is_numeric($result[0]) || !is_numeric($result[1]) || !is_numeric($result[2])) {
+            // A partial or malformed reply means the INCR may or may not have landed. The
+            // counter is only ever used to restrict, so an uncertain update is never
+            // allowed to under-count: it is re-applied on the file fallback, which can only
+            // over-count in the safe direction.
+            return $this->fail(
+                is_array($result) ? 'partial_update' : 'unexpected_response',
+                'response'
+            );
+        }
+        return [
+            'count' => max(0, (int)$result[0]),
+            'ttl' => max(0, (int)$result[1]),
+            'applied' => ((int)$result[2]) === 1,
+        ];
+    }
+
+    /**
      * Atomically reserves one admission slot owned by $owner and guarantees expiry.
      *
      * This is the pre-login counterpart to release(). It increments the shared reservation
      * counter (bounding concurrent attempts exactly like hit()) and, in the same atomic
-     * step, writes the caller's short-lived ownership marker so the later release can be
-     * scoped to this request alone. Because the marker is written with the same window as
-     * the reservation, an abandoned reservation expires with the counter and never leaks
-     * capacity, and a reservation taken in a newer window can never be affected by an old
-     * request. Only commands the production ACL grants are used (INCR, TTL, EXPIRE, SET).
+     * step, writes the caller's short-lived ownership marker with the counter's remaining
+     * generation lifetime rather than a fresh window measured from now. Because the marker
+     * is written with the counter's actual remaining lifetime, an abandoned reservation
+     * expires with the counter and never leaks capacity, and a reservation taken in a newer
+     * window can never be affected by an old request: a stale owner token whose counter
+     * already elapsed cannot outlive the counter and decrement a newer window's slot. Only
+     * commands the production ACL grants are used (INCR, TTL, EXPIRE, SET).
      *
      * @param string $key
      * @param string $owner Opaque, unguessable per-request owner token.

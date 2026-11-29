@@ -721,6 +721,96 @@ final class ratelimit_limiter_test extends \advanced_testcase {
         $this->assertSame(0, $store->inspect($key, $window)['count']);
     }
 
+    public function test_duplicate_failure_completion_charges_the_ledger_once(): void {
+        // A controller may record the same credential failure more than once — a retried
+        // callback, a replayed outcome, a duplicated completion. The failure ledger must be
+        // charged exactly once for that attempt: charging it again would let a single wrong
+        // password lock an account out faster than the policy allows.
+        $policy = new rate_limit_policy(true, 'file', true, true, 10, 120, 10, 900, 300, 300, 1, 900);
+        $store = new file_counter_store(make_request_directory());
+        $ip = '198.51.100.44';
+
+        $limiters = [];
+        $owners = [];
+        for ($i = 0; $i < 2; $i++) {
+            $limiter = new login_rate_limiter($policy, $store, $ip);
+            $owners[$i] = $limiter->check('student1')['owner'];
+            $limiters[$i] = $limiter;
+        }
+
+        $identsha = sha1('student1');
+        $combokey = 'combo:' . sha1($ip . '|' . $identsha);
+        $accountkey = 'account:' . $identsha;
+
+        // The first attempt is completed three times. Only the first completion is charged.
+        $limiters[0]->record('student1', login_outcome::FAILURE, $owners[0]);
+        $limiters[0]->record('student1', login_outcome::FAILURE, $owners[0]);
+        $limiters[0]->record('student1', login_outcome::FAILURE, $owners[0]);
+        $this->assertSame(1, $store->inspect($combokey, 120)['count'], 'A duplicate completion must not inflate the combined ledger.');
+        $this->assertSame(1, $store->inspect($accountkey, 900)['count'], 'A duplicate completion must not inflate the account ledger.');
+
+        // A genuinely different attempt — a different owner token — is still charged, so
+        // idempotency never turns into an under-count.
+        $limiters[1]->record('student1', login_outcome::FAILURE, $owners[1]);
+        $this->assertSame(2, $store->inspect($combokey, 120)['count']);
+        $this->assertSame(2, $store->inspect($accountkey, 900)['count']);
+    }
+
+    public function test_duplicate_failure_completion_is_idempotent_on_the_mirror(): void {
+        // The idempotency record is written to the standby mirror with the same owner token,
+        // so a duplicate completion cannot double-charge whichever store later becomes
+        // authoritative.
+        $policy = new rate_limit_policy(true, 'redis', true, true, 10, 120, 10, 900, 300, 300, 1, 900);
+        $primary = new file_counter_store(make_request_directory());
+        $mirror = new file_counter_store(make_request_directory());
+        $ip = '198.51.100.45';
+
+        $limiter = new login_rate_limiter($policy, $primary, $ip, $mirror);
+        $owner = $limiter->check('student1')['owner'];
+        $this->assertIsString($owner);
+
+        $identsha = sha1('student1');
+        $combokey = 'combo:' . sha1($ip . '|' . $identsha);
+
+        $limiter->record('student1', login_outcome::FAILURE, $owner);
+        $limiter->record('student1', login_outcome::FAILURE, $owner);
+
+        $this->assertSame(1, $primary->inspect($combokey, 120)['count'], 'The authoritative ledger must be charged once.');
+        $this->assertSame(1, $mirror->inspect($combokey, 120)['count'], 'The mirror must be charged once, and not again on a duplicate.');
+    }
+
+    public function test_owned_failure_charge_is_idempotent_and_expires_with_the_window(): void {
+        // The idempotency record is written with the counter's own window and reset with it,
+        // so it suppresses a duplicate within the window but never permanently swallows a
+        // genuinely delayed completion arriving in a later window.
+        $store = new file_counter_store(make_request_directory());
+        $key = 'combo:owned-expiry';
+        $owner = 'owner-token-a';
+        $window = 2;
+
+        $first = $store->hit_owned($key, $window, $owner);
+        $this->assertSame(1, $first['count']);
+        $this->assertTrue($first['applied']);
+
+        // A duplicate within the window is a no-op.
+        $duplicate = $store->hit_owned($key, $window, $owner);
+        $this->assertSame(1, $duplicate['count']);
+        $this->assertFalse($duplicate['applied'], 'A duplicate charge within the window must be a no-op.');
+        $this->assertSame(1, $store->inspect($key, $window)['count']);
+
+        // A different owner is always charged.
+        $other = $store->hit_owned($key, $window, 'owner-token-b');
+        $this->assertSame(2, $other['count']);
+        $this->assertTrue($other['applied']);
+
+        // After the window elapses the record is gone, so the same owner charges afresh
+        // rather than being permanently suppressed by a stale idempotency record.
+        sleep($window + 1);
+        $fresh = $store->hit_owned($key, $window, $owner);
+        $this->assertSame(1, $fresh['count'], 'A completion in a new window must charge afresh.');
+        $this->assertTrue($fresh['applied']);
+    }
+
     public function test_concurrent_success_failure_and_neutral_outcomes_are_isolated(): void {
         $policy = new rate_limit_policy(true, 'file', true, true, 10, 120, 10, 900, 300, 300, 1, 900);
         $store = new file_counter_store(make_request_directory());
@@ -860,6 +950,18 @@ final class ratelimit_toggle_store implements counter_store {
      */
     public function hit(string $key, int $windowseconds): ?array {
         return $this->broken ? null : $this->inner->hit($key, $windowseconds);
+    }
+
+    /**
+     * Increments a counter at most once per owner, or reports a runtime failure when broken.
+     *
+     * @param string $key
+     * @param int $windowseconds
+     * @param string $owner
+     * @return array{count:int,ttl:int,applied:bool}|null
+     */
+    public function hit_owned(string $key, int $windowseconds, string $owner): ?array {
+        return $this->broken ? null : $this->inner->hit_owned($key, $windowseconds, $owner);
     }
 
     /**

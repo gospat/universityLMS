@@ -93,6 +93,9 @@ class ulms_conc_dead_store implements \local_ulms_auth\local\service\ratelimit\c
     public function hit(string $key, int $windowseconds): ?array {
         return null;
     }
+    public function hit_owned(string $key, int $windowseconds, string $owner): ?array {
+        return null;
+    }
     public function inspect(string $key, int $windowseconds): ?array {
         return null;
     }
