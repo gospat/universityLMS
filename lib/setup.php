@@ -905,6 +905,32 @@ foreach ($pluginswithfunction as $plugins) {
 }
 
 \core\session\manager::start();
+
+// ULMS session integrity guard (grep the server log for ULMS-SESSION-GUARD).
+// A stale or partially deserialised session payload can leave the session
+// container as a scalar instead of stdClass. Core then fatals further down this
+// file with `Attempt to assign property "lang" on string` as soon as it writes
+// $SESSION->lang. Repair the container here - after the session is started but
+// before any core code writes to it - and log the event so the origin of the
+// corrupt payload can be traced.
+$ulmssession = null;
+if (isset($_SESSION['SESSION']) && is_object($_SESSION['SESSION'])) {
+    $ulmssession = $_SESSION['SESSION'];
+} else if (isset($GLOBALS['SESSION']) && is_object($GLOBALS['SESSION'])) {
+    $ulmssession = $GLOBALS['SESSION'];
+}
+if ($ulmssession === null) {
+    error_log('[ULMS-SESSION-GUARD] repaired non-object session container: session_type='
+        . gettype($_SESSION['SESSION'] ?? null) . ' global_type=' . gettype($GLOBALS['SESSION'] ?? null)
+        . ' uri=' . ($_SERVER['REQUEST_URI'] ?? 'cli'));
+    $ulmssession = new \stdClass();
+}
+$GLOBALS['SESSION'] = $ulmssession;
+if (isset($_SESSION) && is_array($_SESSION)) {
+    $_SESSION['SESSION'] =& $GLOBALS['SESSION'];
+}
+unset($ulmssession);
+
 // Prevent ignoresesskey hack from getting carried over to a next page.
 unset($USER->ignoresesskey);
 
