@@ -76,6 +76,204 @@
     }
 }
 
+body.theme-ulms-university.ulms-password-reset-page .ulms-role-login {
+    width: min(1120px, 100%);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-role-login__hero {
+    padding: clamp(1.25rem, 2vw, 1.75rem);
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-role-login__layout {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+    gap: 1.25rem;
+}
+
+body.theme-ulms-university.ulms-password-reset-page #fitem_id_passwordpolicyinfo {
+    display: none !important;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-role-login__form .mform #id_setpassword > .d-flex {
+    display: none !important;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-role-login__form .mform .fitem {
+    display: block !important;
+    margin: 0 0 1rem !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-role-login__form .mform .fitem.row {
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-role-login__form .mform .fitemtitle,
+body.theme-ulms-university.ulms-password-reset-page .ulms-role-login__form .mform .felement {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 !important;
+    text-align: left !important;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-role-login__form .mform .fitemtitle {
+    margin-bottom: 0.45rem;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-role-login__form .mform .fitemtitle label,
+body.theme-ulms-university.ulms-password-reset-page .ulms-role-login__form .mform .col-form-label {
+    margin: 0;
+    color: #243447;
+    font-weight: 650;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-role-login__form .mform input[type="password"],
+body.theme-ulms-university.ulms-password-reset-page .ulms-role-login__form .mform input[type="text"] {
+    width: 100%;
+    min-width: 0;
+    min-height: 3.25rem;
+    padding: 0.8rem 3.4rem 0.8rem 0.95rem;
+    border: 1px solid #c5d0dc;
+    border-radius: 0.85rem;
+    background: #ffffff;
+    box-shadow: none;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-password-reset__input-wrap {
+    position: relative;
+    width: 100%;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-password-reset__toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.55rem;
+    display: inline-flex;
+    width: 2.4rem;
+    height: 2.4rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #5f6d7a;
+    transform: translateY(-50%);
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-password-reset__toggle:hover,
+body.theme-ulms-university.ulms-password-reset-page .ulms-password-reset__toggle:focus-visible {
+    background: #eaf2f8;
+    color: #0f4c81;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-password-reset__toggle:focus-visible {
+    outline: 3px solid rgba(15, 76, 129, 0.24);
+    outline-offset: 2px;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-password-reset__feedback {
+    margin: 0.25rem 0 1.25rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid #dce5ee;
+    border-radius: 0.9rem;
+    background: #f7f9fc;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-password-reset__feedback h3 {
+    margin: 0 0 0.75rem;
+    color: #243447;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-password-reset__requirements {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-password-reset__requirement {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.65rem;
+    color: #526273;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-password-reset__requirement-status {
+    flex: 0 0 auto;
+    color: #687887;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-password-reset__requirement.is-met .ulms-password-reset__requirement-status {
+    color: #19734a;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-password-reset__requirement.is-unmet .ulms-password-reset__requirement-status {
+    color: #a53b36;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-password-reset__server-note {
+    margin: 0.75rem 0 0;
+    color: #687887;
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-password-reset__match {
+    display: grid;
+    gap: 0.15rem;
+    margin-top: 0.9rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid #dce5ee;
+    color: #526273;
+    font-size: 0.9rem;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-password-reset__match.is-matched {
+    color: #19734a;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-password-reset__match.is-mismatched {
+    color: #a53b36;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-role-login__form .mform .fitem_actionbuttons {
+    margin-top: 0.5rem !important;
+}
+
+body.theme-ulms-university.ulms-password-reset-page .ulms-role-login__form .mform .fitem_actionbuttons .btn {
+    min-height: 3rem;
+    margin-right: 0.4rem;
+}
+
+@media (max-width: 991.98px) {
+    body.theme-ulms-university.ulms-password-reset-page .ulms-role-login__layout,
+    body.theme-ulms-university.ulms-password-reset-page .ulms-password-reset__requirements {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.theme-ulms-university.ulms-password-reset-page .ulms-role-login__actions .ulms-nav-pill {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
 /* ============================================================
    ULMS Brand Seals — Option A (Blend + Round + Bold)
    Eliminates the "white disc eye" bug: transparent bg,

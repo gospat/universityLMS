@@ -78,8 +78,9 @@ $PAGE->set_heading($title);
 $PAGE->add_body_class('ulms-role-login-page');
 $PAGE->add_body_class('ulms-password-reset-page');
 local_ulms_auth_require_shared_ui($PAGE);
-$PAGE->requires->js_call_amd('core/togglesensitive', 'init', ['id_password']);
-$PAGE->requires->js_call_amd('core/togglesensitive', 'init', ['id_password2']);
+if ($showpasswordform) {
+    local_ulms_auth_require_password_reset_controls($PAGE);
+}
 if (function_exists('local_ulms_privacy_extend_navigation')) {
     local_ulms_privacy_extend_navigation(null);
 }

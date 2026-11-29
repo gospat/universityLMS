@@ -905,6 +905,27 @@ foreach ($pluginswithfunction as $plugins) {
 }
 
 \core\session\manager::start();
+
+// ULMS session integrity guard - a tracked local modification to Moodle core.
+// Grep the server log for ULMS-SESSION-GUARD to monitor it. A stale, truncated
+// or partially deserialised session payload can leave the session container as
+// a scalar instead of stdClass. Core then fatals further down this file with
+// `Attempt to assign property "lang" on string` as soon as it writes
+// $SESSION->lang. The guard runs after the session has been started but before
+// any core code writes to the container, and applies the smallest safe
+// response: a healthy session is left completely untouched, a malformed
+// anonymous container is reset, and a malformed container that claims an
+// authenticated user is invalidated so the user must authenticate again.
+// The logic lives in local_ulms_auth so it can be unit tested without a session
+// or a database; see local/ulms_auth/classes/local/session_integrity.php and
+// CONTRIBUTING.md for why this patch exists and how to re-verify it.
+$ulmsguardfile = $CFG->dirroot . '/local/ulms_auth/classes/local/session_integrity.php';
+if (is_readable($ulmsguardfile)) {
+    require_once($ulmsguardfile);
+    \local_ulms_auth\local\session_integrity::enforce();
+}
+unset($ulmsguardfile);
+
 // Prevent ignoresesskey hack from getting carried over to a next page.
 unset($USER->ignoresesskey);
 

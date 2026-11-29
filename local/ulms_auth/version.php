@@ -22,7 +22,7 @@ if (!isset($plugin)) {
 
 /** @var stdClass $plugin */
 $plugin->component = 'local_ulms_auth';
-$plugin->version = 2026112700;
+$plugin->version = 2026112900;
 $plugin->requires = 2024042200;
 $plugin->maturity = MATURITY_ALPHA;
 $plugin->release = '0.2.0';

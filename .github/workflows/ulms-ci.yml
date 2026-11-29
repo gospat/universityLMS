@@ -442,6 +442,7 @@ jobs:
 
           # The classes this gate exists to protect.
           critical = (
+              r'local_ulms_auth\session_integrity_test',
               r'local_ulms_auth\ratelimit_limiter_test',
               r'local_ulms_auth\ratelimit_concurrency_test',
               r'local_ulms_auth\ratelimit_redis_store_test',
