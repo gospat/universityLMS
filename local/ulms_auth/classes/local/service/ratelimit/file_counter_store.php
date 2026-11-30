@@ -290,13 +290,22 @@ final class file_counter_store implements counter_store {
      * lock is held, so the second read is settled. This resolves the torn read rather than
      * treating it as an empty counter, and does not delay the writer on any other path.
      *
+     * A file that exists but holds no payload is an initialised-but-unused counter, not a
+     * fault: admit() and settle() open both the ledger and its reservation for locking,
+     * which creates an empty file for whichever counter they do not write on this call.
+     * Under the held lock such an empty payload can never be a torn write — the writer
+     * rewrites under the exclusive lock, so the shared lock above excludes a mid-rewrite
+     * reader — and it is therefore reported as "no counter state" (false) so the caller
+     * reads it as an empty bucket. Only a non-empty payload that still will not decode
+     * with the lock held, which is genuine corruption, is reported as null.
+     *
      * @param string $path Published counter file.
      * @return array<string,mixed>|false|null Decoded counter state, false when no counter
-     *         exists, or null when it cannot be read consistently.
+     *         state exists, or null when it cannot be read consistently.
      */
     private function read_settled(string $path): array|false|null {
         $raw = @file_get_contents($path);
-        if ($raw !== false) {
+        if ($raw !== false && trim($raw) !== '') {
             $data = json_decode($raw, true);
             if (is_array($data)) {
                 return $data;
@@ -314,6 +323,9 @@ final class file_counter_store implements counter_store {
             $raw = stream_get_contents($handle);
             if ($raw === false) {
                 return null;
+            }
+            if (trim($raw) === '') {
+                return false;
             }
             $data = json_decode($raw, true);
             return is_array($data) ? $data : null;
