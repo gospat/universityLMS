@@ -108,6 +108,12 @@ class ulms_conc_dead_store implements \local_ulms_auth\local\service\ratelimit\c
     public function release(string $key, int $windowseconds, string $owner): bool {
         return false;
     }
+    public function admit(string $ledgerkey, string $reservekey, string $owner, int $windowseconds, int $limit): ?array {
+        return null;
+    }
+    public function settle(string $ledgerkey, string $reservekey, int $windowseconds, string $owner): ?array {
+        return null;
+    }
     public function is_available(): bool {
         return true;
     }
@@ -175,6 +181,25 @@ if ($mode === 'increment') {
         $ttl = (int)$result['ttl'];
     }
     echo 'OK max=' . $max . ' ttl=' . $ttl . "\n";
+    exit(0);
+}
+
+if ($mode === 'admit') {
+    $limit = (int)getenv('ULMS_RL_LIMIT');
+    $admitted = 0;
+    for ($i = 0; $i < $ops; $i++) {
+        $owner = 'owner-' . getmypid() . '-' . $i;
+        $decision = $store->admit($key . ':ledger', $key . ':reserve', $owner, $window, $limit);
+        if ($decision === null) {
+            $detail = method_exists($store, 'last_failure') ? (string)$store->last_failure() : 'unknown';
+            fwrite(STDERR, 'admit_failed:' . $detail . "\n");
+            exit(2);
+        }
+        if (!empty($decision['admitted'])) {
+            $admitted++;
+        }
+    }
+    echo 'OK admitted=' . $admitted . "\n";
     exit(0);
 }
 
@@ -485,6 +510,47 @@ WORKER;
             $limiter->check(self::IDENTIFIER . '_other')['blocked'],
             'The restriction must be account-scoped, not address-scoped.'
         );
+    }
+
+    public function test_parallel_store_admissions_are_cut_off_at_exactly_the_limit(): void {
+        // The atomic admission primitive itself, independent of the limiter: every child
+        // races admit() against a shared ledger and reservation pair with the same limit.
+        // The decision observes the bucket's true pressure under one lock, so the parallel
+        // calls are cut off at exactly the limit — never one over, which is the overshoot
+        // the torn read produced.
+        $dir = $this->counter_dir('admit-primitive');
+        $limit = 3;
+        $environments = [];
+        for ($i = 0; $i < self::PROCESSES; $i++) {
+            $environments[] = [
+                'ULMS_RL_BACKEND' => 'file',
+                'ULMS_RL_MODE' => 'admit',
+                'ULMS_RL_DIR' => $dir,
+                'ULMS_RL_KEY' => 'primitive',
+                'ULMS_RL_LIMIT' => (string)$limit,
+            ];
+        }
+
+        $outputs = $this->run_children($environments);
+
+        $admitted = 0;
+        foreach ($outputs as $output) {
+            $this->assertMatchesRegularExpression('/^OK admitted=\d+$/', $output);
+            preg_match('/admitted=(\d+)/', $output, $matches);
+            $admitted += (int)$matches[1];
+        }
+
+        $this->assertSame(
+            $limit,
+            $admitted,
+            'Parallel store admissions must be cut off at exactly the limit, with no overshoot.'
+        );
+
+        // Refused calls left nothing behind: the reservation counter holds exactly the
+        // admitted slots and the ledger is untouched because nothing settled.
+        $store = new file_counter_store($dir);
+        $this->assertSame($limit, $store->inspect('primitive:reserve', 120)['count']);
+        $this->assertSame(0, $store->inspect('primitive:ledger', 120)['count']);
     }
 
     public function test_counter_expiry_is_anchored_to_the_first_hit_under_parallel_load(): void {

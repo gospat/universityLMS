@@ -184,6 +184,121 @@ end
 return 1
 LUA;
 
+    /**
+     * Atomic conditional admission. Returns {admitted, count, ttl}.
+     *
+     * The whole gate decision runs in one EVAL, so no two concurrent requests can both
+     * observe a below-allowance bucket and both reserve. The script reads the failure
+     * ledger and the reservation counter, and admits only while their sum — the bucket's
+     * true pressure, including the slot this call would take — is still below the limit,
+     * matching the gate's `pressure > limit` rule exactly. On refusal nothing is written,
+     * so a refused request never consumes capacity and never needs refunding. On admission
+     * the reservation counter is incremented and the caller's ownership marker written with
+     * the counter's own remaining lifetime, exactly as RESERVE_SCRIPT does. Written only
+     * from commands the production ACL grants (GET, INCR, TTL, EXPIRE, SET).
+     *
+     * KEYS[1] = failure-ledger key, KEYS[2] = reservation-counter key, KEYS[3] = ownership
+     * marker key. ARGV[1] = owner token, ARGV[2] = window seconds, ARGV[3] = limit.
+     */
+    private const ADMIT_SCRIPT = <<<'LUA'
+local lv = redis.call('GET', KEYS[1])
+local lcount = 0
+if lv ~= false then
+  lcount = tonumber(lv) or 0
+end
+local rv = redis.call('GET', KEYS[2])
+local rcount = 0
+if rv ~= false then
+  rcount = tonumber(rv) or 0
+end
+local pressure = lcount + rcount
+if pressure >= tonumber(ARGV[3]) then
+  local lt = redis.call('TTL', KEYS[1])
+  local rt = redis.call('TTL', KEYS[2])
+  if lt < 0 then lt = 0 end
+  if rt < 0 then rt = 0 end
+  if rt > lt then lt = rt end
+  return {0, pressure, lt}
+end
+local c = redis.call('INCR', KEYS[2])
+local t = redis.call('TTL', KEYS[2])
+if t < 0 then
+  redis.call('EXPIRE', KEYS[2], ARGV[2])
+  t = tonumber(ARGV[2])
+end
+if t < 1 then
+  t = 1
+end
+redis.call('SET', KEYS[3], ARGV[1], 'EX', t)
+return {1, c, t}
+LUA;
+
+    /**
+     * Atomic settlement: one failure charge and this attempt's reservation refund together.
+     * Returns {count, ttl, applied}.
+     *
+     * Charging the ledger and then releasing the reservation as two separate commands
+     * would expose a window in which the attempt is counted both as an outstanding
+     * reservation and as a recorded failure, so a concurrent gate could see doubled
+     * pressure and refuse an attempt that should still have been admitted. Both happen in
+     * this one EVAL, so the bucket's effective pressure is invariant across the call. The
+     * charge is idempotent through the settled marker, exactly like HIT_OWNED_SCRIPT, and
+     * the refund mirrors RELEASE_SCRIPT: the caller's ownership marker is claimed and
+     * removed first and the counter decremented with a compare-and-swap, clamped at zero,
+     * preserving the remaining lifetime. A reservation that no longer exists is a
+     * successful no-op. Written only from commands the production ACL grants (GET, INCR,
+     * TTL, EXPIRE, SET, DEL) — no DECR.
+     *
+     * KEYS[1] = failure-ledger key, KEYS[2] = settled-marker key, KEYS[3] =
+     * reservation-counter key, KEYS[4] = ownership-marker key. ARGV[1] = owner token,
+     * ARGV[2] = window seconds.
+     */
+    private const SETTLE_SCRIPT = <<<'LUA'
+local applied = 0
+local settled = redis.call('GET', KEYS[2])
+if settled ~= ARGV[1] then
+  redis.call('INCR', KEYS[1])
+  local t = redis.call('TTL', KEYS[1])
+  if t < 0 then
+    redis.call('EXPIRE', KEYS[1], ARGV[2])
+    t = tonumber(ARGV[2])
+  end
+  if t < 1 then
+    t = 1
+  end
+  redis.call('SET', KEYS[2], ARGV[1], 'EX', t)
+  applied = 1
+end
+local owner = redis.call('GET', KEYS[4])
+if owner ~= false and owner == ARGV[1] then
+  redis.call('DEL', KEYS[4])
+  local v = redis.call('GET', KEYS[3])
+  if v ~= false then
+    local n = tonumber(v)
+    if n ~= nil and n > 0 then
+      n = n - 1
+      local rt = redis.call('TTL', KEYS[3])
+      if rt < 0 then
+        redis.call('SET', KEYS[3], n)
+        redis.call('EXPIRE', KEYS[3], ARGV[2])
+      else
+        redis.call('SET', KEYS[3], n, 'KEEPTTL')
+      end
+    end
+  end
+end
+local lv = redis.call('GET', KEYS[1])
+local lcount = 0
+if lv ~= false then
+  lcount = tonumber(lv) or 0
+end
+local lttl = redis.call('TTL', KEYS[1])
+if lttl < 0 then
+  lttl = 0
+end
+return {lcount, lttl, applied}
+LUA;
+
     /** @var string */
     private string $host;
     /** @var int */
@@ -444,7 +559,8 @@ LUA;
             'auth_failed' => 'auth',
             'unexpected_response', 'partial_update', 'inspect_response',
                 'del_response', 'release_response', 'ping_failed', 'inspect_repair_failed',
-                'reserve_partial', 'reserve_response' => 'response',
+                'reserve_partial', 'reserve_response',
+                'admit_partial', 'admit_response', 'settle_partial', 'settle_response' => 'response',
             default => 'exception',
         };
     }
@@ -775,6 +891,107 @@ LUA;
             return false;
         }
         return true;
+    }
+
+    /**
+     * Atomically decides admission and reserves one slot on admission.
+     *
+     * The ledger read, the reservation and the ownership marker are one EVAL, so the
+     * decision is race-free: no two requests can both see a below-allowance bucket and
+     * both reserve. Admission is granted only while the recorded failures plus the
+     * outstanding reservations are still below $limit; on refusal nothing is written, so a
+     * refused request never consumes capacity and never needs refunding. Uses only commands
+     * the production ACL grants.
+     *
+     * @param string $ledgerkey
+     * @param string $reservekey
+     * @param string $owner
+     * @param int $windowseconds
+     * @param int $limit
+     * @return array{admitted:bool,count:int,ttl:int}|null
+     */
+    public function admit(string $ledgerkey, string $reservekey, string $owner, int $windowseconds, int $limit): ?array {
+        $redis = $this->connection();
+        if ($redis === null) {
+            return null;
+        }
+        try {
+            $result = $redis->eval(self::ADMIT_SCRIPT, [
+                $this->namespaced($ledgerkey),
+                $this->namespaced($reservekey),
+                $this->markerkey($reservekey, $owner),
+                $owner,
+                max(1, $windowseconds),
+                $limit,
+            ], 3);
+        } catch (\Throwable $exception) {
+            return $this->fail('admit_exception', self::classify_exception($exception));
+        }
+        if (!is_array($result) || count($result) < 3
+                || !is_numeric($result[0]) || !is_numeric($result[1]) || !is_numeric($result[2])) {
+            // A partial or malformed reply means the decision and the reservation are
+            // uncertain. The reservation is only ever used to restrict, so the limiter
+            // re-applies it on the file fallback, which can only over-count in the safe
+            // direction.
+            return $this->fail(
+                is_array($result) ? 'admit_partial' : 'admit_response',
+                'response'
+            );
+        }
+        return [
+            'admitted' => ((int)$result[0]) === 1,
+            'count' => max(0, (int)$result[1]),
+            'ttl' => max(0, (int)$result[2]),
+        ];
+    }
+
+    /**
+     * Atomically converts this attempt's reservation into one recorded failure.
+     *
+     * The ledger charge and the owner's reservation refund are one EVAL, so a concurrent
+     * gate can never observe the attempt counted both as an outstanding reservation and as
+     * a recorded failure. The charge is idempotent through the settled marker (a duplicate
+     * completion returns `applied` false), and refunding a reservation that no longer exists
+     * is a successful no-op. Uses only commands the production ACL grants — no DECR.
+     *
+     * @param string $ledgerkey
+     * @param string $reservekey
+     * @param int $windowseconds
+     * @param string $owner
+     * @return array{count:int,ttl:int,applied:bool}|null
+     */
+    public function settle(string $ledgerkey, string $reservekey, int $windowseconds, string $owner): ?array {
+        $redis = $this->connection();
+        if ($redis === null) {
+            return null;
+        }
+        try {
+            $result = $redis->eval(self::SETTLE_SCRIPT, [
+                $this->namespaced($ledgerkey),
+                $this->settledkey($ledgerkey, $owner),
+                $this->namespaced($reservekey),
+                $this->markerkey($reservekey, $owner),
+                $owner,
+                max(1, $windowseconds),
+            ], 4);
+        } catch (\Throwable $exception) {
+            return $this->fail('settle_exception', self::classify_exception($exception));
+        }
+        if (!is_array($result) || count($result) < 3
+                || !is_numeric($result[0]) || !is_numeric($result[1]) || !is_numeric($result[2])) {
+            // The charge and the refund may or may not have landed. The failure ledger is
+            // only ever used to restrict, so the limiter re-applies the charge on the file
+            // fallback, which can only over-count in the safe direction.
+            return $this->fail(
+                is_array($result) ? 'settle_partial' : 'settle_response',
+                'response'
+            );
+        }
+        return [
+            'count' => max(0, (int)$result[0]),
+            'ttl' => max(0, (int)$result[1]),
+            'applied' => ((int)$result[2]) === 1,
+        ];
     }
 
     /**

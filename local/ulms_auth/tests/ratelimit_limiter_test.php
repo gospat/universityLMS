@@ -217,6 +217,82 @@ final class ratelimit_limiter_test extends \advanced_testcase {
         $this->assertSame(1, $combo['count'], 'The single recorded failure must still stand.');
     }
 
+    public function test_undecodable_counter_data_fails_over_instead_of_reading_as_empty(): void {
+        // A lock-free read can catch a counter file part-way through a rewrite and fail to
+        // decode it. That is not an empty bucket: reporting it as zero is exactly what lets
+        // a request through the gate that the allowance should have refused. A payload that
+        // still will not decode when re-read under the writer's lock is a genuine storage
+        // fault, so it must be surfaced as null and the caller must fail over rather than
+        // enforce against a bucket of unknown state.
+        $dir = make_request_directory();
+        $store = new file_counter_store($dir);
+
+        // A missing counter is genuinely an empty bucket.
+        $this->assertSame(0, $store->inspect('absent', 120)['count']);
+
+        // A valid counter is read back as written.
+        $store->hit('valid', 120);
+        $this->assertSame(1, $store->inspect('valid', 120)['count']);
+
+        // Overwrite a counter with an undecodable payload.
+        $path = $dir . DIRECTORY_SEPARATOR . sha1('broken') . '.json';
+        file_put_contents($path, '{"start":');
+        $this->assertNull(
+            $store->inspect('broken', 120),
+            'Unreadable counter data must fail over, never be reported as an empty bucket.'
+        );
+    }
+
+    public function test_settlement_converts_a_reservation_into_one_charge_atomically(): void {
+        // The gate reserves a slot; recording a genuine failure must convert that
+        // reservation into exactly one recorded failure. If the charge and the refund
+        // happened in separate steps, a concurrent gate could observe both at once and
+        // under-admit — the second defect this guards against. The conversion is one
+        // critical section, so the bucket's effective pressure (ledger + reserved) never
+        // transiently doubles: exactly one unit of pressure exists throughout.
+        $dir = make_request_directory();
+        $store = new file_counter_store($dir);
+
+        $admission = $store->admit('ledger', 'reserve', 'owner-a', 120, 5);
+        $this->assertTrue($admission['admitted']);
+        $this->assertSame(0, $store->inspect('ledger', 120)['count']);
+        $this->assertSame(1, $store->inspect('reserve', 120)['count'], 'The reservation is the only pressure so far.');
+
+        $settled = $store->settle('ledger', 'reserve', 120, 'owner-a');
+        $this->assertTrue($settled['applied']);
+        $this->assertSame(1, $store->inspect('ledger', 120)['count'], 'The failure must now be recorded.');
+        $this->assertSame(0, $store->inspect('reserve', 120)['count'], 'The reservation must be refunded as it is charged.');
+
+        // A duplicate completion is idempotent: the ledger is never charged twice.
+        $again = $store->settle('ledger', 'reserve', 120, 'owner-a');
+        $this->assertFalse($again['applied']);
+        $this->assertSame(1, $store->inspect('ledger', 120)['count'], 'A duplicate completion must not double charge.');
+    }
+
+    public function test_settlement_refunds_only_the_owners_own_reservation(): void {
+        // Two requests hold a reservation on the same bucket. Settling one must charge the
+        // ledger and refund only that request's own slot, leaving the other request's
+        // reservation untouched so it still holds its capacity.
+        $dir = make_request_directory();
+        $store = new file_counter_store($dir);
+
+        $this->assertTrue($store->admit('ledger', 'reserve', 'owner-a', 120, 5)['admitted']);
+        $this->assertTrue($store->admit('ledger', 'reserve', 'owner-b', 120, 5)['admitted']);
+        $this->assertSame(2, $store->inspect('reserve', 120)['count']);
+
+        $store->settle('ledger', 'reserve', 120, 'owner-a');
+        $this->assertSame(1, $store->inspect('ledger', 120)['count']);
+        $this->assertSame(
+            1,
+            $store->inspect('reserve', 120)['count'],
+            'Settling one request must not refund another request\'s reservation.'
+        );
+
+        // The surviving reservation is still owned by its own request and can be released.
+        $this->assertTrue($store->release('reserve', 120, 'owner-b'));
+        $this->assertSame(0, $store->inspect('reserve', 120)['count']);
+    }
+
     public function test_invalid_outcome_is_ignored(): void {
         // An unrecognised outcome must never be mistaken for a credential failure. The
         // attempt takes a reservation at the gate; because the outcome is unknown the
@@ -1007,6 +1083,37 @@ final class ratelimit_toggle_store implements counter_store {
      */
     public function release(string $key, int $windowseconds, string $owner): bool {
         return $this->broken ? false : $this->inner->release($key, $windowseconds, $owner);
+    }
+
+    /**
+     * Atomically admits an attempt, or reports a runtime failure when broken.
+     *
+     * @param string $ledgerkey
+     * @param string $reservekey
+     * @param string $owner
+     * @param int $windowseconds
+     * @param int $limit
+     * @return array{admitted:bool,count:int,ttl:int}|null
+     */
+    public function admit(string $ledgerkey, string $reservekey, string $owner, int $windowseconds, int $limit): ?array {
+        return $this->broken
+            ? null
+            : $this->inner->admit($ledgerkey, $reservekey, $owner, $windowseconds, $limit);
+    }
+
+    /**
+     * Atomically settles an attempt, or reports a runtime failure when broken.
+     *
+     * @param string $ledgerkey
+     * @param string $reservekey
+     * @param int $windowseconds
+     * @param string $owner
+     * @return array{count:int,ttl:int,applied:bool}|null
+     */
+    public function settle(string $ledgerkey, string $reservekey, int $windowseconds, string $owner): ?array {
+        return $this->broken
+            ? null
+            : $this->inner->settle($ledgerkey, $reservekey, $windowseconds, $owner);
     }
 
     /**
