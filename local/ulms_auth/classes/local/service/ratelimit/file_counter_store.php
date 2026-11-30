@@ -126,8 +126,13 @@ final class file_counter_store implements counter_store {
             }
             $now = time();
             $state = $this->read_locked($handle, $windowseconds, $now);
+            if ($state === null) {
+                return null;
+            }
             $state['count']++;
-            $this->write_locked($handle, $state);
+            if (!$this->write_locked($handle, $state)) {
+                return null;
+            }
 
             return [
                 'count' => $state['count'],
@@ -171,6 +176,9 @@ final class file_counter_store implements counter_store {
             }
             $now = time();
             $state = $this->read_locked($handle, $windowseconds, $now);
+            if ($state === null) {
+                return null;
+            }
             if (isset($state['settled'][$owner])) {
                 return [
                     'count' => $state['count'],
@@ -180,7 +188,9 @@ final class file_counter_store implements counter_store {
             }
             $state['count']++;
             $state['settled'][$owner] = $state['start'] + max(1, $windowseconds);
-            $this->write_locked($handle, $state);
+            if (!$this->write_locked($handle, $state)) {
+                return null;
+            }
 
             return [
                 'count' => $state['count'],
@@ -222,9 +232,14 @@ final class file_counter_store implements counter_store {
             }
             $now = time();
             $state = $this->read_locked($handle, $windowseconds, $now);
+            if ($state === null) {
+                return null;
+            }
             $state['count']++;
             $state['owners'][$owner] = $state['start'] + max(1, $windowseconds);
-            $this->write_locked($handle, $state);
+            if (!$this->write_locked($handle, $state)) {
+                return null;
+            }
 
             return [
                 'count' => $state['count'],
@@ -239,6 +254,17 @@ final class file_counter_store implements counter_store {
     /**
      * Reads the current value and remaining lifetime without incrementing.
      *
+     * The read is a single lock-free `file_get_contents()`, so the admission gate never
+     * queues behind a writer. A writer rewrites the counter under its exclusive lock, so
+     * a lock-free read can in principle catch the file part-way through that rewrite and
+     * fail to decode. That is not an empty bucket, and it must never be reported as one:
+     * under-counting the ledger is what lets a request through the gate that the
+     * allowance should have refused. A decode failure is therefore re-read under the
+     * writer's lock — a lock-free read can catch a rewrite in progress, a locked one
+     * cannot — and only a counter that still will not decode with the lock held, which is
+     * a genuine storage fault rather than an in-flight write, is reported as null so the
+     * caller fails over instead of enforcing against a bucket of unknown state.
+     *
      * @param string $key
      * @param int $windowseconds
      * @return array{count:int,ttl:int}|null
@@ -251,24 +277,86 @@ final class file_counter_store implements counter_store {
         if (!is_file($path)) {
             return ['count' => 0, 'ttl' => 0];
         }
-        $raw = @file_get_contents($path);
-        if ($raw === false) {
+        $data = $this->read_settled($path);
+        if ($data === false) {
             return ['count' => 0, 'ttl' => 0];
         }
-        $data = json_decode($raw, true);
-        if (!is_array($data)) {
-            return ['count' => 0, 'ttl' => 0];
+        if (!is_array($data)
+                || !isset($data['start']) || !is_int($data['start'])
+                || !isset($data['count']) || !is_int($data['count']) || $data['count'] < 0) {
+            // Unreadable, undecodable, or not a structure this store wrote. That is never an
+            // empty bucket, so the caller fails over instead of lifting a restriction.
+            return null;
         }
         $now = time();
-        $start = (int)($data['start'] ?? $now);
-        $count = (int)($data['count'] ?? 0);
+        $start = $data['start'];
+        $count = $data['count'];
         if (($now - $start) >= $windowseconds || $start > $now) {
             return ['count' => 0, 'ttl' => 0];
         }
         return [
-            'count' => max(0, $count),
+            'count' => $count,
             'ttl' => max(0, $start + $windowseconds - $now),
         ];
+    }
+
+    /**
+     * Reads a published counter, settling a lock-free torn read under the writer's lock.
+     *
+     * The fast path is the single lock-free read, so the ordinary case pays nothing for
+     * this consistency. Only a payload that does not decode is re-read while holding the
+     * shared lock the writer takes exclusively: the writer cannot be mid-rewrite while its
+     * lock is held, so the second read is settled. This resolves the torn read rather than
+     * treating it as an empty counter, and does not delay the writer on any other path.
+     *
+     * A file that exists but holds no payload is an initialised-but-unused counter, not a
+     * fault: admit() and settle() open both the ledger and its reservation for locking,
+     * which creates an empty file for whichever counter they do not write on this call.
+     * Under the held lock such an empty payload can never be a torn write — the writer
+     * rewrites under the exclusive lock, so the shared lock above excludes a mid-rewrite
+     * reader — and it is therefore reported as "no counter state" (false) so the caller
+     * reads it as an empty bucket. Only a non-empty payload that still will not decode
+     * with the lock held, which is genuine corruption, is reported as null. A file that
+     * exists but cannot be opened at all is likewise a storage fault, never an empty
+     * bucket, so an unreadable counter cannot silently lift a restriction.
+     *
+     * @param string $path Published counter file.
+     * @return array<string,mixed>|false|null Decoded counter state, false when no counter
+     *         state exists, or null when it cannot be read consistently.
+     */
+    private function read_settled(string $path): array|false|null {
+        $raw = @file_get_contents($path);
+        if ($raw !== false && trim($raw) !== '') {
+            $data = json_decode($raw, true);
+            if (is_array($data)) {
+                return $data;
+            }
+        }
+        $handle = @fopen($path, 'r');
+        if ($handle === false) {
+            // A file that was present when the caller checked but cannot be opened now is an
+            // inaccessible counter, not an empty one; only a file that has genuinely
+            // disappeared in the meantime is reported as no counter state.
+            return is_file($path) ? null : false;
+        }
+        try {
+            if (!flock($handle, LOCK_SH)) {
+                return null;
+            }
+            rewind($handle);
+            $raw = stream_get_contents($handle);
+            if ($raw === false) {
+                return null;
+            }
+            if (trim($raw) === '') {
+                return false;
+            }
+            $data = json_decode($raw, true);
+            return is_array($data) ? $data : null;
+        } finally {
+            flock($handle, LOCK_UN);
+            fclose($handle);
+        }
     }
 
     /**
@@ -322,6 +410,9 @@ final class file_counter_store implements counter_store {
             }
             $now = time();
             $state = $this->read_locked($handle, $windowseconds, $now);
+            if ($state === null) {
+                return false;
+            }
             if ($state['count'] <= 0
                     || !isset($state['owners'][$owner])
                     || (int)$state['owners'][$owner] < $now) {
@@ -331,11 +422,135 @@ final class file_counter_store implements counter_store {
             }
             unset($state['owners'][$owner]);
             $state['count']--;
-            $this->write_locked($handle, $state);
-            return true;
+            return $this->write_locked($handle, $state);
         } finally {
             flock($handle, LOCK_UN);
             fclose($handle);
+        }
+    }
+
+    /**
+     * Atomically decides admission and reserves one slot on admission, under one lock.
+     *
+     * The failure ledger and the reservation counter live in separate files, so both are
+     * opened and locked before either is read; the decision therefore observes the
+     * bucket's true pressure — recorded failures plus outstanding reservations, including
+     * the slot this call would create — with no window in which a concurrent caller can
+     * change it. Admission is granted only while that pressure is below $limit, matching
+     * the gate's `pressure > limit` rule exactly. On refusal nothing is written, so a
+     * refused request never consumes capacity and never needs refunding.
+     *
+     * @param string $ledgerkey
+     * @param string $reservekey
+     * @param string $owner
+     * @param int $windowseconds
+     * @param int $limit
+     * @return array{admitted:bool,count:int,ttl:int}|null
+     */
+    public function admit(string $ledgerkey, string $reservekey, string $owner, int $windowseconds, int $limit): ?array {
+        $ledgerpath = $this->path($ledgerkey);
+        $reservepath = $this->path($reservekey);
+        if ($ledgerpath === null || $reservepath === null) {
+            return null;
+        }
+        $handles = $this->lock_paths([$ledgerpath, $reservepath]);
+        if ($handles === null) {
+            return null;
+        }
+        try {
+            $now = time();
+            $ledger = $this->read_locked($handles[$ledgerpath], $windowseconds, $now);
+            $reserve = $this->read_locked($handles[$reservepath], $windowseconds, $now);
+            if ($ledger === null || $reserve === null) {
+                return null;
+            }
+            $pressure = $ledger['count'] + $reserve['count'];
+            $ttl = max(
+                max(0, $ledger['start'] + $windowseconds - $now),
+                max(0, $reserve['start'] + $windowseconds - $now)
+            );
+            if ($pressure >= $limit) {
+                return ['admitted' => false, 'count' => $pressure, 'ttl' => $ttl];
+            }
+            $reserve['count']++;
+            $reserve['owners'][$owner] = $reserve['start'] + max(1, $windowseconds);
+            if (!$this->write_locked($handles[$reservepath], $reserve)) {
+                // The reservation was not recorded, so the attempt was not admitted.
+                return null;
+            }
+
+            return ['admitted' => true, 'count' => $pressure + 1, 'ttl' => $ttl];
+        } finally {
+            $this->unlock_paths($handles);
+        }
+    }
+
+    /**
+     * Atomically converts this attempt's reservation into one recorded failure.
+     *
+     * The ledger is charged and the owner's reservation refunded in the same critical
+     * section, so the bucket's effective pressure never doubles transiently: a concurrent
+     * gate observes either the reservation or the recorded failure, never both. The charge
+     * is owner-scoped and idempotent through the settled map, exactly like hit_owned();
+     * refunding a reservation that no longer exists is a successful no-op.
+     *
+     * @param string $ledgerkey
+     * @param string $reservekey
+     * @param int $windowseconds
+     * @param string $owner
+     * @return array{count:int,ttl:int,applied:bool}|null
+     */
+    public function settle(string $ledgerkey, string $reservekey, int $windowseconds, string $owner): ?array {
+        $ledgerpath = $this->path($ledgerkey);
+        $reservepath = $this->path($reservekey);
+        if ($ledgerpath === null || $reservepath === null) {
+            return null;
+        }
+        $handles = $this->lock_paths([$ledgerpath, $reservepath]);
+        if ($handles === null) {
+            return null;
+        }
+        try {
+            $now = time();
+            $ledger = $this->read_locked($handles[$ledgerpath], $windowseconds, $now);
+            $reserve = $this->read_locked($handles[$reservepath], $windowseconds, $now);
+            if ($ledger === null || $reserve === null) {
+                return null;
+            }
+            $applied = false;
+            if (!isset($ledger['settled'][$owner])) {
+                $ledger['count']++;
+                $ledger['settled'][$owner] = $ledger['start'] + max(1, $windowseconds);
+                // The charge is written before the refund: if it cannot be recorded, the
+                // accounting is left unchanged and the caller fails over, so a reported
+                // settlement always corresponds to a persisted charge. Writing the charge
+                // first also means any partial failure leaves the bucket over-counted
+                // rather than under-counted, which fails closed at the gate.
+                if (!$this->write_locked($handles[$ledgerpath], $ledger)) {
+                    return null;
+                }
+                $applied = true;
+            }
+            if ($reserve['count'] > 0
+                    && isset($reserve['owners'][$owner])
+                    && (int)$reserve['owners'][$owner] >= $now) {
+                unset($reserve['owners'][$owner]);
+                $reserve['count']--;
+                if (!$this->write_locked($handles[$reservepath], $reserve)) {
+                    // The charge is persisted but the refund is not. The reservation expires
+                    // with its window, so no accounting is lost; reporting failure lets the
+                    // caller fail over rather than claim a clean settlement.
+                    return null;
+                }
+            }
+
+            return [
+                'count' => $ledger['count'],
+                'ttl' => max(0, $ledger['start'] + $windowseconds - $now),
+                'applied' => $applied,
+            ];
+        } finally {
+            $this->unlock_paths($handles);
         }
     }
 
@@ -381,58 +596,105 @@ final class file_counter_store implements counter_store {
      * are reset together with the window, so a reservation or a charge taken in an earlier
      * window can never affect a newer one.
      *
+     * The read runs under the writer's exclusive lock, so a payload that fails to decode
+     * here cannot be a rewrite caught mid-flight: it is genuine corruption. A counter file
+     * that holds no payload at all is a valid, initialised-but-unused counter and reads as
+     * an empty bucket, but anything else that is not a structure this store wrote — data
+     * that will not decode, a non-integer or negative start/count, or a non-array owner or
+     * settled map — is a storage fault and is reported as null. Silently reading corruption
+     * as an empty bucket is precisely what would let a request through the gate that the
+     * allowance should have refused, so the caller fails over instead.
+     *
      * @param resource $handle
      * @param int $windowseconds
      * @param int $now
-     * @return array{start:int,count:int,owners:array<string,int>,settled:array<string,int>}
+     * @return array{start:int,count:int,owners:array<string,int>,settled:array<string,int>}|null
      */
-    private function read_locked($handle, int $windowseconds, int $now): array {
+    private function read_locked($handle, int $windowseconds, int $now): ?array {
         rewind($handle);
         $raw = stream_get_contents($handle);
-        $data = $raw !== false ? json_decode($raw, true) : null;
-        if (!is_array($data)) {
-            return ['start' => $now, 'count' => 0, 'owners' => [], 'settled' => []];
+        if ($raw === false) {
+            return null;
         }
-        $start = (int)($data['start'] ?? $now);
-        if (($now - $start) >= $windowseconds || $start > $now) {
-            return ['start' => $now, 'count' => 0, 'owners' => [], 'settled' => []];
+        $empty = ['start' => $now, 'count' => 0, 'owners' => [], 'settled' => []];
+        if (trim($raw) === '') {
+            return $empty;
+        }
+        $data = json_decode($raw, true);
+        if (!is_array($data)) {
+            return null;
+        }
+        if (!isset($data['start']) || !is_int($data['start'])
+                || !isset($data['count']) || !is_int($data['count']) || $data['count'] < 0) {
+            return null;
+        }
+        if (($now - $data['start']) >= $windowseconds || $data['start'] > $now) {
+            return $empty;
+        }
+        if ((isset($data['owners']) && !$this->is_expiry_map($data['owners']))
+                || (isset($data['settled']) && !$this->is_expiry_map($data['settled']))) {
+            return null;
         }
         $owners = [];
-        if (isset($data['owners']) && is_array($data['owners'])) {
-            foreach ($data['owners'] as $token => $expiry) {
-                if ((int)$expiry >= $now) {
-                    $owners[(string)$token] = (int)$expiry;
-                }
+        foreach (($data['owners'] ?? []) as $token => $expiry) {
+            if ($expiry >= $now) {
+                $owners[(string)$token] = $expiry;
             }
         }
         $settled = [];
-        if (isset($data['settled']) && is_array($data['settled'])) {
-            foreach ($data['settled'] as $token => $expiry) {
-                if ((int)$expiry >= $now) {
-                    $settled[(string)$token] = (int)$expiry;
-                }
+        foreach (($data['settled'] ?? []) as $token => $expiry) {
+            if ($expiry >= $now) {
+                $settled[(string)$token] = $expiry;
             }
         }
         return [
-            'start' => $start,
-            'count' => max(0, (int)($data['count'] ?? 0)),
+            'start' => $data['start'],
+            'count' => $data['count'],
             'owners' => $owners,
             'settled' => $settled,
         ];
     }
 
     /**
-     * Writes the counter state under the held lock.
+     * Reports whether a decoded owner or settled map holds only integer expiry values.
+     *
+     * The map is written as `token => expiry` with integer expiries; any other shape is not
+     * a structure this store produced, so it is corruption rather than an empty map.
+     *
+     * @param mixed $map
+     * @return bool
+     */
+    private function is_expiry_map(mixed $map): bool {
+        if (!is_array($map)) {
+            return false;
+        }
+        foreach ($map as $expiry) {
+            if (!is_int($expiry)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Writes the counter state under the held lock, reporting whether it was persisted.
      *
      * The owner and settled maps are only written when they hold at least one live entry,
      * so ordinary failure-ledger keys keep the compact `{start,count}` shape they have
      * always had and existing files remain readable.
      *
+     * Every step that can fail is checked, because a write that did not land must never be
+     * reported as one that did: an encoding failure, a refused truncation, a short or
+     * failed write, and a refused flush all mean the counter was not persisted. A caller
+     * that treated such a write as successful would report an admission whose reservation
+     * was never recorded, or lose a charge silently, so the failure is returned and the
+     * caller fails over instead.
+     *
      * @param resource $handle
      * @param array{start:int,count:int,owners?:array<string,int>,settled?:array<string,int>} $state
-     * @return void
+     * @return bool True when the state was fully written and flushed.
      */
-    private function write_locked($handle, array $state): void {
+    private function write_locked($handle, array $state): bool {
         $payload = ['start' => $state['start'], 'count' => $state['count']];
         if (!empty($state['owners']) && is_array($state['owners'])) {
             $payload['owners'] = $state['owners'];
@@ -442,12 +704,62 @@ final class file_counter_store implements counter_store {
         }
         $encoded = json_encode($payload, JSON_UNESCAPED_SLASHES);
         if ($encoded === false) {
-            return;
+            return false;
         }
-        ftruncate($handle, 0);
-        rewind($handle);
-        fwrite($handle, $encoded);
-        fflush($handle);
+        if (!@ftruncate($handle, 0)) {
+            return false;
+        }
+        if (!rewind($handle)) {
+            return false;
+        }
+        if (@fwrite($handle, $encoded) !== strlen($encoded)) {
+            return false;
+        }
+        return @fflush($handle) !== false;
+    }
+
+    /**
+     * Opens and exclusively locks several counter files in a stable order.
+     *
+     * admit() and settle() must update a failure ledger and its paired reservation counter
+     * under one critical section. Locking them in an arbitrary order would let two callers
+     * that touch the same pair in opposite orders deadlock, so the paths are sorted and
+     * de-duplicated (they are already distinct keys, but the sort makes the order total)
+     * before any lock is taken. Any failure while acquiring releases what was already held,
+     * so a partial acquisition never leaves a lock behind.
+     *
+     * @param string[] $paths
+     * @return array<string,resource>|null Map of path to open handle, or null on failure.
+     */
+    private function lock_paths(array $paths): ?array {
+        $paths = array_values(array_unique($paths));
+        sort($paths, SORT_STRING);
+        $handles = [];
+        foreach ($paths as $path) {
+            $handle = @fopen($path, 'c+');
+            if ($handle === false || !flock($handle, LOCK_EX)) {
+                if ($handle !== false) {
+                    fclose($handle);
+                }
+                $this->unlock_paths($handles);
+                return null;
+            }
+            $handles[$path] = $handle;
+        }
+        return $handles;
+    }
+
+    /**
+     * Unlocks and closes handles acquired by lock_paths().
+     *
+     * @param array<string,resource> $handles
+     * @return void
+     */
+    private function unlock_paths(array $handles): void {
+        foreach ($handles as $handle) {
+            flock($handle, LOCK_UN);
+            fclose($handle);
+        }
     }
 
     /**

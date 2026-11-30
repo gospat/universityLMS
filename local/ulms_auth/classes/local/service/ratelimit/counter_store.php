@@ -91,6 +91,14 @@ interface counter_store {
     /**
      * Returns the current counter value and remaining lifetime without incrementing it.
      *
+     * The observation must be consistent: it must never report a value that was not
+     * actually stored, and must never observe a counter part-way through being updated
+     * by another process. An implementation that reads a counter while it is being
+     * rewritten can under-report it, and an under-counted failure ledger lets an extra
+     * request through the admission gate — the observation is part of the enforcement
+     * decision, not a best-effort statistic, so a storage failure (rather than a
+     * genuinely absent counter, which is zero) must be reported as null.
+     *
      * @param string $key Bucket key (already namespaced/hashed by the caller).
      * @param int $windowseconds Window length in seconds.
      * @return array{count:int,ttl:int}|null Null when the storage is unavailable.
@@ -145,6 +153,64 @@ interface counter_store {
      * @return bool True when the operation succeeded; false on a storage failure.
      */
     public function release(string $key, int $windowseconds, string $owner): bool;
+
+    /**
+     * Atomically decides admission and, when admitted, reserves one slot owned by $owner.
+     *
+     * This is the race-free form of the pre-login gate. The gate must refuse an attempt
+     * exactly when the bucket it guards has already reached its allowance, and it must do
+     * so without a window in which two concurrent requests can both observe a
+     * below-allowance bucket and both proceed. Reading the failure ledger with inspect()
+     * and then reserving with reserve() cannot provide that guarantee, because the two
+     * operations are not atomic with respect to each other.
+     *
+     * The decision is therefore made inside one critical section that observes the
+     * effective pressure of the bucket — the recorded failures plus the outstanding
+     * reservations, including the one this call would create — and reserves a slot only
+     * when that pressure is still below $limit. On admission the reservation is created
+     * exactly as reserve() would create it and the returned count includes it. On refusal
+     * the store must be left completely unchanged: no reservation is created, so a refused
+     * request never consumes capacity and never has to be refunded.
+     *
+     * $reservekey is the reservation counter paired with the failure ledger $ledgerkey;
+     * the two are separate keys so that converting a reservation into a recorded failure
+     * (see settle()) never loses the failure record and refunding a reservation never
+     * erases one.
+     *
+     * @param string $ledgerkey Failure-ledger key (already namespaced/hashed by the caller).
+     * @param string $reservekey Reservation-counter key paired with $ledgerkey.
+     * @param string $owner Opaque, unguessable per-request owner token.
+     * @param int $windowseconds Window length in seconds; any reservation expires after it.
+     * @param int $limit Allowance this bucket may reach before admission is refused.
+     * @return array{admitted:bool,count:int,ttl:int}|null Null when the storage is unavailable.
+     */
+    public function admit(string $ledgerkey, string $reservekey, string $owner, int $windowseconds, int $limit): ?array;
+
+    /**
+     * Atomically converts this attempt's reservation into one recorded failure.
+     *
+     * Recording a failure must not pass through a state in which the attempt is counted
+     * both as an outstanding reservation and as a recorded failure. Charging the failure
+     * ledger and then releasing the reservation as two separate operations creates exactly
+     * that window: a concurrent check() observes the doubled pressure and refuses an
+     * attempt that should still have been admitted. This method performs the whole
+     * conversion in one critical section — the ledger is charged and the owner's
+     * reservation refunded together — so the bucket's effective pressure (ledger plus
+     * outstanding reservations) is invariant across the call.
+     *
+     * The ledger charge is owner-scoped and idempotent, exactly like hit_owned(): a
+     * duplicate completion of the same attempt charges the ledger at most once (applied is
+     * false for the duplicate), while two different attempts are each charged. Refunding a
+     * reservation that no longer exists — already released, abandoned and expired, or never
+     * taken because the ownerless charge path was used — is a successful no-op.
+     *
+     * @param string $ledgerkey Failure-ledger key (already namespaced/hashed by the caller).
+     * @param string $reservekey Reservation-counter key paired with $ledgerkey.
+     * @param int $windowseconds Window length in seconds; the ledger expires after it.
+     * @param string $owner Opaque, unguessable per-request owner token.
+     * @return array{count:int,ttl:int,applied:bool}|null Null when the storage is unavailable.
+     */
+    public function settle(string $ledgerkey, string $reservekey, int $windowseconds, string $owner): ?array;
 
     /**
      * Reports whether the storage is reachable.

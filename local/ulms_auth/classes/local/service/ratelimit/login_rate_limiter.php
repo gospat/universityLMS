@@ -471,6 +471,36 @@ final class login_rate_limiter {
     }
 
     /**
+     * Mirrors a settlement onto the standby store. Best effort by design.
+     *
+     * A settlement charges the ledger and refunds the request's own reservation in one
+     * atomic step, so mirroring it keeps the standby copy of a recorded failure in step
+     * without ever double-counting: the charge is owner-scoped and idempotent on the
+     * mirror too, and the refund can only ever release the mirror copy of this request's
+     * own slot. A mirror failure must never trigger a failover: the authoritative store
+     * has already settled the attempt.
+     *
+     * @param string $ledgerkey Failure ledger key.
+     * @param string $reservekey Reservation key.
+     * @param int $windowseconds Window length in seconds.
+     * @param string $owner Owner token for this request.
+     * @return void
+     */
+    private function mirror_settle(string $ledgerkey, string $reservekey, int $windowseconds, string $owner): void {
+        $mirror = $this->mirror();
+        if ($mirror === null) {
+            return;
+        }
+        if ($mirror->settle($ledgerkey, $reservekey, $windowseconds, $owner) === null) {
+            $this->log('ratelimit_mirror_failed', [
+                'backend' => $mirror->name(),
+                'operation' => 'settle',
+                'reason' => (string)($mirror->last_failure() ?? 'operation_failed'),
+            ]);
+        }
+    }
+
+    /**
      * Chooses the stronger of two counter observations (higher count, then longer TTL).
      *
      * This is what makes recovery safe: a Redis primary that comes back carrying stale
@@ -505,10 +535,13 @@ final class login_rate_limiter {
      * many addresses against a single account — cannot all pass the gate and only record
      * their failures afterwards: the reservation that crosses an allowance is refused at
      * admission time. Each bucket's effective pressure is its recorded failures plus its
-     * in-flight reservations, reconciled against the standby mirror so a stale or
-     * restarted primary cannot under-count an active restriction. Every window is
-     * anchored to its first hit, so a request that is already being rejected can never
-     * extend its own restriction.
+     * in-flight reservations. That comparison and the reservation are performed in a
+     * single atomic admission step, so simultaneous requests can never read a stale count
+     * in the gap between another request's read and its increment and thereby overshoot
+     * the allowance; a refused attempt leaves its store untouched. The result is then
+     * reconciled against the standby mirror so a stale or recovered primary cannot
+     * under-count an active restriction. Every window is anchored to its first hit, so a
+     * request that is already being rejected can never extend its own restriction.
      *
      * @param string $identifier Normalised username or email.
      * @return array{blocked:bool,retry_after:int,bucket:string|null,challenged:bool,abuse_level:int,degraded:bool,owner:string|null}
@@ -542,50 +575,24 @@ final class login_rate_limiter {
         $keys = $this->keys($identifier);
         $definitions = $this->policy->buckets();
         $states = [];
-        $reservations = [];
+        $refunds = [];
 
-        // Atomic admission. A reservation is taken in the combined and the per-account
-        // bucket, and mirrored onto the standby store so it survives a backend transition
-        // mid-request. The per-account reservation is what bounds simultaneous requests
-        // for one account arriving from different addresses. Each reservation taken here
-        // is remembered so it can be refunded if this attempt is refused below: an attempt
-        // that never reaches the credential check must not hold admission capacity.
+        // The per-address abuse ledger is a pure observation: it holds no admission
+        // reservation, so it is read — and reconciled against the standby mirror — before
+        // anything is claimed. It is read first because an address that is already abusive
+        // receives a tighter combined allowance below.
+        $abusewindow = 0;
         foreach ($definitions as $definition) {
-            $name = $definition['name'];
-            if (!isset($keys['reserve' . $name])) {
-                continue;
+            if ($definition['name'] === 'abuseip') {
+                $abusewindow = $definition['window'];
+                break;
             }
-            $key = $keys['reserve' . $name];
-            $reservation = $this->invoke('reserve', [$key, $owner, $definition['window']]);
-            if (is_array($reservation)) {
-                $this->mirror_reserve($key, $owner, $definition['window']);
-            }
-            $states[$name]['reserved'] = $this->strongest(
-                is_array($reservation) ? $reservation : null,
-                $this->mirror_inspect($key, $definition['window'])
-            );
-            $reservations[] = ['key' => $key, 'window' => $definition['window']];
         }
-
-        // The failure ledgers are read-only observations, each reconciled against the
-        // mirror so recovery can never lower the effective count.
-        foreach ($definitions as $definition) {
-            $name = $definition['name'];
-            $primary = $this->invoke('inspect', [$keys[$name], $definition['window']]);
-            $states[$name]['ledger'] = $this->strongest(
-                is_array($primary) ? $primary : null,
-                $this->mirror_inspect($keys[$name], $definition['window'])
-            );
-        }
-
-        // The primary can die mid-flight. If no store could serve the inspection, or the
-        // fallback also proved unusable, there is nothing left to evaluate against and
-        // the request is handed to the degraded-mode policy rather than silently allowed.
-        if ($this->store() === null || $this->operationfailed) {
-            return $this->degraded_result($identifier, $result);
-        }
-
-        $abuse = $states['abuseip']['ledger'] ?? null;
+        $primaryabuse = $this->invoke('inspect', [$keys['abuseip'], $abusewindow]);
+        $abuse = $this->strongest(
+            is_array($primaryabuse) ? $primaryabuse : null,
+            $this->mirror_inspect($keys['abuseip'], $abusewindow)
+        );
         $abuselevel = is_array($abuse) ? (int)$abuse['count'] : 0;
         $ipmode = $this->policy->ip_mode();
         $elevated = ($ipmode !== rate_limit_policy::IP_MODE_OFF) && ($abuselevel >= $this->policy->abuse_ip_limit());
@@ -594,47 +601,98 @@ final class login_rate_limiter {
         $result['abuse_level'] = $abuselevel;
         $result['challenged'] = $elevated && $ipmode === rate_limit_policy::IP_MODE_DETECT;
 
+        // Atomic admission. The combined and the per-account allowance are claimed in a
+        // single conditional step: the reservation is taken only while the recorded
+        // failures plus the in-flight reservations are still below the allowance, and the
+        // store is left untouched when the attempt is refused. Performing the comparison
+        // and the increment together is what makes a burst of simultaneous requests land
+        // on exactly the permitted number of admissions — no request can read a stale
+        // count in the gap between another request's read and its increment. Each
+        // reservation taken here is remembered so it can be refunded if this attempt is
+        // refused below: an attempt that never reaches the credential check must not hold
+        // admission capacity.
+        foreach ($definitions as $definition) {
+            $name = $definition['name'];
+            if (!isset($keys['reserve' . $name])) {
+                continue;
+            }
+            $limit = $definition['limit'];
+            if ($name === 'combo' && $elevated) {
+                // Progressive protection: an address that is already generating abusive
+                // volume gets a tighter per-account allowance instead of a blanket block.
+                $limit = min($limit, $this->policy->progressive_combo_limit());
+            }
+            $decision = $this->invoke('admit', [
+                $keys[$name],
+                $keys['reserve' . $name],
+                $owner,
+                $definition['window'],
+                $limit,
+            ]);
+            if (!is_array($decision)) {
+                continue;
+            }
+            $admitted = !empty($decision['admitted']);
+            if ($admitted) {
+                // Mirror the reservation so it survives a backend transition mid-request.
+                $this->mirror_reserve($keys['reserve' . $name], $owner, $definition['window']);
+                $refunds[] = ['key' => $keys['reserve' . $name], 'window' => $definition['window']];
+            }
+            // The standby mirror is reconciled on top of the authoritative admission, so a
+            // stale or recovered primary cannot under-count an active restriction.
+            $mirrorledger = $this->mirror_inspect($keys[$name], $definition['window']);
+            $mirrorreserve = $this->mirror_inspect($keys['reserve' . $name], $definition['window']);
+            $states[$name] = [
+                'admitted' => $admitted,
+                'count' => (int)$decision['count'],
+                'ttl' => (int)$decision['ttl'],
+                'limit' => $limit,
+                'mirrorpressure' => (is_array($mirrorledger) ? (int)$mirrorledger['count'] : 0)
+                    + (is_array($mirrorreserve) ? (int)$mirrorreserve['count'] : 0),
+                'mirrorttl' => max(
+                    is_array($mirrorledger) ? (int)$mirrorledger['ttl'] : 0,
+                    is_array($mirrorreserve) ? (int)$mirrorreserve['ttl'] : 0
+                ),
+            ];
+        }
+
+        // The primary can die mid-flight. If no store could serve the admission, or the
+        // fallback also proved unusable, there is nothing left to evaluate against and
+        // the request is handed to the degraded-mode policy rather than silently allowed.
+        if ($this->store() === null || $this->operationfailed) {
+            return $this->degraded_result($identifier, $result);
+        }
+
         $longestttl = -1;
         $bucket = null;
         foreach ($definitions as $definition) {
             $name = $definition['name'];
-            $state = $states[$name] ?? null;
-            if (!is_array($state) || !isset($state['ledger'])) {
-                continue;
-            }
-            $ledger = $state['ledger'];
-            $limit = $definition['limit'];
 
             if ($name === 'abuseip') {
                 if ($ipmode === rate_limit_policy::IP_MODE_OFF) {
                     continue;
                 }
                 $blocksaddress = ($ipmode === rate_limit_policy::IP_MODE_BLOCK)
-                    || ($hardlimit > 0 && (int)$ledger['count'] >= $hardlimit);
+                    || ($hardlimit > 0 && $abuselevel >= $hardlimit);
                 if (!$blocksaddress) {
                     continue;
                 }
                 // The abuse bucket is a pure failure ledger with no admission
                 // reservation, so it is crossed as soon as it reaches its limit.
-                $crossed = (int)$ledger['count'] >= $limit;
-                $ttl = (int)$ledger['ttl'];
+                $crossed = $abuselevel >= $definition['limit'];
+                $ttl = is_array($abuse) ? (int)$abuse['ttl'] : 0;
             } else {
-                // Effective pressure is recorded failures plus in-flight reservations.
-                // The reservation for this attempt is already included, so the allowance
-                // is crossed only once that total exceeds it.
-                $reserved = $state['reserved'] ?? null;
-                $pressure = (int)$ledger['count'] + (is_array($reserved) ? (int)$reserved['count'] : 0);
-                if ($name === 'combo' && $elevated) {
-                    // Progressive protection: an address that is already generating
-                    // abusive volume gets a tighter per-account allowance instead of a
-                    // blanket block.
-                    $limit = min($limit, $this->policy->progressive_combo_limit());
+                $state = $states[$name] ?? null;
+                if (!is_array($state)) {
+                    continue;
                 }
-                $crossed = $pressure > $limit;
-                $ttl = max(
-                    (int)$ledger['ttl'],
-                    is_array($reserved) ? (int)$reserved['ttl'] : 0
-                );
+                // The authoritative decision is the atomic admission, which already
+                // includes this attempt's own reservation. The standby mirror is
+                // reconciled on top so recovery cannot reset an active restriction; a
+                // refusal already left the store untouched.
+                $pressure = max($state['count'], $state['mirrorpressure']);
+                $crossed = !$state['admitted'] || $pressure > $state['limit'];
+                $ttl = max($state['ttl'], $state['mirrorttl']);
             }
 
             if ($crossed && $ttl > $longestttl) {
@@ -650,9 +708,9 @@ final class login_rate_limiter {
             // be kept restricted simply by hammering it — the account-lockout
             // denial-of-service the per-account bound must not introduce. Refunding the
             // reservation leaves the failure ledger (the actual restriction) untouched.
-            foreach ($reservations as $reservation) {
-                $this->invoke('release', [$reservation['key'], $reservation['window'], $owner]);
-                $this->mirror_release($reservation['key'], $reservation['window'], $owner);
+            foreach ($refunds as $refund) {
+                $this->invoke('release', [$refund['key'], $refund['window'], $owner]);
+                $this->mirror_release($refund['key'], $refund['window'], $owner);
             }
 
             $result['blocked'] = true;
@@ -782,19 +840,34 @@ final class login_rate_limiter {
             return;
         }
 
-        // A genuine credential failure: convert this request's reservation into a recorded
-        // failure. The ledger is charged first, then this request's own reservation is
-        // refunded, so the attempt is never counted twice. The charge is owner-scoped and
-        // idempotent — a duplicate completion of this same attempt cannot charge the ledger
-        // a second time — while a *different* attempt (a different owner token) is always
-        // charged. Without an owner token (an outcome recorded outside the admission flow)
-        // there is nothing to key idempotency on, so the ledger is charged directly.
+        // A genuine credential failure: convert this request's admission reservation into
+        // a recorded failure. For the combined and per-account buckets the charge and the
+        // refund of this request's own reservation happen together, in one atomic step, so
+        // the effective pressure the gate observes — recorded failures plus in-flight
+        // reservations — never transiently double-counts this attempt, and a legitimate
+        // concurrent request is never wrongly refused while the charge and the release are
+        // briefly out of step. The charge is owner-scoped and idempotent — a duplicate
+        // completion of this same attempt cannot charge the ledger a second time — while a
+        // *different* attempt (a different owner token) is always charged. The per-address
+        // abuse bucket holds no reservation, so it is charged directly. Without an owner
+        // token (an outcome recorded outside the admission flow) there is nothing to key
+        // idempotency on and no reservation to refund, so every ledger is charged directly.
         $definitions = $this->policy->buckets();
         $ipmode = $this->policy->ip_mode();
         $ownerknown = ($owner !== null && $owner !== '');
         foreach ($definitions as $definition) {
             $name = $definition['name'];
             if ($name === 'abuseip' && $ipmode === rate_limit_policy::IP_MODE_OFF) {
+                continue;
+            }
+            if ($ownerknown && isset($keys['reserve' . $name])) {
+                $this->invoke('settle', [
+                    $keys[$name],
+                    $keys['reserve' . $name],
+                    $definition['window'],
+                    $owner,
+                ]);
+                $this->mirror_settle($keys[$name], $keys['reserve' . $name], $definition['window'], $owner);
                 continue;
             }
             if ($ownerknown) {
@@ -805,7 +878,6 @@ final class login_rate_limiter {
                 $this->mirror_hit($keys[$name], $definition['window']);
             }
         }
-        $this->release_own_reservations($keys, $owner);
 
         if ($this->operationfailed) {
             // The attempt could not be accounted on any store. It is never silently
