@@ -38,6 +38,8 @@ ui-modernization-evidence/
     04-technical-implementation-report.md
     05-testing-report.md
     06-release-and-rollback-guide.md
+    07-final-completion-report.md
+    08-acceptance-criteria-walkthrough.md
   before/                        original (pre-modernization) captures
     manifest-before.json         raw metrics recorded during the "before" pass
     <portal>/<page>-<viewport>.png
