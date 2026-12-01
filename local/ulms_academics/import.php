@@ -190,7 +190,7 @@ foreach ($allowedentities as $templateentity) {
 }
 
 echo html_writer::start_div('ulms-layout-grid');
-echo html_writer::start_div('ulms-panel ulms-panel--soft');
+echo html_writer::start_div('ulms-section');
 echo html_writer::start_div('ulms-panel__header');
 echo html_writer::start_div();
 echo html_writer::tag('h2', get_string('csvdownloadtemplate', 'local_ulms_academics'), ['class' => 'ulms-panel__title']);

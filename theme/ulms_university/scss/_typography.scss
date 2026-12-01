@@ -1,0 +1,22 @@
+// =============================================================================
+// ULMS / BELLSTECH Design System — TYPOGRAPHY
+// =============================================================================
+// Self-hosted Inter (variable) served through Moodle's theme font handler:
+//   [[font:theme|inter-variable.woff2]] -> /theme/font.php/<theme>/theme/<rev>/...
+// The placeholder is resolved by theme_config::post_process() on all served CSS,
+// mirroring how core Boost references its FontAwesome fonts ([[font:core|...]]).
+// -----------------------------------------------------------------------------
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('[[font:theme|inter-variable.woff2]]') format('woff2');
+}
+
+body.theme-ulms-university {
+  font-family: $ulms-font-family;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

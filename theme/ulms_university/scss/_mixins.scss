@@ -1,0 +1,39 @@
+// =============================================================================
+// ULMS / BELLSTECH Design System — MIXINS & FUNCTIONS
+// =============================================================================
+// Compile-time helpers shared across the component partials. Produces no CSS
+// output on its own.
+// -----------------------------------------------------------------------------
+
+@function ulms-strip-unit($v) {
+  @return $v / ($v * 0 + 1);
+}
+
+@function ulms-number-str($n) {
+  @return #{$n};
+}
+
+@function ulms-clamp($min, $max, $viewport-min: 360, $viewport-max: 1440) {
+  $min-unit: unit($min);
+  $max-unit: unit($max);
+  $min-to-px: if($min-unit == rem, 16, if($min-unit == px, 1, 1));
+  $max-to-px: if($max-unit == rem, 16, if($max-unit == px, 1, 1));
+  $min-num: ulms-strip-unit($min) * $min-to-px;
+  $max-num: ulms-strip-unit($max) * $max-to-px;
+  $slope: ($max-num - $min-num) / ($viewport-max - $viewport-min);
+  $y-inter: $min-num - $slope * $viewport-min;
+  $slope-pct: $slope * 100;
+  $intercept-rem: $y-inter / 16;
+  $min-rem: $min-num / 16;
+  $max-rem: $max-num / 16;
+  $s: "clamp(" + ulms-number-str($min-rem) + "rem, " + ulms-number-str($intercept-rem) + "rem + " + ulms-number-str($slope-pct) + "vw, " + ulms-number-str($max-rem) + "rem)";
+  @return unquote($s);
+}
+
+@mixin ulms-fluid-font($min, $max) {
+  font-size: ulms-clamp($min, $max);
+}
+
+@mixin ulms-fluid-space($prop, $min, $max) {
+  #{$prop}: ulms-clamp($min, $max);
+}

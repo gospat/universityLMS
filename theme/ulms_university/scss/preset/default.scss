@@ -1,64 +1,12 @@
-$ulms-surface: #f4f7fb;
-$ulms-surface-strong: #e8eef6;
-$ulms-panel: #ffffff;
-$ulms-panel-alt: #f8fbff;
-$ulms-border: #d7e1ee;
-$ulms-border-strong: #b4c5dc;
-$ulms-text: #1d2733;
-$ulms-text-muted: #5c6f82;
-$ulms-text-strong: #0f1a25;
-$ulms-primary: #0f4c81 !default;
-$ulms-primary-600: #0d4272;
-$ulms-primary-700: #0a355d;
-$ulms-primary-soft: rgba($ulms-primary, 0.08);
-$ulms-accent-green: #0f7d3f;
-$ulms-accent-green-soft: rgba(#0f7d3f, 0.10);
-$ulms-accent-gold: #c49a3a;
-$ulms-accent-gold-soft: rgba(#c49a3a, 0.10);
-$ulms-danger: #b42318;
-$ulms-danger-soft: rgba(#b42318, 0.08);
-$ulms-warning: #b54708;
-$ulms-warning-soft: rgba(#b54708, 0.08);
-$ulms-success: #027a48;
-$ulms-success-soft: rgba(#027a48, 0.08);
-$ulms-shadow: none;
-$ulms-shadow-hover: none;
-$ulms-radius-lg: 1.25rem;
-$ulms-radius-md: 1rem;
-$ulms-radius-sm: 0.75rem;
-
-@function ulms-strip-unit($v) {
-  @return $v / ($v * 0 + 1);
-}
-
-@function ulms-number-str($n) {
-  @return #{$n};
-}
-
-@function ulms-clamp($min, $max, $viewport-min: 360, $viewport-max: 1440) {
-  $min-unit: unit($min);
-  $max-unit: unit($max);
-  $min-to-px: if($min-unit == rem, 16, if($min-unit == px, 1, 1));
-  $max-to-px: if($max-unit == rem, 16, if($max-unit == px, 1, 1));
-  $min-num: ulms-strip-unit($min) * $min-to-px;
-  $max-num: ulms-strip-unit($max) * $max-to-px;
-  $slope: ($max-num - $min-num) / ($viewport-max - $viewport-min);
-  $y-inter: $min-num - $slope * $viewport-min;
-  $slope-pct: $slope * 100;
-  $intercept-rem: $y-inter / 16;
-  $min-rem: $min-num / 16;
-  $max-rem: $max-num / 16;
-  $s: "clamp(" + ulms-number-str($min-rem) + "rem, " + ulms-number-str($intercept-rem) + "rem + " + ulms-number-str($slope-pct) + "vw, " + ulms-number-str($max-rem) + "rem)";
-  @return unquote($s);
-}
-
-@mixin ulms-fluid-font($min, $max) {
-  font-size: ulms-clamp($min, $max);
-}
-
-@mixin ulms-fluid-space($prop, $min, $max) {
-  #{$prop}: ulms-clamp($min, $max);
-}
+// -----------------------------------------------------------------------------
+// Design-system foundation. Tokens and mixins live in dedicated partials
+// (scss/_tokens.scss, scss/_mixins.scss) which Moodle resolves via the theme
+// scss import path. See lib.php -> theme_ulms_university_get_extra_scss().
+// -----------------------------------------------------------------------------
+@import 'tokens';
+@import 'mixins';
+@import 'typography';
+@import 'components';
 
 body.theme-ulms-university {
     background-color: $ulms-surface;
@@ -362,7 +310,9 @@ body.theme-ulms-university .sr-only,
     top: auto;
     padding: clamp(1.35rem, 2vw, 1.8rem);
     border: 1px solid rgba(15, 76, 129, 0.14);
-    border-radius: $ulms-radius-lg;
+    /* Spec §4/§5: match the shared card-surface radius (12px) so the auth hero
+       and the panels beside it share one corner geometry. */
+    border-radius: var(--ulms-radius-card, 12px);
     background: $ulms-panel-alt;
     color: $ulms-text;
 }
@@ -569,7 +519,9 @@ body.theme-ulms-university .sr-only,
 .theme-ulms-university .ulms-role-login__alternate-card {
     padding: 1rem 1rem 1.1rem;
     border: 1px solid $ulms-border;
-    border-radius: $ulms-radius-md;
+    /* Spec §4/§5: alternate portal cards are card surfaces and share the
+       canonical card radius (12px) rather than the legacy 16px alias. */
+    border-radius: var(--ulms-radius-card, 12px);
     background: $ulms-panel-alt;
 }
 
@@ -671,7 +623,17 @@ body.theme-ulms-university .sr-only,
 }
 
 .theme-ulms-university .ulms-portal-navbar {
-    @include ulms-fluid-space(min-height, 4.1rem, 4.85rem);
+    /* Height is the single `--ulms-topbar-h` token, NOT a fluid 4.1–4.85rem.
+       The fluid min-height (≈77.6px at ≥1440px) silently disagreed with the
+       token (64px) that the sticky sidebar `top` and the content `padding-top`
+       offset both rely on, so when the page scrolled the 77.6px sticky header
+       (z-index 1030) covered the top ~13.6px of the 64px-sticky sidebar
+       (z-index 1020) — §6 "sticky nav must not obscure content". Making the
+       header height equal the token fixes the overlap at the root and also
+       removes the §6 oversized header height, without a second override layer.
+       The topbar's own min-height is already `var(--ulms-topbar-h)` (see the
+       header override block), so the header now resolves to 64px everywhere. */
+    min-height: var(--ulms-topbar-h, 4rem);
     @include ulms-fluid-space(padding-top, 0.55rem, 0.8rem);
     @include ulms-fluid-space(padding-bottom, 0.55rem, 0.8rem);
     border-bottom: 1px solid rgba(180, 197, 220, 0.65);
@@ -851,10 +813,12 @@ body.theme-ulms-university .sr-only,
 
 :root,
 body.theme-ulms-university {
-    --ulms-sidebar-w: 280px;
-    --ulms-sidebar-w-collapsed: 68px;
-    --ulms-drawer-w: min(296px, 86vw);
-    --ulms-topbar-h: 5.4rem;
+    /* Shell geometry tokens (--ulms-sidebar-w / -w-collapsed / -drawer-w /
+       -topbar-h) are NOT defined here. They have a single authoritative
+       definition in the "T2: SIDEBAR WIDTHS + EXPANDED LABEL SLOT" block
+       (search `--ulms-sidebar-w-collapsed:`). Earlier versions re-declared
+       them here with different values, creating two competing sources; the
+       duplicate was retracted (§15 consolidate duplicated styles). */
     --ulms-grid-gap: clamp(1rem, 1.4vw, 1.5rem);
     --ulms-brand-size: 40px;
     --ulms-brand-radius: 10px;
@@ -893,7 +857,14 @@ body.theme-ulms-university {
     --ulms-radius-button: 10px;
     --ulms-radius-pill: 999px;
     --ulms-border-subtle: 1px solid #eef2f7;
-    --ulms-border-strong-token: 1px solid #dde4ef;
+    /* --ulms-border / --ulms-border-strong are consumed via var() by the card,
+       panel, sidebar and dropdown rules further down the file. They were
+       previously never defined, which made every `border: var(--ulms-border)`
+       declaration invalid at computed-value time (the property then behaved as
+       `unset`, silently removing the border). Values mirror the -subtle / -strong
+       tokens above. */
+    --ulms-border: 1px solid #eef2f7;
+    --ulms-border-strong: 1px solid #dde4ef;
     --ulms-card-shadow-sm: 0 1px 2px rgba(15, 26, 37, 0.06), 0 1px 3px rgba(15, 26, 37, 0.08);
     --ulms-card-shadow-md: 0 4px 12px rgba(15, 26, 37, 0.08), 0 1px 3px rgba(15, 26, 37, 0.06);
     --ulms-card-shadow-lg: 0 12px 32px rgba(15, 26, 37, 0.12), 0 2px 6px rgba(15, 26, 37, 0.08);
@@ -2027,7 +1998,7 @@ body.ulms-dashboard-shell .ulms-welcome-banner__cta--primary{background:#fff;col
 body.ulms-dashboard-shell .ulms-welcome-banner__cta--outline{background:transparent;color:#fff!important;border-color:rgba(255,255,255,.45)}
 body.ulms-dashboard-shell .ulms-summary-cards{margin-bottom:1.25rem}
 body.ulms-dashboard-shell .ulms-summary-cards__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;align-items:start}
-body.ulms-dashboard-shell .ulms-summary-card{background:$ulms-panel;border:1px solid $ulms-border;border-radius:16px;min-width:0}
+body.ulms-dashboard-shell .ulms-summary-card{background:$ulms-panel;border:1px solid $ulms-border;border-radius:var(--ulms-radius-card,12px);min-width:0}
 body.ulms-dashboard-shell .ulms-summary-card__body{padding:1rem 1.25rem}
 body.ulms-dashboard-shell .ulms-summary-card__eyebrow{display:block;font-size:.66rem;font-weight:700;text-transform:uppercase;color:$ulms-text-muted;margin:0 0 .5rem 0;line-height:1.3}
 body.ulms-dashboard-shell .ulms-summary-card__row{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem}
@@ -2038,13 +2009,10 @@ body.ulms-dashboard-shell .ulms-summary-card__icon{flex:none;width:2.25rem;heigh
 body.ulms-dashboard-shell .ulms-quick-access{margin-bottom:1.5rem}
 body.ulms-dashboard-shell .ulms-quick-access__heading{font-size:.78rem;font-weight:700;text-transform:uppercase;color:$ulms-text-muted;margin-bottom:.75rem;padding:0 .1rem}
 body.ulms-dashboard-shell .ulms-quick-access__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;align-items:start}
-body.ulms-dashboard-shell .ulms-qa-card{display:block;text-decoration:none;background:$ulms-panel;border:1px solid $ulms-border;border-radius:16px;min-width:0}
-body.ulms-dashboard-shell .ulms-qa-card:focus-visible{outline:2px solid $ulms-primary!important;outline-offset:2px!important}
-body.ulms-dashboard-shell .ulms-qa-card__inner{padding:1rem 1rem;display:flex;align-items:flex-start;gap:.75rem}
-body.ulms-dashboard-shell .ulms-qa-card__icon{flex:none;width:2.25rem;height:2.25rem;display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba($ulms-primary,.08);color:$ulms-primary}
-body.ulms-dashboard-shell .ulms-qa-card__body{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;word-break:break-word}
-body.ulms-dashboard-shell .ulms-qa-card__title{display:block;font-size:.92rem;font-weight:700;color:$ulms-text-strong;margin:0 0 .25rem 0;line-height:1.3}
-body.ulms-dashboard-shell .ulms-qa-card__subtitle{display:block;font-size:.76rem;color:$ulms-text-muted;margin:0;line-height:1.45}
+/* .ulms-qa-card component: canonical definition lives in scss/_components.scss
+   (imported at the top of this file). The formerly duplicated base layer that
+   lived here has been removed at the source. */
+
 @media (max-width:1199.98px) and (min-width:768px){body.ulms-dashboard-shell .ulms-summary-cards__grid,body.ulms-dashboard-shell .ulms-quick-access__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:767.98px){body.ulms-dashboard-shell .ulms-shell-content{padding:1rem .85rem 1.5rem!important}body.ulms-dashboard-shell .ulms-welcome-banner__inner{padding:1.1rem 1.15rem 1.2rem}body.ulms-dashboard-shell .ulms-welcome-banner__title{font-size:1.2rem}body.ulms-dashboard-shell .ulms-summary-cards__grid,body.ulms-dashboard-shell .ulms-quick-access__grid{grid-template-columns:1fr}}
 @media (min-width:1200px){
@@ -2190,7 +2158,7 @@ body.ulms-dashboard-shell .ulms-qa-card__subtitle{display:block;font-size:.76rem
 @media (max-width:479.98px){.theme-ulms-university .btn:not(.btn-sm){width:100%;justify-content:center}.theme-ulms-university .ulms-page-header__actions{width:100%;flex-direction:column}.theme-ulms-university .ulms-page-header__actions .btn{width:100%}}
 @media (max-width:767.98px){.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table:not(.ulms-desktop-table),.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable:not(.ulms-desktop-table),.theme-ulms-university table.generaltable:not(.ulms-desktop-table):not(table.generaltable table){display:block;width:100%;border:0;background:transparent}.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table thead,.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table tbody,.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable tbody{display:block}.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table tr,.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable tr{display:block;margin:0 0 1rem;padding:0;border:1px solid $ulms-border;border-radius:$ulms-radius-md;background:$ulms-panel}.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table tr:last-child,.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable tr:last-child{margin-bottom:0}.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table td,.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable td{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.5rem .85rem;text-align:left;padding:.75rem 1rem;border-top:1px dashed rgba($ulms-border-strong,.55);vertical-align:baseline;min-height:0}.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table td::before,.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable td::before{content:attr(data-label);flex:0 0 45%;max-width:45%;text-align:left;font-weight:700;font-size:.82rem;color:$ulms-text-muted;letter-spacing:.02em;text-transform:uppercase}.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table td:first-child,.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable td:first-child{border-top:0}.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table th,.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable th{display:none}.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table tr:hover,.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable tbody tr:hover{background:inherit}}
 @media (max-width:767.98px){.theme-ulms-university .ulms-page-header{padding:.85rem .95rem}.theme-ulms-university .ulms-panel__header,.theme-ulms-university .ulms-panel__body,.theme-ulms-university .ulms-panel__footer{padding:.9rem 1rem}.theme-ulms-university .ulms-page-header__content{flex-direction:column;align-items:flex-start;gap:.75rem}.theme-ulms-university .ulms-page-header__title{font-size:1.35rem}.theme-ulms-university .ulms-breadcrumbs{margin-bottom:.75rem}.theme-ulms-university .ulms-breadcrumbs__item{font-size:.82rem}.theme-ulms-university .ulms-welcome-banner__inner{padding:1rem 1.05rem 1.1rem}.theme-ulms-university .ulms-welcome-banner__ctas{flex-direction:column}.theme-ulms-university .ulms-welcome-banner__cta{width:100%;justify-content:center}}
-@media (max-width:479.98px){.theme-ulms-university .ulms-shell-topbar{gap:.5rem}.theme-ulms-university .ulms-portal-navbar .navbar-brand{font-size:1.15rem}.theme-ulms-university .ulms-shell-topbar__role{font-size:.7rem;padding:.2rem .5rem}.theme-ulms-university .ulms-shell-toggle{width:40px;height:40px;min-width:40px;min-height:40px}.theme-ulms-university .ulms-kpi-card{padding:.95rem}.theme-ulms-university .ulms-kpi-card__value{font-size:1.45rem}.theme-ulms-university .ulms-summary-card{padding:.75rem}.theme-ulms-university .ulms-summary-card__number{font-size:1.35rem}.theme-ulms-university .ulms-qa-card__inner{padding:.85rem}.theme-ulms-university .ulms-qa-card__icon{width:2rem;height:2rem}.theme-ulms-university .ulms-qa-card__title{font-size:.88rem}.theme-ulms-university .ulms-shell-topbar__context{order:99;width:100%;padding:.25rem 0 0;justify-content:space-between}.theme-ulms-university .usermenu-container .userbutton{padding:.15rem}.theme-ulms-university .navbar.fixed-top{backdrop-filter:saturate(140%) blur(6px);-webkit-backdrop-filter:saturate(140%) blur(6px)}.theme-ulms-university .ulms-portal-navbar{min-height:4.2rem}.theme-ulms-university.ulms-dashboard-page #page.drawers .main-inner{padding-top:4.7rem}.theme-ulms-university.pagelayout-login .login-container{max-width:calc(100vw - 1rem)}.theme-ulms-university.ulms-role-login-page .login-wrapper{padding:.75rem}}
+@media (max-width:479.98px){.theme-ulms-university .ulms-shell-topbar{gap:.5rem}.theme-ulms-university .ulms-portal-navbar .navbar-brand{font-size:1.15rem}.theme-ulms-university .ulms-shell-topbar__role{font-size:.7rem;padding:.2rem .5rem}.theme-ulms-university .ulms-shell-toggle{width:40px;height:40px;min-width:40px;min-height:40px}.theme-ulms-university .ulms-kpi-card{padding:.95rem}.theme-ulms-university .ulms-kpi-card__value{font-size:1.45rem}.theme-ulms-university .ulms-summary-card{padding:.75rem}.theme-ulms-university .ulms-summary-card__number{font-size:1.35rem}.theme-ulms-university .ulms-shell-topbar__context{order:99;width:100%;padding:.25rem 0 0;justify-content:space-between}.theme-ulms-university .usermenu-container .userbutton{padding:.15rem}.theme-ulms-university .navbar.fixed-top{backdrop-filter:saturate(140%) blur(6px);-webkit-backdrop-filter:saturate(140%) blur(6px)}.theme-ulms-university .ulms-portal-navbar{min-height:4.2rem}.theme-ulms-university.ulms-dashboard-page #page.drawers .main-inner{padding-top:4.7rem}.theme-ulms-university.pagelayout-login .login-container{max-width:calc(100vw - 1rem)}.theme-ulms-university.ulms-role-login-page .login-wrapper{padding:.75rem}}
 @media (max-width:767.98px){
   .theme-ulms-university .ulms-shell-sidebar{
     position:fixed!important;
@@ -2632,7 +2600,13 @@ body.ulms-dashboard-shell .ulms-qa-card__subtitle{display:block;font-size:.76rem
     body.ulms-dashboard-shell .ulms-shell-nav-link {
         min-height: var(--ulms-nav-link-h);
         height: auto;
-        padding: 10px 14px !important;
+        /* Horizontal padding + gap are owned by the design-system `.ulms-shell-nav-link`
+           rule (10px / 0.65rem). They are declared here too so the ACTIVE item — a
+           `<span>`, which the `nav … a` element selectors never match — lays out
+           identically to `<a>` items at widths below the ≥1200px design-system media
+           query (e.g. the ≤767.98px mobile drawer). (§3/§6) */
+        padding: 10px !important;
+        gap: 0.65rem;
         border-radius: var(--ulms-nav-link-radius) !important;
         color: var(--ulms-sidebar-strong) !important;
         font-weight: 500;
@@ -2924,7 +2898,12 @@ body.ulms-dashboard-shell .ulms-qa-card__subtitle{display:block;font-size:.76rem
 .theme-ulms-university .ulms-panel {
     background: $ulms-panel;
     border: 1px solid $ulms-border;
-    border-radius: $ulms-radius-lg;
+    /* Spec §4/§5: one card-surface radius across the platform. This previously
+       used $ulms-radius-lg (20px) outside the dashboard shell while the shell
+       forced --ulms-radius-card (12px) — the same panel class therefore had two
+       different corner geometries depending on page layout. The canonical card
+       token is now used everywhere so panels, kpi-cards and action-cards agree. */
+    border-radius: var(--ulms-radius-card, 12px);
     box-shadow: $ulms-shadow;
 }
 
@@ -2996,7 +2975,10 @@ body.ulms-dashboard-shell .ulms-qa-card__subtitle{display:block;font-size:.76rem
     gap: 0.4rem;
     @include ulms-fluid-space(padding, 0.95rem, 1.2rem);
     border: 1px solid $ulms-border;
-    border-radius: $ulms-radius-md;
+    /* Spec §5: card surfaces share one radius token (--ulms-radius-card, 12px).
+       This card previously used $ulms-radius-md (16px) while panels/qa-cards
+       resolved to 12px, producing the inconsistent corner geometry noted in §4. */
+    border-radius: var(--ulms-radius-card, 12px);
     background: $ulms-panel-alt;
 }
 
@@ -3059,7 +3041,11 @@ body.ulms-dashboard-shell .ulms-qa-card__subtitle{display:block;font-size:.76rem
     height: 100%;
     padding: 1.1rem 1.15rem;
     border: 1px solid $ulms-border;
-    border-radius: $ulms-radius-md;
+    /* Spec §5: align with the shared card radius token (12px). The renderer's
+       inline fallback in local/ulms_dashboard/lib.php already declares 12px; this
+       base component rule was the value actually winning at 16px, so the two now
+       agree instead of diverging. */
+    border-radius: var(--ulms-radius-card, 12px);
     background: $ulms-panel-alt;
     color: inherit;
     text-decoration: none;
@@ -3254,8 +3240,15 @@ body.ulms-dashboard-shell .ulms-qa-card__subtitle{display:block;font-size:.76rem
 }
 
 @media (max-width: 991.98px) {
+    /* NOTE: no grid-template-columns here. This block previously forced the shell
+       to a single column at ≤991.98px, which (at 768–991.98px) stacked the
+       in-flow sticky sidebar rail ABOVE the content instead of beside it — the
+       rail's own `position: sticky` rule (see "Cancel conflicting dashboard-shell
+       @992 offcanvas so 768 wins") is stronger, so single-column was wrong.
+       Tablet (768–991.98px) now uses the collapsed 2-column rail from
+       LAYER 1C ("LG TABLET AUTO-COLLAPSE 768–1199.98"); phones (≤767.98px)
+       keep single column via LAYER 1D + BREAKPOINT 3. (§3/§6/§15) */
     .theme-ulms-university .ulms-shell {
-        grid-template-columns: minmax(0, 1fr);
         padding-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
     }
     .theme-ulms-university .ulms-layout-grid--sidebar {
@@ -3423,10 +3416,6 @@ body.ulms-dashboard-shell .ulms-qa-card__subtitle{display:block;font-size:.76rem
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
-}
-
-.theme-ulms-university .ulms-qa-card {
-    min-height: 0;
 }
 
 /* ============================================================
@@ -3650,15 +3639,28 @@ body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar nav .nav-sec
     font-weight: 600 !important;
     white-space: nowrap !important;
 }
+/* NOTE: horizontal padding/gap here were 0.85rem, which (being a `nav … a`
+   descendant rule) out-specified the design-system `.ulms-shell-nav-link` rule
+   (0.65rem gap / 10px padding) for `<a>` items. Because the ACTIVE item is a
+   `<span>` (not `<a>`), it escaped this rule and rendered with the design-system
+   values — so active and normal nav items had different icon→label spacing and
+   labels started at two different x positions (§3 "inconsistent sidebar
+   icon/label alignment"). Aligned to the design-system values so every item,
+   regardless of element type or active state, lays out identically.
+   The list item (`nav li`) is a LAYOUT WRAPPER, not an interactive control, so
+   it must NOT share the link's `padding: 0.55rem 0.625rem`: that stacked 17.6px
+   of vertical padding (2 × 0.55rem) on top of the 44px child link, so every
+   sidebar row measured 61.6px instead of 44px — the §3 "excessive sidebar
+   spacing". Padding is now applied to the link only (see the rule below); the
+   wrapper keeps just the shared box/layout properties. */
 body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar nav a,
 body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar nav li,
 body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar nav li a {
     width: 100% !important;
     min-height: var(--ulms-nav-link-h) !important;
-    padding: 0.55rem 0.85rem !important;
     display: flex !important;
     align-items: center !important;
-    gap: 0.85rem !important;
+    gap: 0.65rem !important;
     color: var(--ulms-sidebar-text) !important;
     text-decoration: none !important;
     border-radius: var(--ulms-nav-link-radius) !important;
@@ -3675,6 +3677,12 @@ body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar nav li a {
         transform var(--ulms-t-fast) var(--ulms-ease-out),
         padding var(--ulms-t-base) var(--ulms-ease-out) !important;
     outline: none !important;
+}
+/* The interactive link keeps the padding; the wrapper `nav li` does not (see
+   the note above), so a sidebar row is exactly the 44px link, not 61.6px. */
+body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar nav a,
+body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar nav li a {
+    padding: 0.55rem 0.625rem !important;
 }
 body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar nav a:hover,
 body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar nav li a:hover {
@@ -3704,8 +3712,15 @@ body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar nav li a svg
     justify-content: center !important;
     font-size: 1.02rem !important;
 }
+/* Label-grow/ellipsis rule. The second (legacy) selector was `nav li a span`,
+   a broad descendant match that also hit the ICON span (`.ulms-shell-nav-link__icon`
+   is a `<span>` inside `<a>` inside `<li>` inside `<nav>`), forcing `flex-grow:1`
+   on it. That made every non-active icon container content-sized (widths 20–69px)
+   so labels started at inconsistent x — while the ACTIVE item (a `<span>`, not an
+   `<a>`) escaped the selector, giving the exact §3 "inconsistent sidebar icon/label
+   alignment" defect. Scoping to the label class is the root-cause fix. (§3/§6) */
 body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar nav a span.label,
-body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar nav li a span {
+body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar nav li a span.ulms-shell-nav-link__label {
     flex: 1 1 auto !important;
     min-width: 0 !important;
     overflow: hidden !important;
@@ -3726,13 +3741,29 @@ body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar .sidebar-foo
     justify-content: flex-end !important;
 }
 
-/* -------------- LAYER 3: DASHBOARD HERO / PAGE HEADER FULL SPAN -------------- */
+/* -------------- LAYER 3: DASHBOARD HERO / PAGE HEADER FULL SPAN --------------
+   The page-header markup emitted by local_ulms_dashboard_render_page_header()
+   is a stacked trio: .ulms-page-header > ( __eyebrow, __content[ __main + __actions ],
+   __nav ). The previous `display: grid` here declared named areas
+   "eyebrow/date/title/cta" that NO renderer ever emits (verified: no .php or
+   .mustache in the tree produces `.ulms-page-header__date` or `__cta`). The
+   real children therefore auto-placed into the `minmax(0,1fr) auto` template,
+   dropping the eyebrow into the collapsing 1fr track and everything else into
+   the wide `auto` track. That is the measured §3 "page headings pushed right in
+   banners" (title at x508 while the header starts at x331), the §3 "narrow
+   rounded badges" (the __nav pills squeezed into a ~148px column and wrapping to
+   132–155px tall) and the §3/§6 "oversized welcome section" (h ≈576px from the
+   3 empty auto rows). A prior patch recognised the same defect and gave the
+   `--portal-context` variant a stacked flow; this extends that single root fix
+   to every dashboard page header, which is the spec §7 header shape: eyebrow,
+   then title + description grouped left with actions at the trailing edge
+   (base .ulms-page-header__content already does this), then the sub-nav. */
 body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header {
     grid-column: 1 / -1 !important;
     width: 100% !important;
     max-width: none !important;
     margin: 0 !important;
-    padding: clamp(1.1rem, 1.6vw, 1.6rem) var(--ulms-page-padding-x) !important;
+    padding: clamp(1rem, 1.4vw, 1.35rem) var(--ulms-page-padding-x) !important;
     border-radius: var(--ulms-radius-card) !important;
     background:
         linear-gradient(120deg,
@@ -3743,15 +3774,10 @@ body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header {
     border: var(--ulms-border-subtle) !important;
     box-shadow: var(--ulms-card-shadow-sm) !important;
     box-sizing: border-box !important;
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto !important;
-    grid-template-rows: auto auto auto !important;
-    grid-template-areas:
-        "eyebrow date"
-        "title date"
-        "cta date" !important;
-    gap: 0.6rem 1.25rem !important;
-    align-items: start !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.75rem !important;
     position: relative !important;
     overflow: hidden !important;
 }
@@ -3769,8 +3795,7 @@ body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header::after {
 }
 body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header > * { position: relative !important; z-index: 1 !important; }
 body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header__eyebrow {
-    grid-area: eyebrow !important;
-    margin: 0 0 0.1rem 0 !important;
+    margin: 0 !important;
     font-size: 0.72rem !important;
     letter-spacing: 0.14em !important;
     text-transform: uppercase !important;
@@ -3778,16 +3803,15 @@ body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header__eyebrow {
     font-weight: 700 !important;
 }
 body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header__title {
-    grid-area: title !important;
     margin: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 0.4rem !important;
 }
 body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header__title h1,
 body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header h1,
 body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header h2 {
-    font-size: clamp(1.45rem, 2.2vw, 2.1rem) !important;
+    /* Spec §4 page heading = 26–30px. The previous clamp(1.45rem, 2.2vw, 2.1rem)
+       measured 31.68px at 1440px — above the band and the §3 "weak hierarchy".
+       Capped to 24–30px (1.5–1.875rem), tracking the same fluid step. */
+    font-size: clamp(1.5rem, 1.9vw, 1.875rem) !important;
     font-weight: 800 !important;
     line-height: 1.12 !important;
     margin: 0 !important;
@@ -3917,52 +3941,11 @@ body.theme-ulms-university.ulms-dashboard-shell section.ulms-quick-access {
     background: transparent !important;
     border: 0 !important;
 }
-body.theme-ulms-university.ulms-dashboard-shell section.ulms-quick-access > .ulms-quick-access__grid,
-body.theme-ulms-university.ulms-dashboard-shell .ulms-quick-access > div:first-child,
-body.theme-ulms-university.ulms-dashboard-shell #region-main > section.ulms-quick-access > div {
-    width: 100% !important;
-    max-width: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    display: grid !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: var(--ulms-content-gap) !important;
-    box-sizing: border-box !important;
-}
-body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card,
-body.theme-ulms-university.ulms-dashboard-shell section.ulms-quick-access > .ulms-quick-access__grid > div,
-body.theme-ulms-university.ulms-dashboard-shell section.ulms-quick-access > div > div {
-    min-height: var(--ulms-kpi-card-height, 112px) !important;
-    padding: clamp(1rem, 1.4vw, 1.25rem) clamp(1rem, 1.6vw, 1.5rem) !important;
-    background: #ffffff !important;
-    border: var(--ulms-border-subtle) !important;
-    border-radius: var(--ulms-radius-card) !important;
-    box-shadow: var(--ulms-card-shadow-sm) !important;
-    box-sizing: border-box !important;
-    display: grid !important;
-    grid-template-columns: 52px minmax(0, 1fr) auto !important;
-    grid-template-rows: auto auto auto !important;
-    grid-template-areas:
-        "icon  metric  arrow"
-        "icon  label   arrow"
-        "icon  hint    arrow" !important;
-    gap: 0 0.9rem !important;
-    align-items: start !important;
-    text-decoration: none !important;
-    color: inherit !important;
-    position: relative !important;
-    overflow: hidden !important;
-    transition:
-        transform var(--ulms-t-fast) var(--ulms-ease-out),
-        box-shadow var(--ulms-t-fast) var(--ulms-ease-standard),
-        border-color var(--ulms-t-fast) var(--ulms-ease-standard) !important;
-}
-body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card:hover,
-body.theme-ulms-university.ulms-dashboard-shell section.ulms-quick-access > .ulms-quick-access__grid > div:hover {
-    transform: translateY(-2px) !important;
-    box-shadow: var(--ulms-card-shadow-md) !important;
-    border-color: #dde7f5 !important;
-}
+/* The former "LAYER 4" grid declaration for `.ulms-quick-access__grid` (and its
+   dead `.ulms-quick-access > div:first-child` child selector, which never
+   matched the <a> markup) has been retracted. The grid is now defined exactly
+   once, with its responsive tiers, in the "QUICK-ACCESS GRID — SINGLE
+   AUTHORITATIVE DEFINITION" block at the end of this file (§3 / §5 / §15). */
 
 /* -------------- LAYER 5: DASHBOARD PRIMARY 2-COL (Academic 7/12 + Deadlines 5/12) -------------- */
 body.theme-ulms-university.ulms-dashboard-shell .ulms-dashboard-primary,
@@ -3999,6 +3982,22 @@ body.theme-ulms-university.ulms-dashboard-shell .ulms-dashboard-sections > .ulms
     gap: 1rem !important;
     position: relative !important;
     overflow: hidden !important;
+}
+/* Spec §5: the two primary dashboard columns render their content as bordered
+   .ulms-list__item surfaces, so the wrapper itself must stay borderless — the
+   surface rule above would otherwise nest a card inside a card. These render as
+   .ulms-section (see local/ulms_dashboard/student.php + lecturer.php), so reset
+   only the surface here while keeping the grid/layout behaviour intact. The
+   doubled wrapper class raises specificity above the .ulms-dashboard-primary > div
+   entry in the rule above. */
+body.theme-ulms-university.ulms-dashboard-shell .ulms-section.ulms-dashboard-primary__main,
+body.theme-ulms-university.ulms-dashboard-shell .ulms-section.ulms-dashboard-primary__aside {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
 }
 body.theme-ulms-university.ulms-dashboard-shell .ulms-panel__header,
 body.theme-ulms-university.ulms-dashboard-shell .ulms-panel > h3,
@@ -4630,8 +4629,13 @@ body.theme-ulms-university.ulms-dashboard-shell .key-actions-list li:hover::afte
     }
     body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar nav a span.label,
     body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar nav li a span.label,
-    body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar nav a > span:not(.icon):not(i):not(svg),
-    body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar nav li a > span:not(.icon):not(i):not(svg) {
+    /* `:not(.icon)` below is a false guard: the icon container's class is
+       `ulms-shell-nav-link__icon`, NOT `icon`, so it was NOT excluded and this
+       visually-hidden utility clamped the ICON to 1px + visibility:hidden in the
+       collapsed rail (992–1199.98px), blanking every non-active nav icon. Use a
+       class-substring guard that actually matches the icon container. (§3/§6) */
+    body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar nav a > span:not([class*="icon"]):not(i):not(svg),
+    body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-sidebar nav li a > span:not([class*="icon"]):not(i):not(svg) {
         position: absolute !important;
         visibility: hidden !important;
         opacity: 0 !important;
@@ -4653,29 +4657,20 @@ body.theme-ulms-university.ulms-dashboard-shell .key-actions-list li:hover::afte
         justify-content: center !important;
         padding: 0 0 0.9rem 0 !important;
     }
-    body.theme-ulms-university.ulms-dashboard-shell section.ulms-quick-access > .ulms-quick-access__grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
-    body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header {
-        grid-template-columns: minmax(0, 1fr) !important;
-        grid-template-areas:
-            "eyebrow"
-            "title"
-            "cta"
-            "date" !important;
-    }
-    body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header__date {
-        min-width: 100% !important;
-        max-width: none !important;
-    }
+    /* The `grid-template-columns` / `grid-template-areas` re-declaration that sat
+       here is gone: the header is a stacked flex column at every width (see
+       LAYER 3), so the grid properties were inert. The `__date` child it also
+       sized is never emitted by any renderer (§15 remove dead declarations). */
 }
 
 /* -------------- BREAKPOINT 2: MD ≤991.98px OFF-CANVAS DRAWER + SINGLE-COL MAIN -------------- */
 @media (max-width: 991.98px) {
-    body.theme-ulms-university.ulms-dashboard-shell .ulms-shell {
-        grid-template-columns: minmax(0, 1fr) !important;
-        gap: 0 !important;
-    }
+    /* The former `grid-template-columns: minmax(0, 1fr) !important` here was the
+       cascade winner that broke tablet: at 768–991.98px the sidebar is an
+       in-flow sticky rail (see the 768–991.98 sidebar block), so forcing a
+       single column stacked the rail above the content. Tablet now inherits the
+       collapsed 2-column rail; the ≤767.98px single-column rules below still
+       govern phones. (§3/§6/§15) */
     body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-content {
         padding-inline: clamp(0.75rem, 3.5vw, 1.25rem) !important;
         padding-top: calc(var(--ulms-topbar-h) + 0.15rem) !important;
@@ -4683,22 +4678,8 @@ body.theme-ulms-university.ulms-dashboard-shell .key-actions-list li:hover::afte
     body.theme-ulms-university.ulms-dashboard-shell .ulms-dashboard-primary {
         grid-template-columns: minmax(0, 1fr) !important;
     }
-    body.theme-ulms-university.ulms-dashboard-shell section.ulms-quick-access > .ulms-quick-access__grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 0.85rem !important;
-    }
     body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header {
-        grid-template-columns: minmax(0, 1fr) !important;
-        grid-template-areas:
-            "eyebrow"
-            "title"
-            "cta"
-            "date" !important;
         padding: 1rem 1rem 1.1rem !important;
-    }
-    body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header__date {
-        min-width: 100% !important;
-        max-width: none !important;
     }
     body.theme-ulms-university.ulms-dashboard-shell .academic-profile-grid {
         grid-template-columns: minmax(0, 1fr) !important;
@@ -4720,17 +4701,8 @@ body.theme-ulms-university.ulms-dashboard-shell .key-actions-list li:hover::afte
         padding-top: calc(var(--ulms-topbar-h) + 0.1rem) !important;
         gap: 0.9rem !important;
     }
-    body.theme-ulms-university.ulms-dashboard-shell section.ulms-quick-access > .ulms-quick-access__grid {
-        grid-template-columns: minmax(0, 1fr) !important;
-        gap: 0.75rem !important;
-    }
     body.theme-ulms-university.ulms-dashboard-shell .courses-grid {
         grid-template-columns: minmax(0, 1fr) !important;
-    }
-    body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card {
-        min-height: 100px !important;
-        padding: 0.95rem 1rem !important;
-        grid-template-columns: 44px minmax(0, 1fr) 28px !important;
     }
     body.theme-ulms-university.ulms-dashboard-shell .deadlines-list li {
         grid-template-columns: 44px minmax(0, 1fr) !important;
@@ -4767,25 +4739,19 @@ body.theme-ulms-university.ulms-dashboard-shell .key-actions-list li:hover::afte
     }
 }
 
-/* -------------- ULTRAWIDE DENSITY WRAPPER: ≥2560px 4K, caps content at 1600px for readability -------------- */
-@media (min-width: 2560px) {
-    body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-content,
-    body.theme-ulms-university .ulms-shell-content,
-    body.theme-ulms-university.ulms-dashboard-shell #page.drawers .main-inner,
-    body.theme-ulms-university #page.drawers .main-inner {
-        max-width: 1600px !important;
-        margin: 0 auto !important;
-    }
-}
+/* NOTE: an earlier "ULTRAWIDE DENSITY WRAPPER (≥2560px, max-width:1600px)"
+   block previously sat here. It was retracted as provably dead: the later
+   "T1 XL CANCEL" block (search `T1 XL CANCEL`) matches the identical
+   selectors with `max-width: none !important` further down the cascade, so
+   the 1600px cap never once took effect. Removing the declare-then-cancel
+   pair's declaration (§15 consolidate duplicated styles) — 2560px+ rendering
+   is unchanged. */
 
 /* -------------- BREAKPOINT 4: XXS ≤414px phones tightest -------------- */
 @media (max-width: 414.98px) {
     body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-content {
         padding-inline: 0.75rem !important;
         gap: 0.8rem !important;
-    }
-    body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card {
-        padding: 0.85rem 0.85rem !important;
     }
     body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header {
         padding: 0.85rem 0.9rem !important;
@@ -4846,10 +4812,16 @@ body.theme-ulms-university.ulms-dashboard-shell #region-main > * > * > *:has(tab
    columns (e.g. `.col-md-6` → ~157px) and pushing submit buttons into their own
    grid column (Bulk Upload "Cancel" / "Preview upload" action bar). Forms now
    keep their own layout; only the dedicated grid containers opt in. Search
-   forms stay flex for the same reason as before. */
+   forms stay flex for the same reason as before.
+   Spec §12: the former `form > fieldset` selector was removed. A Moodle
+   `mform` renders its top-level `<fieldset>` as a direct child of `<form>`, so
+   that selector matched EVERY core Moodle form under the shell (course edit,
+   forum post, quiz settings, …) and re-flowed their rows into narrow
+   `minmax(280px, 1fr)` tracks — squeezing the TinyMCE editor to ~249px. ULMS
+   custom forms opt in explicitly via `.ulms-form-grid`, so removing it restores
+   core form/editor layout without affecting portal forms. */
 body.theme-ulms-university.ulms-dashboard-shell .settings-grid,
 body.theme-ulms-university.ulms-dashboard-shell .ulms-form-grid,
-body.theme-ulms-university.ulms-dashboard-shell form > fieldset,
 body.theme-ulms-university.ulms-dashboard-shell .settings-form {
     width: 100% !important;
     max-width: none !important;
@@ -4871,7 +4843,6 @@ body.theme-ulms-university.ulms-dashboard-shell #page-content .simplesearchform 
     min-width: 0 !important;
 }
 @media (max-width: 991.98px) {
-    body.theme-ulms-university.ulms-dashboard-shell form > fieldset,
     body.theme-ulms-university.ulms-dashboard-shell .settings-grid,
     body.theme-ulms-university.ulms-dashboard-shell .ulms-form-grid {
         grid-template-columns: minmax(0, 1fr) !important;
@@ -5033,15 +5004,15 @@ body.theme-ulms-university.ulms-dashboard-shell form textarea:focus {
 .theme-ulms-university.ulms-dashboard-shell .card,
 .theme-ulms-university.ulms-dashboard-shell .card-body,
 .theme-ulms-university.ulms-dashboard-shell .block,
-.theme-ulms-university.ulms-dashboard-shell main [class*="card"],
-.theme-ulms-university.ulms-dashboard-shell main [class*="summary"],
-.theme-ulms-university.ulms-dashboard-shell main [class*="grid"] > a,
-.theme-ulms-university.ulms-dashboard-shell main [class*="grid"] > div {
+.theme-ulms-university.ulms-dashboard-shell main [class*="card"]:not([class*="ulms-"]),
+.theme-ulms-university.ulms-dashboard-shell main [class*="summary"]:not([class*="ulms-"]),
+.theme-ulms-university.ulms-dashboard-shell main [class*="grid"] > a:not([class*="ulms-"]),
+.theme-ulms-university.ulms-dashboard-shell main [class*="grid"] > div:not([class*="ulms-"]) {
     border-radius: var(--ulms-radius-card) !important;
 }
 .theme-ulms-university.ulms-dashboard-shell .card,
 .theme-ulms-university.ulms-dashboard-shell .block,
-.theme-ulms-university.ulms-dashboard-shell main [class*="card"],
+.theme-ulms-university.ulms-dashboard-shell main [class*="card"]:not([class*="ulms-"]),
 .theme-ulms-university.ulms-dashboard-shell main section,
 .theme-ulms-university.ulms-dashboard-shell .ulms-shell-content [role="region"] {
     border: var(--ulms-border) !important;
@@ -5054,9 +5025,9 @@ body.theme-ulms-university.ulms-dashboard-shell form textarea:focus {
 }
 .theme-ulms-university.ulms-dashboard-shell .card:hover,
 .theme-ulms-university.ulms-dashboard-shell .block:hover,
-.theme-ulms-university.ulms-dashboard-shell main [class*="card"]:hover,
-.theme-ulms-university.ulms-dashboard-shell main [class*="grid"] > a:hover,
-.theme-ulms-university.ulms-dashboard-shell main [class*="grid"] > div:hover {
+.theme-ulms-university.ulms-dashboard-shell main [class*="card"]:not([class*="ulms-"]):hover,
+.theme-ulms-university.ulms-dashboard-shell main [class*="grid"] > a:not([class*="ulms-"]):hover,
+.theme-ulms-university.ulms-dashboard-shell main [class*="grid"] > div:not([class*="ulms-"]):hover {
     border-color: var(--ulms-border-strong) !important;
     box-shadow: var(--ulms-card-shadow-md) !important;
     transform: translateY(-1px) !important;
@@ -5856,97 +5827,13 @@ body.theme-ulms-university.ulms-dashboard-shell header.ulms-portal-navbar.navbar
 body.theme-ulms-university.ulms-dashboard-shell header.ulms-portal-navbar.navbar.fixed-top .ulms-shell-toggle__icon::after  { top:  0.35rem; }
 
 /* ====================================================================
-   T6 BP9 MATRIX HOTFIX: qa-card grid-column inner span + kpi/body min-width
-   Bug: .ulms-qa-card grid 3-col 0px trapped __inner in col-1 (52px) →
-        __body 11px wide → letter-by-letter vertical wrapping.
-   Fix: Remove 3-col 0px garbage grid; __inner full width flex row center;
-        __body min-width:0 flex 1 1 auto; gap system tokens.
+   T6 BP9 MATRIX HOTFIX — RETRACTED.
+   This layer existed only to undo the "LAYER 4" 3-col zero-width grid that
+   trapped .ulms-qa-card__inner in a 52px column. Both the broken layer and
+   this hotfix have now been removed at the source; the .ulms-qa-card
+   component is defined exactly once in scss/_components.scss and the
+   redundant .ulms-qa-card__inner wrapper was removed from the markup.
    ==================================================================== */
-body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
-    align-items: stretch !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: var(--ulms-kpi-card-height, 112px) !important;
-    border-radius: var(--ulms-radius-card, 12px) !important;
-    box-shadow: var(--ulms-card-shadow-sm) !important;
-    border: 1px solid var(--ulms-border-subtle, #eef2f7) !important;
-    background: #ffffff !important;
-    padding: 1.25rem 1.5rem !important;
-    transition: box-shadow 180ms var(--ulms-ease-out, cubic-bezier(0.16,1,0.3,1)),
-                transform 180ms var(--ulms-ease-out, cubic-bezier(0.16,1,0.3,1)),
-                border-color 180ms var(--ulms-ease-out, cubic-bezier(0.16,1,0.3,1)) !important;
-    text-decoration: none !important;
-    color: inherit !important;
-}
-body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card:hover,
-body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card:focus-visible {
-    box-shadow: var(--ulms-card-shadow-md) !important;
-    transform: translateY(-2px) !important;
-    border-color: rgba(15, 61, 103, 0.2) !important;
-    outline: none !important;
-}
-body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card > .ulms-qa-card__inner {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: clamp(0.75rem, 1.1vw, 1rem) !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    height: 100% !important;
-}
-body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__icon {
-    flex: 0 0 auto !important;
-    width: 44px !important;
-    height: 44px !important;
-    min-width: 44px !important;
-    border-radius: 12px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    background: linear-gradient(135deg, rgba(15,61,103,0.10), rgba(15,61,103,0.05)) !important;
-}
-body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__icon svg,
-body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__icon i,
-body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__icon img {
-    width: 22px !important;
-    height: 22px !important;
-    color: var(--ulms-sidebar-bg, #0f3d67) !important;
-    fill: currentColor !important;
-}
-body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__body {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-    align-items: flex-start !important;
-    gap: 0.25rem !important;
-}
-body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__body > :first-child {
-    font-weight: 600 !important;
-    font-size: clamp(0.95rem, 1vw, 1rem) !important;
-    line-height: 1.35 !important;
-    color: #0b2a47 !important;
-    margin: 0 !important;
-    white-space: normal !important;
-    overflow-wrap: anywhere !important;
-}
-body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__body > :last-child,
-body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__body p,
-body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__body small,
-body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__body [class*="subtitle"],
-body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__body [class*="subtext"] {
-    font-size: 0.8rem !important;
-    line-height: 1.45 !important;
-    color: #5d6b80 !important;
-    margin: 0 !important;
-    white-space: normal !important;
-    overflow-wrap: anywhere !important;
-}
 
 /* T6 Hotfix: ulms-kpi-grid (metric cards: 3 Enrolled / 5 Pending / 2 Exams / 50% Progress)
    — boost container to auto-fit 4 cols XL, ensure inner card spans full width,
@@ -6014,9 +5901,6 @@ body.theme-ulms-university.ulms-dashboard-shell .ulms-shell-content > div:first-
     body.theme-ulms-university.ulms-dashboard-shell .ulms-kpi-grid,
     body.theme-ulms-university.ulms-dashboard-shell .ulms-action-grid {
         grid-template-columns: minmax(0, 1fr) !important;
-    }
-    body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card {
-        padding: 1rem 1.1rem !important;
     }
 }
 
@@ -7207,10 +7091,6 @@ body.theme-ulms-university.path-admin:not(.ulms-custom-page) #region-main .card 
     }
 
     body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card {
-        display: flex !important;
-        grid-template-columns: none !important;
-        grid-template-rows: none !important;
-        grid-template-areas: none !important;
         width: 100% !important;
         min-width: 0 !important;
         min-height: 96px !important;
@@ -7218,37 +7098,39 @@ body.theme-ulms-university.path-admin:not(.ulms-custom-page) #region-main .card 
         padding: 1rem 1.05rem !important;
         overflow: hidden !important;
     }
-
-    body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card > .ulms-qa-card__inner {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: flex-start !important;
-        width: 100% !important;
-        min-width: 0 !important;
-        gap: 0.85rem !important;
-    }
 }
 
 /* =====================================================================
-   P0 MOBILE/TABLET GRID COLLAPSE — quick-access.
-   The earlier rule
-     body.theme-ulms-university.ulms-dashboard-shell
-       #region-main > section.ulms-quick-access > div
-   carries an ID token, so its specificity (1,3,2) out-ranks every
-   responsive override for the same element (max 0,4,2) and pins the
-   quick-access grid to "repeat(4, minmax(0,1fr)) !important" at every
-   width below 1200px. Re-assert the intended tiers with matching
-   specificity. Small screens only: >=1200px desktop is untouched.
+   QUICK-ACCESS GRID — SINGLE AUTHORITATIVE DEFINITION (§3 / §5 / §15).
+   The quick-access grid element is
+     #region-main > section.ulms-quick-access > div.ulms-quick-access__grid
+   This block is the only live definition of its columns/gap. It replaces the
+   former "LAYER 4" grid layer and the "P0 MOBILE/TABLET GRID COLLAPSE" hotfix
+   (both of which relied on an #region-main ID token to out-rank the responsive
+   tiers) plus the per-breakpoint duplicates. Intended tiers:
+     >=1200px = 4 columns · 768–1199.98px = 2 columns · <768px = 1 column.
    ===================================================================== */
+body.theme-ulms-university.ulms-dashboard-shell section.ulms-quick-access > .ulms-quick-access__grid,
+body.theme-ulms-university.ulms-dashboard-shell .ulms-quick-access__grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: var(--ulms-content-gap) !important;
+    align-items: start !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+}
 @media (min-width: 768px) and (max-width: 1199.98px) {
-    body.theme-ulms-university.ulms-dashboard-shell #region-main > section.ulms-quick-access > div {
+    body.theme-ulms-university.ulms-dashboard-shell section.ulms-quick-access > .ulms-quick-access__grid,
+    body.theme-ulms-university.ulms-dashboard-shell .ulms-quick-access__grid {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
 }
-
 @media (max-width: 767.98px) {
-    body.theme-ulms-university.ulms-dashboard-shell #region-main > section.ulms-quick-access > div {
+    body.theme-ulms-university.ulms-dashboard-shell section.ulms-quick-access > .ulms-quick-access__grid,
+    body.theme-ulms-university.ulms-dashboard-shell .ulms-quick-access__grid {
         grid-template-columns: minmax(0, 1fr) !important;
         gap: 0.75rem !important;
     }

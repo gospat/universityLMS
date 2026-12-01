@@ -1,0 +1,102 @@
+// =============================================================================
+// ULMS / BELLSTECH Design System — TOKENS (single source of truth)
+// =============================================================================
+// This partial is the canonical home for compile-time design tokens.
+// It produces NO CSS output on its own — every declaration here is a SCSS
+// variable consumed by the component partials.
+//
+// Import order (see preset/default.scss): tokens -> mixins -> typography -> ...
+// -----------------------------------------------------------------------------
+
+// =============================================================================
+// 1. COLOUR — BELLSTECH semantic palette (spec §4)
+// =============================================================================
+
+// Brand & structural
+$ulms-color-navy: #123b60; // primary navy — headings, structural accents
+$ulms-color-action: #17558a; // action blue — links, primary actions
+$ulms-brand-blue: #0f4c81; // institutional blue (preserved identity)
+
+// Surfaces & backgrounds
+$ulms-color-bg: #f4f6f9; // application background
+$ulms-color-surface: #ffffff; // card / panel surface
+$ulms-color-info-bg: #eaf1fa; // informational tinted surface
+
+// Text
+$ulms-color-text: #172b40; // primary text
+$ulms-color-text-muted: #64748b; // secondary text
+
+// Borders
+$ulms-color-border: #dce3eb; // neutral border
+
+// Semantic status
+$ulms-color-success: #15803d;
+$ulms-color-warning: #b45309;
+$ulms-color-error: #b91c1c;
+
+// --- Legacy ULMS aliases (existing rules keep working unchanged) ------------
+$ulms-surface: $ulms-color-bg;
+$ulms-surface-strong: #e8eef6;
+$ulms-panel: $ulms-color-surface;
+$ulms-panel-alt: #f8fbff;
+$ulms-border: $ulms-color-border;
+$ulms-border-strong: #b4c5dc;
+$ulms-text: $ulms-color-text;
+$ulms-text-muted: $ulms-color-text-muted;
+$ulms-text-strong: #0f1a25;
+$ulms-primary: $ulms-brand-blue !default;
+$ulms-primary-600: #0d4272;
+$ulms-primary-700: #0a355d;
+$ulms-primary-soft: rgba($ulms-primary, 0.08);
+$ulms-accent-green: #0f7d3f;
+$ulms-accent-green-soft: rgba(#0f7d3f, 0.10);
+$ulms-accent-gold: #c49a3a;
+$ulms-accent-gold-soft: rgba(#c49a3a, 0.10);
+$ulms-danger: $ulms-color-error;
+$ulms-danger-soft: rgba($ulms-color-error, 0.08);
+$ulms-warning: $ulms-color-warning;
+$ulms-warning-soft: rgba($ulms-color-warning, 0.08);
+$ulms-success: $ulms-color-success;
+$ulms-success-soft: rgba($ulms-color-success, 0.08);
+$ulms-shadow: none;
+$ulms-shadow-hover: none;
+$ulms-radius-lg: 1.25rem;
+$ulms-radius-md: 1rem;
+$ulms-radius-sm: 0.75rem;
+
+// =============================================================================
+// 2. TYPOGRAPHY — Inter type system (spec §4)
+// =============================================================================
+$ulms-font-family:
+  'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+  'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+$ulms-font-family-mono:
+  ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
+  'Liberation Mono', monospace;
+
+$ulms-font-weight-regular: 400;
+$ulms-font-weight-medium: 500;
+$ulms-font-weight-semibold: 600;
+$ulms-font-weight-bold: 700;
+$ulms-font-weight-extrabold: 800;
+
+// Type scale (spec §4 ranges)
+$ulms-type-page: 28px; // 26–30  page headings
+$ulms-type-section: 20px; // 18–22  section headings
+$ulms-type-card: 16px; // 15–17  card titles
+$ulms-type-body: 15px; // 14–16  body copy
+$ulms-type-support: 13px; // 12–14  supporting text
+$ulms-type-nav: 14px; // 14–15  navigation
+$ulms-type-metric: 32px; // 28–36  metric / KPI values
+
+// =============================================================================
+// 3. SPACING — 4/8/12/16/24/32/40/48 scale (spec §4)
+// =============================================================================
+$ulms-space-1: 4px;
+$ulms-space-2: 8px;
+$ulms-space-3: 12px;
+$ulms-space-4: 16px;
+$ulms-space-6: 24px;
+$ulms-space-8: 32px;
+$ulms-space-10: 40px;
+$ulms-space-12: 48px;

@@ -1820,6 +1820,10 @@ class portal_overview_service {
                 'title' => $islecturer ? get_string('lecturermessagespage', 'local_ulms_dashboard') : get_string('studentmessagespage', 'local_ulms_dashboard'),
                 'subtitle' => $islecturer ? get_string('lecturermessagespagedesc', 'local_ulms_dashboard') : get_string('studentmessagespagedesc', 'local_ulms_dashboard'),
                 'style' => 'cards',
+                // Spec §5: navigational action cards must not sit inside a second
+                // card surface. Render as a borderless section (each card is the
+                // single surface) instead of a bordered panel.
+                'surface' => false,
                 'items' => [
                     [
                         'title' => $islecturer
@@ -1861,6 +1865,9 @@ class portal_overview_service {
                 'subtitle' => get_string('studentprofileactionsdesc', 'local_ulms_dashboard'),
                 'style' => 'cards',
                 'soft' => true,
+                // Spec §5: see messages panel above — action cards must not be
+                // nested inside a second card surface.
+                'surface' => false,
                 'items' => [
                     ['title' => get_string('profile'), 'meta' => get_string('portalprofileopen', 'local_ulms_dashboard'), 'url' => new \moodle_url('/user/profile.php', ['id' => (int)$USER->id])],
                     ['title' => get_string('passwordresetlink', 'local_ulms_auth'), 'meta' => get_string('portalprofileresetpassword', 'local_ulms_dashboard'), 'url' => $this->get_routing_service()->get_url_for_route($islecturer ? 'lecturer.passwordreset' : 'student.passwordreset')],

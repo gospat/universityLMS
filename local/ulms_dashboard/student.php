@@ -135,7 +135,9 @@ echo $profrendered;
 
 echo html_writer::start_div('ulms-dashboard-primary');
 
-echo html_writer::start_div('ulms-panel ulms-dashboard-primary__main');
+// Spec §5: the body is a grid of bordered .ulms-list__item surfaces, so the
+// wrapper must not itself be a surface — render a borderless .ulms-section.
+echo html_writer::start_div('ulms-section ulms-dashboard-primary__main');
 echo html_writer::start_div('ulms-panel__header');
 echo html_writer::start_div();
 echo html_writer::tag('h2', format_string($data['coursesheading']), ['class' => 'ulms-panel__title']);
@@ -164,7 +166,8 @@ if (!empty($data['courses'])) {
 echo html_writer::end_div();
 echo html_writer::end_div();
 
-echo html_writer::start_div('ulms-panel ulms-dashboard-primary__aside');
+// Spec §5: same as __main — deadlines are surfaces, so the wrapper is a section.
+echo html_writer::start_div('ulms-section ulms-dashboard-primary__aside');
 echo html_writer::start_div('ulms-panel__header');
 echo html_writer::start_div();
 echo html_writer::tag('h2', get_string('deadlinesheading', 'local_ulms_dashboard'), ['class' => 'ulms-panel__title']);
@@ -198,7 +201,7 @@ echo html_writer::end_div();
 echo html_writer::start_div('ulms-dashboard-sections');
 
 if (!empty($data['links'])) {
-    echo html_writer::start_div('ulms-panel ulms-panel--soft');
+    echo html_writer::start_div('ulms-section');
     echo html_writer::start_div('ulms-panel__header');
     echo html_writer::start_div();
     echo html_writer::tag('h2', format_string($data['quickactionsheading']), ['class' => 'ulms-panel__title']);

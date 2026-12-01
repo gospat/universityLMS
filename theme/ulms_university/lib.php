@@ -43,6 +43,14 @@ function theme_ulms_university_get_pre_scss(theme_config $theme): string {
     $scss .= '$primary: ' . $resolvedbrandcolor . ';' . PHP_EOL;
     $scss .= '$ulms-primary: ' . $resolvedbrandcolor . ';' . PHP_EOL;
 
+    // BELLSTECH design system typography: self-hosted Inter is the platform font.
+    // Injecting the Bootstrap variable before Boost compiles makes every Boost
+    // component inherit Inter (see scss/_typography.scss for the @font-face).
+    $fontstack = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, "
+        . "'Helvetica Neue', Arial, 'Noto Sans', sans-serif";
+    $scss .= '$font-family-sans-serif: ' . $fontstack . ';' . PHP_EOL;
+    $scss .= '$font-family-base: ' . $fontstack . ';' . PHP_EOL;
+
     return $scss;
 }
 

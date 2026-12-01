@@ -82,7 +82,7 @@ foreach ($entities as $entity) {
 }
 
 echo html_writer::start_div('ulms-layout-grid');
-echo html_writer::start_div('ulms-panel');
+echo html_writer::start_div('ulms-section');
 echo html_writer::start_div('ulms-panel__header');
 echo html_writer::start_div();
 echo html_writer::tag('h2', get_string('manageacademicstructure', 'local_ulms_academics'), ['class' => 'ulms-panel__title']);

@@ -1,0 +1,9 @@
+# Screenshot collections (~479 PNGs, ~76 MB) are delivered as a downloadable
+# artifact rather than committed, per the governing spec §19: "store large
+# collections as downloadable artifacts rather than bloating the repository".
+#
+# Everything that *describes* the captures stays tracked — the comparison
+# gallery (index.html), the machine-readable index (manifest.csv), the raw
+# before-pass metrics (before/manifest-before.json), the §17 coverage matrix
+# and the reports under docs/. Only the image files themselves are excluded.
+**/*.png

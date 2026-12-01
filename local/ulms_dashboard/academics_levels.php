@@ -282,7 +282,7 @@ echo html_writer::end_div();
 echo html_writer::end_div();
 echo html_writer::end_div();
 
-echo html_writer::start_div('ulms-panel');
+echo html_writer::start_div('ulms-section');
 echo html_writer::start_div('ulms-panel__header');
 echo html_writer::start_div();
 echo html_writer::tag('h2', get_string('levelsheading', 'local_ulms_dashboard', (object)['total' => $total]), ['class' => 'ulms-panel__title']);

@@ -338,7 +338,17 @@ ULMSASSIGNCSS;
                 continue;
             }
 
-            if ($active || $url === null) {
+            if ($url === null) {
+                // No destination = not navigation. These are meta/status values
+                // (e.g. the dashboard's current academic period, course count and
+                // progress), so they are rendered with the non-interactive
+                // `ulms-chip` class instead of the button-like `ulms-nav-pill`
+                // (§3 "narrow rounded badges", §5 "pills reserved for short
+                // status", §8 "remove oversized status pills"). This follows the
+                // established convention that only a real <a> destination carries
+                // `ulms-nav-pill` (see AC11 in the lecturer-portal refactor spec).
+                $links[] = html_writer::tag('span', format_string($label), ['class' => 'ulms-chip']);
+            } else if ($active) {
                 $links[] = html_writer::tag('span', format_string($label), ['class' => 'ulms-nav-pill ulms-nav-pill--active']);
             } else {
                 $links[] = html_writer::link($url, format_string($label), ['class' => 'ulms-nav-pill']);
@@ -428,8 +438,27 @@ ULMSFORM;
  * @return string
  */
 function local_ulms_dashboard_render_panel(array $panel): string {
+    // Spec §5: one primary surface per logical card. A panel whose body is a grid
+    // or list of surface items (.ulms-action-card, .ulms-list__item,
+    // .ulms-course-group, .ulms-programme-tile) must not itself be a surface, or
+    // the page shows a "card inside a card". Such panels therefore render as a
+    // borderless .ulms-section so each item is the only surface. Panels whose body
+    // is flowing content ('definition' / 'html') keep the bordered .ulms-panel
+    // surface, as does a panel with no items (it shows only an empty-state).
+    // An explicit 'surface' => true/false always wins over the default.
+    $style = (string)($panel['style'] ?? 'cards');
+    $items = $panel['items'] ?? [];
+    $tiles = $panel['tiles'] ?? [];
+    $surfacefulstyles = ['cards', 'list', 'coursegroups'];
+    $hassurfacecontent = !empty($tiles)
+        || (!empty($items) && in_array($style, $surfacefulstyles, true));
+    if (array_key_exists('surface', $panel)) {
+        $sectiononly = $panel['surface'] === false;
+    } else {
+        $sectiononly = $hassurfacecontent;
+    }
     $variant = !empty($panel['soft']) ? ' ulms-panel--soft' : '';
-    $content = html_writer::start_div('ulms-panel' . $variant);
+    $content = html_writer::start_div($sectiononly ? 'ulms-section' : ('ulms-panel' . $variant));
     $content .= html_writer::start_div('ulms-panel__header');
     $content .= html_writer::start_div();
     $content .= html_writer::tag('h2', format_string((string)($panel['title'] ?? '')), ['class' => 'ulms-panel__title']);
@@ -440,7 +469,6 @@ function local_ulms_dashboard_render_panel(array $panel): string {
     $content .= html_writer::end_div();
     $content .= html_writer::start_div('ulms-panel__body');
 
-    $tiles = $panel['tiles'] ?? [];
     if (!empty($tiles)) {
         $tileshtml = '';
         foreach ($tiles as $tile) {
@@ -448,9 +476,6 @@ function local_ulms_dashboard_render_panel(array $panel): string {
         }
         $content .= html_writer::div($tileshtml, 'ulms-tiles');
     }
-
-    $style = (string)($panel['style'] ?? 'cards');
-    $items = $panel['items'] ?? [];
 
     if (empty($items) && !empty($panel['emptytitle'])) {
         $content .= html_writer::div(
