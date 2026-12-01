@@ -150,23 +150,24 @@ each per spec §17). "Completed" = modernized + interaction-state captures.
 | Base commit | `28253677f1692974799bbb2ac6633f94e58e4ac6` |
 | Feature branch | `feature/ulms-design-system-modernization` |
 | Implementation commit (frozen code state) | `54ccefdec4eec7125e128af4ca9ad159bca6c263` |
-| Final commit (branch tip at time of writing) | `1a597a4417375188e692bf2eec739641f34ea78f` |
-| Number of commits on the branch | 3 (1 implementation + 2 documentation) |
+| Final commit (branch tip at time of writing) | `4c9b059feebf96441c958efaa7c1d7b9c3e75c06` |
+| Number of commits on the branch | 4 (1 implementation + 3 documentation) |
 | Changed-file summary (base → tip) | 33 files, **+5,679 / −366** |
 | Pull request | **not created** — see §4.6 |
-| CI runs | `46588831907` (on `54ccefdec`), `46591320767` (on `8790aeafa`) |
-| Required CI status | **success** (4/4 jobs) |
+| CI runs | `46588831907` (on `54ccefdec`), `46591320767` (on `8790aeafa`), `46593151650` (on `4c9b059fe`) |
+| Required CI status | **success** (4/4 jobs) on every run |
 | `main` unmodified | **confirmed** — still `28253677f1692974799bbb2ac6633f94e58e4ac6` |
 | Production deployed | **no** |
 
-**No code changed after `54ccefdec`.** Commits `8790aeafa` and `1a597a441` are
-documentation/evidence only, so the reviewed implementation state is stable at
+**No code changed after `54ccefdec`.** Commits `8790aeafa`, `1a597a441` and `4c9b059fe`
+are documentation/evidence only, so the reviewed implementation state is stable at
 `54ccefdec`. The branch tip will advance with any further documentation-only commit;
 the PR should quote the tip at the moment it is opened.
 
 ### 4.1 Commits
 
 ```
+4c9b059fe Record branch-tip commit counts and frozen implementation SHA in final report
 1a597a441 Add final completion report and acceptance-criteria walkthrough (spec §22/§24)
 8790aeafa Add testing report and release/rollback guide (spec §20/§21)
 54ccefdec Modernize ULMS UI/UX and establish a unified design system
@@ -177,6 +178,7 @@ the PR should quote the tip at the moment it is opened.
 | `54ccefdec` | 29 | +4,774 / −366 | implementation + initial evidence |
 | `8790aeafa` | 2 | +414 | documentation (testing report, release/rollback guide) |
 | `1a597a441` | 3 | +491 | documentation (final report, acceptance walkthrough, README) |
+| `4c9b059fe` | 1 | +13 / −11 | documentation (final-report accuracy correction) |
 
 ### 4.2 Files created (20)
 

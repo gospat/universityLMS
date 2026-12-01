@@ -187,6 +187,13 @@ all executed, none skipped. The advisory full suite reported no failing suite.
 These totals match the approved production baseline (375 tests / 2,437 assertions),
 confirming the UI change introduced **no** regression in the existing test corpus.
 
+The subsequent **documentation-only** commits were also validated: run `46593151650`
+(on `4c9b059fe`) completed **success (4/4 jobs)** with the same required annotation
+(`375 test(s), 2437 assertion(s), 0 failure(s), 0 error(s), 0 skipped.`). An
+intermediate documentation run (`46592829041` on `1a597a441`) was auto-cancelled by the
+workflow's concurrency group when the next documentation commit superseded it — it was
+not a failure.
+
 ### 5.2 Local validation
 
 | Check | Command | Result |
