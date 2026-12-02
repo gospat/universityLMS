@@ -128,37 +128,55 @@ final class redundant_navigation_test extends advanced_testcase {
     public function test_admin_sidebar_still_exposes_every_removed_pill_destination(): void {
         $this->resetAfterTest(true);
 
+        $routingservice = new landing_page_service();
         $service = new admin_portal_service();
-        $keys = [];
+
+        // The rendered sidebar items deliberately do not expose their internal
+        // "key": mark_active_items() consumes it to set the active flag, so a
+        // destination is identified by the URL it resolves to.
+        $urls = [];
         foreach ($service->get_navigation_groups('users') as $group) {
             foreach (($group['items'] ?? []) as $item) {
-                if (isset($item['key'])) {
-                    $keys[] = (string)$item['key'];
+                if (isset($item['url'])) {
+                    $urls[] = (string)$item['url'];
                 }
             }
         }
 
+        // Every destination the deleted page-header pills used to expose must
+        // still be reachable in the sidebar, identified by the route it maps to.
         $expected = [
-            'dashboard',
-            'users',
-            'provisioning',
-            'bulkupload',
-            'academics',
-            'courses',
-            'academics.schedule',
-            'academics.attendanceaudit',
-            'academics.lecturers',
-            'analytics',
-            'reports',
-            'auditlogs',
-            'settings',
+            ['management.dashboard'],
+            ['management.users'],
+            ['management.provisioning'],
+            ['management.bulkupload'],
+            ['management.academics'],
+            ['management.academicsmanage', ['entity' => 'faculties']],
+            ['management.academicsmanage', ['entity' => 'departments']],
+            ['management.academicsmanage', ['entity' => 'programmes']],
+            ['management.academicsmanage', ['entity' => 'sessions']],
+            ['management.academicsmanage', ['entity' => 'semesters']],
+            ['management.academicslevels'],
+            ['management.academicsmappings'],
+            ['management.academicsimport'],
+            ['management.courses'],
+            ['management.academicsschedule'],
+            ['management.academicsattendanceaudit'],
+            ['management.lecturers'],
+            ['management.analytics'],
+            ['management.reports'],
+            ['management.auditlogs'],
+            ['management.settings'],
         ];
 
-        foreach ($expected as $key) {
+        foreach ($expected as $entry) {
+            $route = $entry[0];
+            $params = $entry[1] ?? [];
+            $url = $routingservice->get_url_for_route($route, $params)->out(false);
             $this->assertContains(
-                $key,
-                $keys,
-                'Sidebar destination "' . $key . '" must remain reachable after the redundant pill removal.'
+                $url,
+                $urls,
+                'Sidebar destination "' . $route . '" must remain reachable after the redundant pill removal.'
             );
         }
     }
