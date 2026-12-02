@@ -167,7 +167,7 @@ $sections = [
                 <li><strong>Article 6(1)(c) — Legal obligation:</strong> FERPA, tax and audit, public authority disclosures under warrant or court order.</li>
                 <li><strong>Article 6(1)(d) — Vital interests:</strong> disclosure of next-of-kin or medical contact data in a medical emergency.</li>
                 <li><strong>Article 6(1)(e) — Public task:</strong> statutory functions of the University.</li>
-                <li><strong>Article 6(1)(a) — Consent:</strong> marketing cookies, analytics cookies and SMS marketing. Consent is explicit, specific, time-stamped and revocable at any time from the Cookie Preference Centre.</li>
+                <li><strong>Article 6(1)(a) — Consent:</strong> marketing cookies, analytics cookies and SMS marketing. Consent is explicit, specific, time-stamped and revocable at any time from the Cookie preferences control.</li>
                 <li><strong>Article 6(1)(f) — Legitimate interests:</strong> cybersecurity, fraud detection, academic integrity proctoring analytics and service reliability monitoring.</li>
             </ol>
         ",
@@ -202,7 +202,8 @@ $sections = [
             <p>The University Learning Management System uses cookies in line with this Cookie Policy and the Electronic Communications Privacy Directive (EU) 2002/58/EC as amended by Regulation (EU) 2016/679, the UK Privacy and Electronic Communications Regulations 2003, and the Nigeria Data Protection Regulation 2019.</p>
         ",
         'Cookie categories (3-category consent model)' => "
-            <p>We offer a granular consent model with three distinct categories. You may change your preferences at any time using the Cookie Preference Centre link in the footer. Category preferences are stored in your browser for a maximum of 180 days.</p>
+            <p>We offer a granular consent model with three distinct categories. You may change your preferences at any time using the <strong>Cookie preferences</strong> control in the footer, or directly below. Category preferences are stored in your browser for a maximum of 180 days.</p>
+            <p><button type=\"button\" class=\"ulms-cc-reopen\" data-ulms-cc-reopen=\"true\">Open cookie preferences</button></p>
             <table class=\"ulms-legal-table\">
                 <caption style=\"position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;\">Cookie categories — three-category consent model</caption>
                 <thead><tr><th scope=\"col\">Category</th><th scope=\"col\">Always active</th><th scope=\"col\">Description</th></tr></thead>
@@ -224,7 +225,7 @@ $sections = [
                     </tr>
                 </tbody>
             </table>
-            <p><strong>Reject-all / strict-only behaviour:</strong> If you click \"Reject all non-essential cookies\", only Strictly Necessary cookies are set. The banner will remember this preference and will not re-prompt for 180 days, or until you re-open the preference centre.</p>
+            <p><strong>Reject-all / strict-only behaviour:</strong> If you click \"Reject all non-essential cookies\", only Strictly Necessary cookies are set. The banner will remember this preference and will not re-prompt for 180 days, or until you re-open your cookie preferences.</p>
         ",
         'Cookies we set' => "
             <p>The following cookies may be used on the Service:</p>

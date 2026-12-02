@@ -325,10 +325,16 @@ echo html_writer::empty_tag('input', [
 ]);
 echo html_writer::end_div();
 echo html_writer::start_div('col-md-2 mb-2');
-echo html_writer::select($statusfilteroptions, 'status', $status, false, ['class' => 'custom-select w-100']);
+echo html_writer::select($statusfilteroptions, 'status', $status, false, [
+    'class' => 'custom-select w-100',
+    'aria-label' => get_string('status', 'local_ulms_academics'),
+]);
 echo html_writer::end_div();
 echo html_writer::start_div('col-md-2 mb-2');
-echo html_writer::select($perpageoptions, 'perpage', $perpage, false, ['class' => 'custom-select w-100']);
+echo html_writer::select($perpageoptions, 'perpage', $perpage, false, [
+    'class' => 'custom-select w-100',
+    'aria-label' => get_string('perpage', 'local_ulms_dashboard'),
+]);
 echo html_writer::end_div();
 echo html_writer::start_div('col-md-3 mb-2');
 echo html_writer::empty_tag('input', [

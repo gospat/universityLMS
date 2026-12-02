@@ -49,6 +49,13 @@ function local_ulms_privacy_extend_navigation(?global_navigation $_navigation = 
         $showbanner = $consent === null;
         $hasanalytics = is_array($consent) && !empty($consent['analytics']);
         $hasmarketing = is_array($consent) && !empty($consent['marketing']);
+        // Phase Two §3: the consent panel markup is emitted on every page so the
+        // "Cookie preferences" control can legitimately re-open it without a full
+        // page reload. When a choice is already stored the panel starts hidden and
+        // reflects the stored choices; when there is no consent it is shown.
+        $bannerdisplay = $showbanner ? '' : ' style="display:none"';
+        $anachecked = $hasanalytics ? ' checked' : '';
+        $mktchecked = $hasmarketing ? ' checked' : '';
         $institutionname = '';
         if (function_exists('ulms_institution_cascade')) {
             $institutionname = (string)ulms_institution_cascade('NAME', [], 'Your University');
@@ -57,10 +64,8 @@ function local_ulms_privacy_extend_navigation(?global_navigation $_navigation = 
             $institutionname = $override !== '' ? $override : (get_config('core', 'fullname') ?: 'Your University');
         }
         $escname = json_encode($institutionname, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS);
-        $bannerhtml = '';
-        if ($showbanner) {
-            $bannerhtml = <<<BANNERHTML
-<div id="ulms-cookie-banner" role="region" aria-label="Cookie consent" aria-live="polite" style="position:fixed;left:16px;right:16px;bottom:16px;z-index:99999;max-width:1040px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 12px 40px rgba(15,23,42,.18);padding:20px 22px;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif;font-size:14px;color:#0f172a">
+        $bannerhtml = <<<BANNERHTML
+<div id="ulms-cookie-banner" role="region" aria-label="Cookie consent" aria-live="polite"{$bannerdisplay}>
   <div style="display:flex;gap:18px;align-items:flex-start">
     <div style="flex:1;min-width:0">
       <div style="font-weight:700;font-size:15px;margin-bottom:6px;color:#0f4c81">Cookie &amp; Privacy Preferences</div>
@@ -79,14 +84,14 @@ function local_ulms_privacy_extend_navigation(?global_navigation $_navigation = 
             </div>
           </label>
           <label style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;cursor:pointer">
-            <input type="checkbox" id="ulms-cc-analytics" style="margin-top:3px" />
+            <input type="checkbox" id="ulms-cc-analytics"{$anachecked} style="margin-top:3px" />
             <div>
               <div style="font-weight:600;color:#0f172a">Analytics</div>
               <div style="color:#475569;font-size:13px">Aggregate usage patterns, performance, and UX improvement insights. Opt-in only.</div>
             </div>
           </label>
           <label style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;cursor:pointer">
-            <input type="checkbox" id="ulms-cc-marketing" style="margin-top:3px" />
+            <input type="checkbox" id="ulms-cc-marketing"{$mktchecked} style="margin-top:3px" />
             <div>
               <div style="font-weight:600;color:#0f172a">Marketing</div>
               <div style="color:#475569;font-size:13px">Relevant programmes, events and opportunities from approved University partners. Opt-in only.</div>
@@ -103,6 +108,12 @@ function local_ulms_privacy_extend_navigation(?global_navigation $_navigation = 
   </div>
 </div>
 BANNERHTML;
+        // §3: a legitimate "Cookie preferences" control. Emitted only when a choice
+        // is already stored (i.e. the panel is not being shown). The panel markup
+        // itself is always present so this control can re-open it without reload.
+        $reopenhtml = '';
+        if (!$showbanner) {
+            $reopenhtml = '<div class="ulms-cc-reopen-wrap"><button type="button" class="ulms-cc-reopen" data-ulms-cc-reopen="true">Cookie preferences</button></div>';
         }
         $analyticsinject = '';
         if ($hasanalytics) {
@@ -124,17 +135,88 @@ BANNERHTML;
       document.cookie = 'ulms_cookie_consent=' + encodeURIComponent(payload) + '; Max-Age=' + maxAge + '; Path=/; SameSite=Lax; Secure';
     }
     function hideBanner() {
+      releaseSpace();
+      try { document.body.classList.remove('has-ulms-cookie-banner'); } catch(e) {}
       try {
         var b = document.getElementById('ulms-cookie-banner');
         if (b && b.parentNode) b.parentNode.removeChild(b);
       } catch(e) {}
     }
+    // Phase Two §3: the consent panel is fixed to the bottom of the viewport, so
+    // without reserving equivalent space the last interactive element on a page
+    // (e.g. the login submit button) can sit underneath it. Publish the measured
+    // panel height as a CSS custom property so the page can reserve exactly that
+    // much space; the panel therefore never permanently obscures content.
+    function reserveSpace(banner) {
+      try {
+        var h = Math.ceil(banner.getBoundingClientRect().height);
+        if (h > 0) {
+          document.documentElement.style.setProperty('--ulms-cookie-reserve', h + 'px');
+        }
+      } catch(e) {}
+    }
+    function releaseSpace() {
+      try { document.documentElement.style.removeProperty('--ulms-cookie-reserve'); } catch(e) {}
+    }
+    // Phase Two §3: the banner is emitted through the theme footer markup, which
+    // some host layouts place inside a display:none container (e.g. the footer on
+    // public/auth pages). Re-home it to <body> so the consent panel is always
+    // presented, and so no ancestor can clip or hide it. Progressive enhancement
+    // only - the consent buttons already require JavaScript to function.
+    function mountBanner() {
+      var b = document.getElementById('ulms-cookie-banner');
+      if (!b) return null;
+      if (b.parentNode !== document.body) {
+        try { document.body.appendChild(b); } catch(e) {}
+      }
+      return b;
+    }
+    // Phase Two §3: re-open the consent panel from a legitimate "Cookie
+    // preferences" control. The panel markup is always present (it is emitted
+    // hidden once a choice is stored), so re-opening only reveals it and shows
+    // the stored choices. Consent semantics are unchanged: nothing is accepted,
+    // rejected or defaulted by re-opening, and the user must choose again to store
+    // a new preference.
+    function reopenBanner() {
+      var b = mountBanner();
+      if (!b) return;
+      b.style.display = '';
+      try { document.body.classList.add('has-ulms-cookie-banner'); } catch(e) {}
+      reserveSpace(b);
+      setReopenVisible(false);
+      try {
+        var f = b.querySelector('input:not([disabled]), button, a[href]');
+        if (f) f.focus();
+      } catch(e) {}
+    }
+    function setReopenVisible(visible) {
+      var rs = document.querySelectorAll('[data-ulms-cc-reopen]');
+      for (var i = 0; i < rs.length; i++) { rs[i].hidden = !visible; }
+    }
     {$analyticsinject}
     {$marketinginject}
-    document.addEventListener('DOMContentLoaded', function() {
-      var banner = document.getElementById('ulms-cookie-banner');
+    function initBanner() {
+      // The payload is emitted both through js_init_code() and the footer markup,
+      // so guard against binding the handlers twice.
+      if (window.__ulmsCookieBannerBound) return;
+      window.__ulmsCookieBannerBound = true;
+      var banner = mountBanner();
       if (!banner) return;
-      document.addEventListener('keydown', function(ev) { if (ev.key === 'Escape' || ev.keyCode === 27) { var still = document.getElementById('ulms-cookie-banner'); if (still && still.parentNode) { setConsentCookie({strictly_necessary:true,analytics:false,marketing:false}); try { window.dispatchEvent(new CustomEvent('ulms-cookie-consent-changed',{detail:{strict:true,analytics:false,marketing:false,source:'escape'}})); } catch(e) {} hideBanner(); location.reload(); } } });
+      // The panel is emitted hidden once a choice is stored; in that case expose
+      // the "Cookie preferences" re-open control instead of the panel (§3).
+      var bannerVisible = (banner.style.display !== 'none');
+      setReopenVisible(!bannerVisible);
+      // Reserve layout space equal to the rendered panel height (§3) and keep it
+      // in sync if the panel reflows (viewport resize, orientation, zoom). A
+      // hidden panel measures zero, so no space is reserved until it is shown.
+      reserveSpace(banner);
+      try {
+        if (window.ResizeObserver) {
+          new ResizeObserver(function() { reserveSpace(banner); }).observe(banner);
+        }
+      } catch(e) {}
+      window.addEventListener('resize', function() { reserveSpace(banner); });
+      document.addEventListener('keydown', function(ev) { if (ev.key === 'Escape' || ev.keyCode === 27) { var still = document.getElementById('ulms-cookie-banner'); if (still && still.parentNode && still.style.display !== 'none') { setConsentCookie({strictly_necessary:true,analytics:false,marketing:false}); try { window.dispatchEvent(new CustomEvent('ulms-cookie-consent-changed',{detail:{strict:true,analytics:false,marketing:false,source:'escape'}})); } catch(e) {} hideBanner(); location.reload(); } } });
       function readChoices() {
         return {
           analytics: !!document.getElementById('ulms-cc-analytics').checked,
@@ -157,13 +239,29 @@ BANNERHTML;
         try { window.dispatchEvent(new CustomEvent('ulms-cookie-consent-changed', {detail:{strict:true,analytics:ch.analytics,marketing:ch.marketing,source:'save'}})); } catch(e) {}
         hideBanner(); location.reload();
       });
-    });
+      // §3: legitimate re-open control(s) — "Cookie preferences".
+      var reopencontrols = document.querySelectorAll('[data-ulms-cc-reopen]');
+      for (var ri = 0; ri < reopencontrols.length; ri++) {
+        reopencontrols[ri].addEventListener('click', function(ev) {
+          if (ev && ev.preventDefault) ev.preventDefault();
+          reopenBanner();
+        });
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initBanner);
+    } else {
+      initBanner();
+    }
   } catch(e) { try { console.warn('ULMS cookie banner init failed:', e); } catch(_) {} }
 })();
 JSCODE;
         $injected = '';
         if ($bannerhtml !== '') {
             $injected .= $bannerhtml . "\n";
+        }
+        if ($reopenhtml !== '') {
+            $injected .= $reopenhtml . "\n";
         }
         if ($jscode !== '') {
             $injected .= '<script>' . $jscode . '</script>';
@@ -189,8 +287,10 @@ JSCODE;
                     }
                     // JS init code always
                     $PAGE->requires->js_init_code($jscode, true);
-                    // Banner-specific body class (gated to banner html)
-                    if ($bannerhtml !== '') {
+                    // Banner-specific body class — only while the panel is actually
+                    // shown (no stored consent). Re-opening it via the "Cookie
+                    // preferences" control adds the class back client-side (§3).
+                    if ($showbanner) {
                         $PAGE->add_body_class('has-ulms-cookie-banner');
                     }
                 }

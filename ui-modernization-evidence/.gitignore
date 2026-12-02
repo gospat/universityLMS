@@ -7,3 +7,8 @@
 # before-pass metrics (before/manifest-before.json), the §17 coverage matrix
 # and the reports under docs/. Only the image files themselves are excluded.
 **/*.png
+
+# Local, non-shipped tooling dependencies (installed by tools/package.json).
+# These belong to the evidence harness only — never to Moodle's root package.json.
+tools/node_modules/
+tools/package-lock.json

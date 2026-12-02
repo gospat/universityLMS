@@ -35,7 +35,7 @@ Import order in `default.scss` (lines 6–9):
 | `$ulms-color-surface` | `#ffffff` | Card / panel surface |
 | `$ulms-color-info-bg` | `#eaf1fa` | Informational tinted surface |
 | `$ulms-color-text` | `#172b40` | Primary text |
-| `$ulms-color-text-muted` | `#64748b` | Secondary text |
+| `$ulms-color-text-muted` | `#475569` | Secondary text (AA on tinted surfaces: ≥4.5:1) |
 | `$ulms-color-border` | `#dce3eb` | Neutral border |
 | `$ulms-color-success` | `#15803d` | Success |
 | `$ulms-color-warning` | `#b45309` | Warning |

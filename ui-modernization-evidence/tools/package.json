@@ -1,0 +1,10 @@
+{
+  "name": "ulms-ui-evidence-tooling",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Local, non-shipped tooling for the ULMS UI modernization evidence. Dev-only; never bundled and never added to Moodle's root package.json.",
+  "type": "module",
+  "devDependencies": {
+    "axe-core": "4.10.2"
+  }
+}

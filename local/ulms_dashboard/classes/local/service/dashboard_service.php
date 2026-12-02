@@ -799,7 +799,7 @@ class dashboard_service {
                 ['label' => \get_string('administratorssummary', 'local_ulms_dashboard'), 'value' => $admincount],
                 ['label' => \get_string('activeuserssummary', 'local_ulms_dashboard'), 'value' => $analytics['summary'][1]['value']],
                 ['label' => \get_string('totalcoursessummary', 'local_ulms_dashboard'), 'value' => $DB->count_records_select('course', 'id > :sitecourse', ['sitecourse' => 1])],
-                ['label' => \get_string('rolelabel', 'local_ulms_dashboard'), 'value' => $adminrole],
+                ['label' => \get_string('rolelabel', 'local_ulms_dashboard'), 'value' => $adminrole, 'variant' => 'status'],
             ],
             'analyticscards' => $analytics['cards'],
             'sections' => $sections,

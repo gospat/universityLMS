@@ -365,58 +365,58 @@ class portal_overview_service {
 
         return match ($section) {
             'health' => [
-                ['label' => 'PHP version', 'value' => \PHP_VERSION, 'description' => 'Current runtime version'],
-                ['label' => 'Overdue tasks', 'value' => (string)$overduetaskscount, 'description' => 'Scheduled tasks past due'],
-                ['label' => 'Disk usage', 'value' => $diskusagepercent, 'description' => 'Dataroot disk consumption'],
-                ['label' => 'Enabled tasks', 'value' => (string)$enabledtaskscount, 'description' => 'Active scheduled tasks'],
+                ['label' => 'PHP version', 'value' => \PHP_VERSION, 'variant' => 'text', 'description' => 'Current runtime version'],
+                ['label' => 'Overdue tasks', 'value' => (string)$overduetaskscount, 'variant' => 'numeric', 'description' => 'Scheduled tasks past due'],
+                ['label' => 'Disk usage', 'value' => $diskusagepercent, 'variant' => 'percent', 'description' => 'Dataroot disk consumption'],
+                ['label' => 'Enabled tasks', 'value' => (string)$enabledtaskscount, 'variant' => 'numeric', 'description' => 'Active scheduled tasks'],
             ],
             'administrators' => [
-                ['label' => 'Administrators', 'value' => (string)$administratorcount, 'description' => 'High-privilege accounts'],
-                ['label' => 'Active (30d)', 'value' => (string)$activeusers, 'description' => 'Users active last 30 days'],
-                ['label' => 'Users total', 'value' => (string)$userstotalcount, 'description' => 'Total user records'],
-                ['label' => 'Role grants', 'value' => (string)$administratorcount, 'description' => 'System role assignments'],
+                ['label' => 'Administrators', 'value' => (string)$administratorcount, 'variant' => 'numeric', 'description' => 'High-privilege accounts'],
+                ['label' => 'Active (30d)', 'value' => (string)$activeusers, 'variant' => 'numeric', 'description' => 'Users active last 30 days'],
+                ['label' => 'Users total', 'value' => (string)$userstotalcount, 'variant' => 'numeric', 'description' => 'Total user records'],
+                ['label' => 'Role grants', 'value' => (string)$administratorcount, 'variant' => 'numeric', 'description' => 'System role assignments'],
             ],
             'users' => [
-                ['label' => 'Total users', 'value' => (string)$userstotalcount, 'description' => 'All platform user records'],
-                ['label' => 'Active (30d)', 'value' => (string)$activeusers, 'description' => 'Recently active accounts'],
-                ['label' => 'Provisioned (CSV)', 'value' => '0', 'description' => 'CSV-provisioned accounts'],
-                ['label' => 'Pending', 'value' => '0', 'description' => 'Pending provisioning items'],
+                ['label' => 'Total users', 'value' => (string)$userstotalcount, 'variant' => 'numeric', 'description' => 'All platform user records'],
+                ['label' => 'Active (30d)', 'value' => (string)$activeusers, 'variant' => 'numeric', 'description' => 'Recently active accounts'],
+                ['label' => 'Provisioned (CSV)', 'value' => '0', 'variant' => 'numeric', 'description' => 'CSV-provisioned accounts'],
+                ['label' => 'Pending', 'value' => '0', 'variant' => 'numeric', 'description' => 'Pending provisioning items'],
             ],
             'institution' => [
-                ['label' => 'Faculties', 'value' => '0', 'description' => 'College-level structure entries'],
-                ['label' => 'Departments', 'value' => '0', 'description' => 'Department-level entries'],
-                ['label' => 'Programmes', 'value' => '0', 'description' => 'Programme of study records'],
-                ['label' => 'Courses', 'value' => (string)$coursestotalcount, 'description' => 'Total course spaces'],
+                ['label' => 'Faculties', 'value' => '0', 'variant' => 'numeric', 'description' => 'College-level structure entries'],
+                ['label' => 'Departments', 'value' => '0', 'variant' => 'numeric', 'description' => 'Department-level entries'],
+                ['label' => 'Programmes', 'value' => '0', 'variant' => 'numeric', 'description' => 'Programme of study records'],
+                ['label' => 'Courses', 'value' => (string)$coursestotalcount, 'variant' => 'numeric', 'description' => 'Total course spaces'],
             ],
             'security' => [
-                ['label' => 'HTTP headers', 'value' => '4', 'description' => 'Configured security headers'],
-                ['label' => 'Site policies', 'value' => 'Configured', 'description' => 'Active policy controls'],
-                ['label' => 'Security report', 'value' => 'Run now', 'description' => 'Diagnostic scanner'],
-                ['label' => 'Enabled auth', 'value' => $enabledauthlist === '' ? '1' : (string)count(explode(', ', $enabledauthlist)), 'description' => 'Active auth methods'],
+                ['label' => 'HTTP headers', 'value' => '4', 'variant' => 'numeric', 'description' => 'Configured security headers'],
+                ['label' => 'Site policies', 'value' => 'Configured', 'variant' => 'status', 'description' => 'Active policy controls'],
+                ['label' => 'Security report', 'value' => 'Run now', 'variant' => 'status', 'description' => 'Diagnostic scanner'],
+                ['label' => 'Enabled auth', 'value' => $enabledauthlist === '' ? '1' : (string)count(explode(', ', $enabledauthlist)), 'variant' => 'numeric', 'description' => 'Active auth methods'],
             ],
             'integrations' => [
-                ['label' => 'Plugins', 'value' => (string)$totalplugincount, 'description' => 'Registered plugin configurations'],
-                ['label' => 'Auth list', 'value' => $enabledauthlist === '' ? 'MANUAL' : $enabledauthlist, 'description' => 'Enabled authentication plugins'],
-                ['label' => 'Mail transport', 'value' => $mailtransport, 'description' => 'Outbound email provider'],
-                ['label' => 'Filters', 'value' => '0', 'description' => 'Enabled text filters'],
+                ['label' => 'Plugins', 'value' => (string)$totalplugincount, 'variant' => 'numeric', 'description' => 'Registered plugin configurations'],
+                ['label' => 'Auth list', 'value' => $enabledauthlist === '' ? 'MANUAL' : $enabledauthlist, 'variant' => 'list', 'description' => 'Enabled authentication plugins'],
+                ['label' => 'Mail transport', 'value' => $mailtransport, 'variant' => 'status', 'description' => 'Outbound email provider'],
+                ['label' => 'Filters', 'value' => '0', 'variant' => 'numeric', 'description' => 'Enabled text filters'],
             ],
             'auditlogs' => [
-                ['label' => 'Today', 'value' => '0', 'description' => 'Audit events recorded today'],
-                ['label' => 'Provisioning', 'value' => '0', 'description' => 'Provisioning audit entries'],
-                ['label' => 'Access', 'value' => '0', 'description' => 'Access-audit entries'],
-                ['label' => 'Bulk', 'value' => '0', 'description' => 'Bulk operation entries'],
+                ['label' => 'Today', 'value' => '0', 'variant' => 'numeric', 'description' => 'Audit events recorded today'],
+                ['label' => 'Provisioning', 'value' => '0', 'variant' => 'numeric', 'description' => 'Provisioning audit entries'],
+                ['label' => 'Access', 'value' => '0', 'variant' => 'numeric', 'description' => 'Access-audit entries'],
+                ['label' => 'Bulk', 'value' => '0', 'variant' => 'numeric', 'description' => 'Bulk operation entries'],
             ],
             'reports' => [
-                ['label' => 'Programmes', 'value' => '0', 'description' => 'Programme reporting coverage'],
-                ['label' => 'Users total', 'value' => (string)$userstotalcount, 'description' => 'Users available for reporting'],
-                ['label' => 'Reporting accessible', 'value' => '4', 'description' => 'Accessible report modules'],
-                ['label' => 'Analytics', 'value' => 'Enabled', 'description' => 'Analytics workspace status'],
+                ['label' => 'Programmes', 'value' => '0', 'variant' => 'numeric', 'description' => 'Programme reporting coverage'],
+                ['label' => 'Users total', 'value' => (string)$userstotalcount, 'variant' => 'numeric', 'description' => 'Users available for reporting'],
+                ['label' => 'Reporting accessible', 'value' => '4', 'variant' => 'numeric', 'description' => 'Accessible report modules'],
+                ['label' => 'Analytics', 'value' => 'Enabled', 'variant' => 'status', 'description' => 'Analytics workspace status'],
             ],
             'settings' => [
-                ['label' => 'Plugin types', 'value' => '0', 'description' => 'Plugin type categories'],
-                ['label' => 'Search tree', 'value' => 'Available', 'description' => 'Core settings search index'],
-                ['label' => 'Theme', 'value' => 'ulms_university', 'description' => 'Active platform theme'],
-                ['label' => 'Mail transport', 'value' => $mailtransport, 'description' => 'Outbound email provider'],
+                ['label' => 'Plugin types', 'value' => '0', 'variant' => 'numeric', 'description' => 'Plugin type categories'],
+                ['label' => 'Search tree', 'value' => 'Available', 'variant' => 'status', 'description' => 'Core settings search index'],
+                ['label' => 'Theme', 'value' => 'ulms_university', 'variant' => 'text', 'description' => 'Active platform theme'],
+                ['label' => 'Mail transport', 'value' => $mailtransport, 'variant' => 'status', 'description' => 'Outbound email provider'],
             ],
             default => [],
         };
@@ -1732,7 +1732,7 @@ class portal_overview_service {
                         $statusclass = ($locmode === 'online') ? 'ulms-timetable-slot--online' : '';
                         $html .= '<div class="ulms-timetable-slot ' . $statusclass . '" style="background:#eaf1fa;border-left:3px solid #0f4c81;border-radius:4px;padding:8px;margin:2px 0;">';
                         $html .= '<div style="font-weight:600;font-size:13px;color:#0f1a25;">' . format_string($c['title']) . '</div>';
-                        $html .= '<div style="margin-top:4px;"><span class="ulms-status-badge" style="background:#dbe8fb;color:#0969da;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;">' . s($delivery) . '</span></div>';
+                        $html .= '<div style="margin-top:4px;"><span class="ulms-status-badge" style="background:#dbe8fb;color:#0b57b0;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;">' . s($delivery) . '</span></div>';
                         $html .= '<div style="margin-top:4px;font-size:12px;color:#5c6f82;">' . s($timerange) . ' · ' . s($loclabel ?: $locmode) . '</div>';
                         if ($locmode === 'online') {
                             $join = $service->resolve_join_url((int)$c['id'], 'student');
@@ -2921,7 +2921,7 @@ class portal_overview_service {
             return (int)(is_array($editingsession) && isset($editingsession[$name]) ? $editingsession[$name] : $def);
         };
 
-        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Faculty</label><select name="facultyid" data-cascade="facultyid" class="form-control custom-select" required>';
+        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Faculty</label><select name="facultyid" aria-label="Faculty" data-cascade="facultyid" class="form-control custom-select" required>';
         $html .= '<option value="">-- Select Faculty --</option>';
         foreach ($faculties as $fid => $fname) {
             $sel = $selint('facultyid') === (int)$fid ? ' selected' : '';
@@ -2929,7 +2929,7 @@ class portal_overview_service {
         }
         $html .= '</select></div>';
 
-        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Department</label><select name="departmentid" data-cascade="departmentid" data-parent="facultyid" data-parent-key="facultyid" class="form-control custom-select" required>';
+        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Department</label><select name="departmentid" aria-label="Department" data-cascade="departmentid" data-parent="facultyid" data-parent-key="facultyid" class="form-control custom-select" required>';
         $html .= '<option value="">-- Select Department --</option>';
         foreach ($departments as $did => $dname) {
             $sel = $selint('departmentid') === (int)$did ? ' selected' : '';
@@ -2937,7 +2937,7 @@ class portal_overview_service {
         }
         $html .= '</select></div>';
 
-        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Programme</label><select name="programmeid" data-cascade="programmeid" data-parent="departmentid" data-parent-key="departmentid" class="form-control custom-select" required>';
+        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Programme</label><select name="programmeid" aria-label="Programme" data-cascade="programmeid" data-parent="departmentid" data-parent-key="departmentid" class="form-control custom-select" required>';
         $html .= '<option value="">-- Select Programme --</option>';
         foreach ($programmes as $pid => $pname) {
             $sel = $selint('programmeid') === (int)$pid ? ' selected' : '';
@@ -2945,7 +2945,7 @@ class portal_overview_service {
         }
         $html .= '</select></div>';
 
-        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Academic Session</label><select name="sessionid" data-cascade="sessionid" class="form-control custom-select" required>';
+        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Academic Session</label><select name="sessionid" aria-label="Academic Session" data-cascade="sessionid" class="form-control custom-select" required>';
         $html .= '<option value="">-- Select Session --</option>';
         foreach ($sessions as $sid => $sname) {
             $sel = $selint('sessionid') === (int)$sid ? ' selected' : '';
@@ -2953,7 +2953,7 @@ class portal_overview_service {
         }
         $html .= '</select></div>';
 
-        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Semester</label><select name="semesterid" data-cascade="semesterid" data-parent="sessionid" data-parent-key="sessionid" class="form-control custom-select" required>';
+        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Semester</label><select name="semesterid" aria-label="Semester" data-cascade="semesterid" data-parent="sessionid" data-parent-key="sessionid" class="form-control custom-select" required>';
         $html .= '<option value="">-- Select Semester --</option>';
         foreach ($semesters as $smid => $smname) {
             $sel = $selint('semesterid') === (int)$smid ? ' selected' : '';
@@ -2961,7 +2961,7 @@ class portal_overview_service {
         }
         $html .= '</select></div>';
 
-        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Level</label><select name="levelid" data-cascade="levelid" class="form-control custom-select" required>';
+        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Level</label><select name="levelid" aria-label="Level" data-cascade="levelid" class="form-control custom-select" required>';
         $html .= '<option value="">-- Select Level --</option>';
         foreach ($levels as $lid => $lname) {
             $sel = $selint('levelid') === (int)$lid ? ' selected' : '';
@@ -2969,7 +2969,7 @@ class portal_overview_service {
         }
         $html .= '</select></div>';
 
-        $html .= '<div class="ulms-form-field" style="grid-column:span 1;"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Course</label><select name="moodlecourseid" data-cascade="moodlecourseid" data-depends="programmeid,levelid,sessionid,semesterid" class="form-control custom-select" required>';
+        $html .= '<div class="ulms-form-field" style="grid-column:span 1;"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Course</label><select name="moodlecourseid" aria-label="Course" data-cascade="moodlecourseid" data-depends="programmeid,levelid,sessionid,semesterid" class="form-control custom-select" required>';
         $html .= '<option value="">-- Select Course --</option>';
         foreach ($mycourses as $cid => $cname) {
             $sel = $selint('moodlecourseid') === (int)$cid ? ' selected' : '';
@@ -2977,16 +2977,16 @@ class portal_overview_service {
         }
         $html .= '</select></div>';
 
-        $html .= '<div class="ulms-form-field" style="grid-column:span 1;"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Session Title</label><input type="text" name="title" class="form-control" required placeholder="e.g. Introduction to Programming" value="' . s($selval('title', '')) . '"></div>';
+        $html .= '<div class="ulms-form-field" style="grid-column:span 1;"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Session Title</label><input type="text" name="title" class="form-control" aria-label="Session Title" required placeholder="e.g. Introduction to Programming" value="' . s($selval('title', '')) . '"></div>';
 
-        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Delivery Mode</label><select name="delivery_mode" class="form-control custom-select">';
+        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Delivery Mode</label><select name="delivery_mode" aria-label="Delivery Mode" class="form-control custom-select">';
         foreach ($service::DELIVERY_MODES as $dm) {
             $sel = $selval('delivery_mode', 'lecture') === (string)$dm ? ' selected' : '';
             $html .= '<option value="' . s($dm) . '"' . $sel . '>' . s(ucwords(str_replace('_', ' ', $dm))) . '</option>';
         }
         $html .= '</select></div>';
 
-        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Weekday</label><select name="weekday" class="form-control custom-select">';
+        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Weekday</label><select name="weekday" aria-label="Weekday" class="form-control custom-select">';
         $wdnames = [1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday'];
         foreach ($wdnames as $wdi => $wdn) {
             $sel = $selint('weekday', 1) === (int)$wdi ? ' selected' : '';
@@ -2994,7 +2994,7 @@ class portal_overview_service {
         }
         $html .= '</select></div>';
 
-        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Start Time</label><select name="start_minutes" class="form-control custom-select">';
+        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Start Time</label><select name="start_minutes" aria-label="Start Time" class="form-control custom-select">';
         for ($tm = 480; $tm <= 1110; $tm += 30) {
             $h = intdiv($tm, 60);
             $m = $tm % 60;
@@ -3003,7 +3003,7 @@ class portal_overview_service {
         }
         $html .= '</select></div>';
 
-        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Duration (minutes)</label><select name="duration_minutes" class="form-control custom-select">';
+        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Duration (minutes)</label><select name="duration_minutes" aria-label="Duration (minutes)" class="form-control custom-select">';
         foreach ([30, 45, 60, 90, 120] as $d) {
             $sel = $selint('duration_minutes', 60) === (int)$d ? ' selected' : '';
             $html .= '<option value="' . s($d) . '"' . $sel . '>' . s($d) . ' min</option>';
@@ -3015,20 +3015,20 @@ class portal_overview_service {
         $ts_start_val = $ts_start_def > 0 ? date('Y-m-d', $ts_start_def) : date('Y-m-d', $monday_ts);
         $ts_end_val = $ts_end_def > 0 ? date('Y-m-d', $ts_end_def) : date('Y-m-d', $monday_ts + (12 * 7 * 86400));
 
-        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Term Start Date</label><input type="date" name="term_start_date" class="form-control" value="' . s($ts_start_val) . '"></div>';
-        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Term End Date</label><input type="date" name="term_end_date" class="form-control" value="' . s($ts_end_val) . '"></div>';
+        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Term Start Date</label><input type="date" name="term_start_date" aria-label="Term Start Date" class="form-control" value="' . s($ts_start_val) . '"></div>';
+        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Term End Date</label><input type="date" name="term_end_date" aria-label="Term End Date" class="form-control" value="' . s($ts_end_val) . '"></div>';
 
-        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Location Mode</label><select name="location_mode" data-toggle-location-mode="1" class="form-control custom-select">';
+        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Location Mode</label><select name="location_mode" aria-label="Location Mode" data-toggle-location-mode="1" class="form-control custom-select">';
         foreach ($service::LOCATION_MODES as $lm) {
             $sel = $selval('location_mode', 'physical') === (string)$lm ? ' selected' : '';
             $html .= '<option value="' . s($lm) . '"' . $sel . '>' . s(ucfirst($lm)) . '</option>';
         }
         $html .= '</select></div>';
 
-        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Location / Room</label><input type="text" name="location_label" class="form-control" placeholder="Room 201 / Zoom link ID" value="' . s($selval('location_label', '')) . '"></div>';
+        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Location / Room</label><input type="text" name="location_label" class="form-control" aria-label="Location / Room" placeholder="Room 201 / Zoom link ID" value="' . s($selval('location_label', '')) . '"></div>';
 
         $def_provider = $selval('provider_key', 'bigbluebutton');
-        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Online Provider</label><select name="provider_key" data-online-provider="1" class="form-control custom-select">';
+        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Online Provider</label><select name="provider_key" aria-label="Online Provider" data-online-provider="1" class="form-control custom-select">';
         foreach ($service::PROVIDERS as $pk) {
             $lbl = str_replace('_', ' ', $pk);
             $sel = $def_provider === (string)$pk ? ' selected' : '';
@@ -3036,7 +3036,7 @@ class portal_overview_service {
         }
         $html .= '</select></div>';
 
-        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Recurrence</label><select name="recurrence" class="form-control custom-select">';
+        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Recurrence</label><select name="recurrence" aria-label="Recurrence" class="form-control custom-select">';
         $def_rec = $selval('recurrence', 'weekly');
         $options = [
             'weekly' => 'Weekly',
@@ -3050,15 +3050,15 @@ class portal_overview_service {
         }
         $html .= '</select></div>';
 
-        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Status</label><select name="status" class="form-control custom-select">';
+        $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Status</label><select name="status" aria-label="Status" class="form-control custom-select">';
         foreach ($service::STATUSES as $st) {
             $sel = $selval('status', 'scheduled') === (string)$st ? ' selected' : '';
             $html .= '<option value="' . s($st) . '"' . $sel . '>' . s(ucfirst($st)) . '</option>';
         }
         $html .= '</select></div>';
 
-        $html .= '<div class="ulms-form-field" style="grid-column:span 2;"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Public Notes (visible to students)</label><textarea name="notes_public" rows="2" class="form-control" placeholder="Pre-reading, preparation notes...">' . s($selval('notes_public', '')) . '</textarea></div>';
-        $html .= '<div class="ulms-form-field" style="grid-column:span 2;"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Private Notes (lecturer only)</label><textarea name="notes_private" rows="2" class="form-control" placeholder="Internal reminders, seating plan...">' . s($selval('notes_private', '')) . '</textarea></div>';
+        $html .= '<div class="ulms-form-field" style="grid-column:span 2;"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Public Notes (visible to students)</label><textarea name="notes_public" rows="2" class="form-control" aria-label="Public Notes (visible to students)" placeholder="Pre-reading, preparation notes...">' . s($selval('notes_public', '')) . '</textarea></div>';
+        $html .= '<div class="ulms-form-field" style="grid-column:span 2;"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">Private Notes (lecturer only)</label><textarea name="notes_private" rows="2" class="form-control" aria-label="Private Notes (lecturer only)" placeholder="Internal reminders, seating plan...">' . s($selval('notes_private', '')) . '</textarea></div>';
 
         $html .= '<div style="grid-column:1 / -1;display:flex;justify-content:space-between;gap:12px;align-items:center;">';
         $html .= '<div style="font-size:12px;color:#5c6f82;font-weight:500;">💡 Pick Faculty → Department → Programme + Session/Semester/Level first — Courses list will auto-filter.</div>';
@@ -3162,7 +3162,7 @@ class portal_overview_service {
                     $statusclass = ($locmode === 'online') ? 'ulms-timetable-slot--online' : '';
                     $html .= '<div class="ulms-timetable-slot ' . $statusclass . '" style="background:#eaf1fa;border-left:3px solid #0f4c81;border-radius:4px;padding:8px;margin:2px 0;min-height:44px;">';
                     $html .= '<div style="font-weight:600;font-size:13px;color:#0f1a25;">' . format_string($c['title']) . '</div>';
-                    $html .= '<div style="margin-top:4px;"><span class="ulms-status-badge" style="background:#dbe8fb;color:#0969da;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;">' . s($delivery) . '</span></div>';
+                    $html .= '<div style="margin-top:4px;"><span class="ulms-status-badge" style="background:#dbe8fb;color:#0b57b0;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;">' . s($delivery) . '</span></div>';
                     $html .= '<div style="margin-top:4px;font-size:12px;color:#5c6f82;">' . s($timerange) . ' · ' . s($loclabel ?: $locmode) . '</div>';
                     $html .= '<div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;">';
                     $editurl = new \moodle_url($this->get_routing_service()->get_url_for_route('lecturer.schedule'), ['edit' => (int)($c['id'] ?? 0)]);
@@ -3853,7 +3853,7 @@ FASTMARKSCRIPT;
 
         foreach (['facultyid' => $faculties, 'deptid' => $departments, 'progid' => $programmes, 'levelid' => $levels] as $paramname => $menu) {
             $labelmap = ['facultyid' => 'Faculty', 'deptid' => 'Department', 'progid' => 'Programme', 'levelid' => 'Level'];
-            $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">' . $labelmap[$paramname] . '</label><select name="' . $paramname . '" class="form-control custom-select" onchange="this.form.submit()">';
+            $html .= '<div class="ulms-form-field"><label style="display:block;font-weight:600;margin-bottom:4px;color:#1d2733;">' . $labelmap[$paramname] . '</label><select name="' . $paramname . '" aria-label="' . s($labelmap[$paramname]) . '" class="form-control custom-select" onchange="this.form.submit()">';
             foreach ($menu as $mid => $mlbl) {
                 $selected = ($$paramname == $mid) ? ' selected' : '';
                 $html .= '<option value="' . s($mid) . '"' . $selected . '>' . s($mlbl) . '</option>';
@@ -4267,7 +4267,9 @@ FASTMARKSCRIPT;
             . s(dashboard_commons::safe_lang_string('adminlecturerscsvhelp',
                 'Columns: Faculty,Department,Programme,Semester,Level,CourseCode,StaffID. One lecturer per row per course.'))
             . '</p>';
-        $html .= '<input type="file" name="csvfile" accept=".csv" class="form-control" style="max-width:260px;">';
+        $html .= '<input type="file" name="csvfile" accept=".csv" class="form-control" aria-label="'
+            . s(dashboard_commons::safe_lang_string('adminlecturerscsvfile', 'Lecturer allocation CSV file'))
+            . '" style="max-width:260px;">';
         $html .= '<button type="submit" class="ulms-btn ulms-btn--primary" style="min-width:44px;min-height:44px;">Import CSV</button>';
         $html .= '</form>';
         $html .= '</div>';
@@ -4285,7 +4287,7 @@ FASTMARKSCRIPT;
         foreach ($courserows as $r) {
             $html .= '<tr style="border-bottom:1px solid #eef2f7;">';
             $html .= '<td style="padding:10px 12px;"><div style="font-weight:600;color:#0f4c81;">' . s($r->coursename)
-                . '</div><div style="color:#64748b;font-size:.8rem;">' . s($r->shortname) . '</div></td>';
+                . '</div><div style="color:#475569;font-size:.8rem;">' . s($r->shortname) . '</div></td>';
             $html .= '<td style="padding:10px 12px;text-align:center;">' . s($r->studentcount) . '</td>';
             $html .= '<td style="padding:10px 12px;text-align:center;">'
                 . '<span class="ulms-coursestat ulms-coursestat--att-present">' . s($r->lecturercount) . '</span></td>';
@@ -4351,7 +4353,7 @@ FASTMARKSCRIPT;
                     $html .= '<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:8px;cursor:pointer;" onmouseover="this.style.background=\'#eef4fb\'" onmouseout="this.style.background=\'transparent\'">';
                     $html .= '<input type="checkbox" name="lecturerids[]" value="' . s($c->id) . '" style="min-width:20px;min-height:20px;margin-top:3px;"' . $checked . '>';
                     $html .= '<div><div style="font-weight:600;color:#0f172a;">' . s(fullname($c)) . '</div>';
-                    $html .= '<div style="color:#64748b;font-size:.8rem;">ID: ' . s((string)($c->idnumber ?? (string)$c->id))
+                    $html .= '<div style="color:#475569;font-size:.8rem;">ID: ' . s((string)($c->idnumber ?? (string)$c->id))
                         . (!empty($c->email) ? ' · ' . s($c->email) : '') . '</div></div>';
                     $html .= '</label>';
                 }
@@ -4364,7 +4366,7 @@ FASTMARKSCRIPT;
             $html .= '</div></form></div></div>';
         }
         if (empty($courserows)) {
-            $html .= '<tr><td colspan="6" style="padding:40px;text-align:center;color:#64748b;">'
+            $html .= '<tr><td colspan="6" style="padding:40px;text-align:center;color:#475569;">'
                 . '<div style="font-weight:600;margin-bottom:6px;color:#475569;">'
                 . s(dashboard_commons::safe_lang_string('adminlecturersempty', 'No courses in this funnel yet.'))
                 . '</div><div style="font-size:.9rem;">'

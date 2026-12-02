@@ -1,0 +1,921 @@
+{
+  "generatedAt": "2026-12-01T20:00:57.279Z",
+  "commit": "a84790b4758862add026115a6500a500a256c2b7",
+  "scopes": {
+    "before": {
+      "files": 174
+    },
+    "after": {
+      "files": 305
+    },
+    "after-v2": {
+      "files": 276
+    }
+  },
+  "totals": {
+    "allScopeFiles": 755,
+    "allScopeUniqueHashes": 619,
+    "allScopeExtra": 136,
+    "duplicateGroups": 107
+  },
+  "phaseOneReconciliation": {
+    "expected": {
+      "files": 479,
+      "unique": 360,
+      "extra": 119
+    },
+    "observed": {
+      "files": 479,
+      "unique": 360,
+      "extra": 119
+    },
+    "matches": true
+  },
+  "groups": [
+    {
+      "sha256": "1c905e7cc09462b65d952385f336e6d63fe94057386a130c23379c6f1d9aa76e",
+      "count": 4,
+      "files": [
+        "before/core/before-assign-mobile-full.png",
+        "before/core/before-assign-mobile.png",
+        "after/core/after-assign-mobile-full.png",
+        "after/core/after-assign-mobile.png"
+      ]
+    },
+    {
+      "sha256": "1e0b88c39959fa8d989afaa833780e8e545a555ee595f5d7b945c73cd8871791",
+      "count": 4,
+      "files": [
+        "before/core/before-assign_grading-mobile-full.png",
+        "before/core/before-assign_grading-mobile.png",
+        "after/core/after-assign_grading-mobile-full.png",
+        "after/core/after-assign_grading-mobile.png"
+      ]
+    },
+    {
+      "sha256": "8338b1e1cd178ac97e7fbbebb71958a4254095eb350b5b7aafd2d86c536c97e5",
+      "count": 4,
+      "files": [
+        "before/core/before-calendar-mobile-full.png",
+        "before/core/before-calendar-mobile.png",
+        "after/core/after-calendar-mobile-full.png",
+        "after/core/after-calendar-mobile.png"
+      ]
+    },
+    {
+      "sha256": "e6fca536243ff760dc2ad733bcd68e1f31359ff31b70a4b6489b0dbe65c5a700",
+      "count": 4,
+      "files": [
+        "before/core/before-course-mobile-full.png",
+        "before/core/before-course-mobile.png",
+        "after/core/after-course-mobile-full.png",
+        "after/core/after-course-mobile.png"
+      ]
+    },
+    {
+      "sha256": "092a3ba71e255b16e7e1b173cbd7fef6ea791c4bb57656d023ba2c502131ab19",
+      "count": 4,
+      "files": [
+        "before/core/before-forum-mobile-full.png",
+        "before/core/before-forum-mobile.png",
+        "after/core/after-forum-mobile-full.png",
+        "after/core/after-forum-mobile.png"
+      ]
+    },
+    {
+      "sha256": "cd5cc374e22ca896cca6696727457bce44e15232379a1cf65132a0f185a620d7",
+      "count": 4,
+      "files": [
+        "before/core/before-forum_post-mobile-full.png",
+        "before/core/before-forum_post-mobile.png",
+        "after/core/after-forum_post-mobile-full.png",
+        "after/core/after-forum_post-mobile.png"
+      ]
+    },
+    {
+      "sha256": "98b3b411e28761fa427844136e107d228239adb2110c888780706ab494e2b414",
+      "count": 4,
+      "files": [
+        "before/core/before-gradebook-mobile-full.png",
+        "before/core/before-gradebook-mobile.png",
+        "after/core/after-gradebook-mobile-full.png",
+        "after/core/after-gradebook-mobile.png"
+      ]
+    },
+    {
+      "sha256": "fccdc95350a2dd196d7cc437883842901ebf8e056516d947394ad9336ae6d6e5",
+      "count": 4,
+      "files": [
+        "before/core/before-messages-mobile-full.png",
+        "before/core/before-messages-mobile.png",
+        "after/core/after-messages-mobile-full.png",
+        "after/core/after-messages-mobile.png"
+      ]
+    },
+    {
+      "sha256": "f39912c7027acd4e48e45fa8e24aa9c471e8db62468fb76e53cde913b57d920f",
+      "count": 4,
+      "files": [
+        "before/core/before-participants-mobile-full.png",
+        "before/core/before-participants-mobile.png",
+        "after/core/after-participants-mobile-full.png",
+        "after/core/after-participants-mobile.png"
+      ]
+    },
+    {
+      "sha256": "db5ed70cf0fff5c79abc278787ea337224613c20c7f4d03784a664b979e966d3",
+      "count": 4,
+      "files": [
+        "before/core/before-qbank-mobile-full.png",
+        "before/core/before-qbank-mobile.png",
+        "after/core/after-qbank-mobile-full.png",
+        "after/core/after-qbank-mobile.png"
+      ]
+    },
+    {
+      "sha256": "7f3f71c8485d2c103c31f6df5c892138d4fa87a068f8ef0dc801b9538de9a57e",
+      "count": 4,
+      "files": [
+        "before/core/before-quiz-mobile-full.png",
+        "before/core/before-quiz-mobile.png",
+        "after/core/after-quiz-mobile-full.png",
+        "after/core/after-quiz-mobile.png"
+      ]
+    },
+    {
+      "sha256": "94476c73d25809010813ffdcad8eff673e95d198e7ed72b3b417fe24b2e3a2c9",
+      "count": 4,
+      "files": [
+        "after-v2/public/landing-desktop-full.png",
+        "after-v2/public/landing-desktop.png",
+        "after-v2/cookie/signin-cookie-accepted-desktop.png",
+        "after-v2/cookie/signin-cookie-rejected-desktop.png"
+      ]
+    },
+    {
+      "sha256": "f1ff378b0d2d7fd2136f3b55aced78e3bf0f973eb2bfc353ec62ac5c5d4ea5a2",
+      "count": 4,
+      "files": [
+        "after-v2/public/landing-mobile-full.png",
+        "after-v2/public/landing-mobile.png",
+        "after-v2/cookie/signin-cookie-accepted-mobile.png",
+        "after-v2/cookie/signin-cookie-rejected-mobile.png"
+      ]
+    },
+    {
+      "sha256": "49413c90685541effb50411ada6fb0374be1f250cc7d3ef1863d0e9aa9ac3136",
+      "count": 3,
+      "files": [
+        "before/core/before-course-desktop.png",
+        "after/core/after-course-desktop.png",
+        "after/core/courseview-shell-desktop.png"
+      ]
+    },
+    {
+      "sha256": "793730c954ec25235c3015c43ceb8f1f024f75d951895e293025e4e30cbfe202",
+      "count": 3,
+      "files": [
+        "after-v2/student/dashboard-desktop.png",
+        "after-v2/cookie/student-cookie-accepted-desktop.png",
+        "after-v2/cookie/student-cookie-rejected-desktop.png"
+      ]
+    },
+    {
+      "sha256": "cdb796947958f57e1577835d6e97952eaac6601d64339c5f190a31a14c0749c0",
+      "count": 3,
+      "files": [
+        "after-v2/student/dashboard-mobile.png",
+        "after-v2/cookie/student-cookie-accepted-mobile.png",
+        "after-v2/cookie/student-cookie-rejected-mobile.png"
+      ]
+    },
+    {
+      "sha256": "4574f2a201dc1e99d3d1d7de29a0fcef0703033cc2aa9c6193e9c9b02e470506",
+      "count": 2,
+      "files": [
+        "before/core/before-assign-desktop.png",
+        "after/core/after-assign-desktop.png"
+      ]
+    },
+    {
+      "sha256": "77edd040d9dc066adb62d4d15205d425d0f0c192273fe2874d8c99820572c5d9",
+      "count": 2,
+      "files": [
+        "before/core/before-assign_grading-desktop.png",
+        "after/core/after-assign_grading-desktop.png"
+      ]
+    },
+    {
+      "sha256": "a7aebfed25bbbfb89fc76f12d482a1aa89a1a9a2e0cb12b86ba1de74ce4c581e",
+      "count": 2,
+      "files": [
+        "before/core/before-calendar-desktop-full.png",
+        "after/core/after-calendar-desktop-full.png"
+      ]
+    },
+    {
+      "sha256": "2a24672d8e3474d1cdc768c10422c4171acf8cf7f701eb49a307af98dfbce2cc",
+      "count": 2,
+      "files": [
+        "before/core/before-calendar-desktop.png",
+        "after/core/after-calendar-desktop.png"
+      ]
+    },
+    {
+      "sha256": "54f0cea6832b55012a0a63708c59c7c89f90c4d26400d93bb33c1204e81e1b7b",
+      "count": 2,
+      "files": [
+        "before/core/before-courseedit-mobile-full.png",
+        "before/core/before-courseedit-mobile.png"
+      ]
+    },
+    {
+      "sha256": "08b9a3cd15b9c8c4dd5b731bfd41a2d6d01b31d4dde16e9d85d4b1e89a45b5c3",
+      "count": 2,
+      "files": [
+        "before/core/before-forum-desktop.png",
+        "after/core/after-forum-desktop.png"
+      ]
+    },
+    {
+      "sha256": "bddd341a5c2597c48c36d7b4b330d6ebfea160effcee8e29233e7f11640f237d",
+      "count": 2,
+      "files": [
+        "before/core/before-forum_post-desktop.png",
+        "after/core/forum-editor-desktop.png"
+      ]
+    },
+    {
+      "sha256": "12c05f9382f419a1251c82d0ae627c3fc1904518bca72774c651898ce5d5f660",
+      "count": 2,
+      "files": [
+        "before/core/before-gradebook-desktop.png",
+        "after/core/after-gradebook-desktop.png"
+      ]
+    },
+    {
+      "sha256": "fdd31dab9f518729bb97f0030c0a1eb3d766a8def2dae36b318c02cf12bbaee2",
+      "count": 2,
+      "files": [
+        "before/core/before-messages-desktop.png",
+        "after/core/after-messages-desktop.png"
+      ]
+    },
+    {
+      "sha256": "961f6e4265ae08790e03934332ef5b70adc6c5c0fc7954e88c9a542156ffe97c",
+      "count": 2,
+      "files": [
+        "before/core/before-participants-desktop.png",
+        "after/core/after-participants-desktop.png"
+      ]
+    },
+    {
+      "sha256": "59a86e6d163735c24a37d7f1c5c91d51a52d1f9fc176f94180e1f98a8f856f3c",
+      "count": 2,
+      "files": [
+        "before/core/before-qbank-desktop.png",
+        "after/core/after-qbank-desktop.png"
+      ]
+    },
+    {
+      "sha256": "ad1280939cd86645cac0974aef8a544fcc74250a30dcb665da288e7b7513f41b",
+      "count": 2,
+      "files": [
+        "before/core/before-quiz-desktop-full.png",
+        "after/core/after-quiz-desktop-full.png"
+      ]
+    },
+    {
+      "sha256": "55fd7efcfa81ed6da8064af956db8a689d3d5782116b64a3bb00f5b6175673de",
+      "count": 2,
+      "files": [
+        "before/core/before-quiz-desktop.png",
+        "after/core/after-quiz-desktop.png"
+      ]
+    },
+    {
+      "sha256": "592e116161148a9e00c4239faa3de7bac30535d7bb685126d21c32e9aeddf40b",
+      "count": 2,
+      "files": [
+        "after/superadmin/administrators-mobile-full.png",
+        "after/superadmin/administrators-mobile.png"
+      ]
+    },
+    {
+      "sha256": "7effceacd098446e3168375e77f8a6dcd1455942de2c1efc9fcfc2e738b3b77b",
+      "count": 2,
+      "files": [
+        "after/superadmin/audit-logs-mobile-full.png",
+        "after/superadmin/audit-logs-mobile.png"
+      ]
+    },
+    {
+      "sha256": "6082fc8380b641850eff32a6dcdcdcbbca63447c2b19485d58e1db5db3e17f47",
+      "count": 2,
+      "files": [
+        "after/superadmin/dashboard-mobile-full.png",
+        "after/superadmin/dashboard-mobile.png"
+      ]
+    },
+    {
+      "sha256": "eb5eb5a1248a6f9e26bac4181d0ebe63db7ee145efc2442a07d44a7549433e39",
+      "count": 2,
+      "files": [
+        "after/superadmin/institution-mobile-full.png",
+        "after/superadmin/institution-mobile.png"
+      ]
+    },
+    {
+      "sha256": "a032e51683394273b90d08d79e04b8d8e0ac20620fe7eb66f561011fa87a9695",
+      "count": 2,
+      "files": [
+        "after/superadmin/integrations-mobile-full.png",
+        "after/superadmin/integrations-mobile.png"
+      ]
+    },
+    {
+      "sha256": "ba6b02cfb5a6b55680ad1f167a1952ea62cd6898d77b220ba7725773908878a6",
+      "count": 2,
+      "files": [
+        "after/superadmin/reports-mobile-full.png",
+        "after/superadmin/reports-mobile.png"
+      ]
+    },
+    {
+      "sha256": "b2070854eb14e086c0f6ed5693759205ee3de09b589f23c55a1763a48c6eeebb",
+      "count": 2,
+      "files": [
+        "after/superadmin/security-mobile-full.png",
+        "after/superadmin/security-mobile.png"
+      ]
+    },
+    {
+      "sha256": "b0aa4d066213ac7ae4c2256f6d0ce40a8d4a407bdb4dd2b021450780a2dec10e",
+      "count": 2,
+      "files": [
+        "after/superadmin/settings-mobile-full.png",
+        "after/superadmin/settings-mobile.png"
+      ]
+    },
+    {
+      "sha256": "e91674275ce525fc49a521dba36ebc623ab8b1e24031cd364b295ca6dc594e8e",
+      "count": 2,
+      "files": [
+        "after/superadmin/system-mobile-full.png",
+        "after/superadmin/system-mobile.png"
+      ]
+    },
+    {
+      "sha256": "887cad94dc6189c519fc4acbeadf20d9c391b79dcd9c20d33a8f6b0ca588c06b",
+      "count": 2,
+      "files": [
+        "after/superadmin/users-mobile-full.png",
+        "after/superadmin/users-mobile.png"
+      ]
+    },
+    {
+      "sha256": "0dfce325e727aec7418795e78c498164547b932c47f93d02b0f6e1ea996f9051",
+      "count": 2,
+      "files": [
+        "after/student/announcements-mobile-full.png",
+        "after/student/announcements-mobile.png"
+      ]
+    },
+    {
+      "sha256": "8e9a5b1a2ff8d79c8ae51776eb24f6989abd61da0872501af34170457fec7da8",
+      "count": 2,
+      "files": [
+        "after/student/assignments-mobile-full.png",
+        "after/student/assignments-mobile.png"
+      ]
+    },
+    {
+      "sha256": "ee5625dfa382d04ea622a7e21e138632754d8683d8fbc225c0b72db783be77cf",
+      "count": 2,
+      "files": [
+        "after/student/attendance-mobile-full.png",
+        "after/student/attendance-mobile.png"
+      ]
+    },
+    {
+      "sha256": "55b6643b82f41702f511332aa5598463f1713f3ea272ff37713d56c76c8337ad",
+      "count": 2,
+      "files": [
+        "after/student/catalog-mobile-full.png",
+        "after/student/catalog-mobile.png"
+      ]
+    },
+    {
+      "sha256": "fd2fc2915fe8661e70ff7c22d69619a7fc1e3abe066ad0c67118638dbbf8d9aa",
+      "count": 2,
+      "files": [
+        "after/student/courses-mobile-full.png",
+        "after/student/courses-mobile.png"
+      ]
+    },
+    {
+      "sha256": "056c0c8a25ad75424e62ec642f7e9e3d9327a4e145f8c1677c0681931a6768c1",
+      "count": 2,
+      "files": [
+        "after/student/dashboard-mobile-full.png",
+        "after/student/dashboard-mobile.png"
+      ]
+    },
+    {
+      "sha256": "80014da841fb47256a4989aa5b8043d1464bb29818d24ed71107c0f0331d3253",
+      "count": 2,
+      "files": [
+        "after/student/exams-mobile-full.png",
+        "after/student/exams-mobile.png"
+      ]
+    },
+    {
+      "sha256": "eabd1ad1dea50ad18c19d6f0603a3b661008dd24a5687d0a07060e1d266ee51f",
+      "count": 2,
+      "files": [
+        "after/student/grades-mobile-full.png",
+        "after/student/grades-mobile.png"
+      ]
+    },
+    {
+      "sha256": "058cbf9e1ba74786c2ccc6aa8c0e65c333991792aa775b8086ac8d5ff079cb1a",
+      "count": 2,
+      "files": [
+        "after/student/messages-mobile-full.png",
+        "after/student/messages-mobile.png"
+      ]
+    },
+    {
+      "sha256": "d694b0d6bd442df233b684732a4f63259023b53d24ffb4a4fee79a321fcc78ef",
+      "count": 2,
+      "files": [
+        "after/student/profile-mobile-full.png",
+        "after/student/profile-mobile.png"
+      ]
+    },
+    {
+      "sha256": "680101940bbc50b973fae1dcaef400e9d192801f772f1d2d940b805d7cc4dbc6",
+      "count": 2,
+      "files": [
+        "after/student/progress-mobile-full.png",
+        "after/student/progress-mobile.png"
+      ]
+    },
+    {
+      "sha256": "13b9c0aea0e353daa568e4bfcc4d97238b0fd2389d262d5584c61c6a795a8696",
+      "count": 2,
+      "files": [
+        "after/student/quizzes-mobile-full.png",
+        "after/student/quizzes-mobile.png"
+      ]
+    },
+    {
+      "sha256": "ccfa8c563decd5400fbd8084d9f71a6ddc43d9b21dd02322c1dff7a6c20c1fc0",
+      "count": 2,
+      "files": [
+        "after/student/timetable-mobile-full.png",
+        "after/student/timetable-mobile.png"
+      ]
+    },
+    {
+      "sha256": "f6c8ffd76858f0c38acc18639bc15383fe7f05cc2298978b196268a224f5bdc9",
+      "count": 2,
+      "files": [
+        "after/public/activate-desktop-full.png",
+        "after/public/activate-desktop.png"
+      ]
+    },
+    {
+      "sha256": "c8c8d20eaee7f2ea454ab320666cd0f55cf8c82ba0410b941948d422d9ea5814",
+      "count": 2,
+      "files": [
+        "after/public/activate-mobile-full.png",
+        "after/public/activate-mobile.png"
+      ]
+    },
+    {
+      "sha256": "b30abce99c7781b95486cc86f05078a2ebd3f112f2d0e64e5b2fbe27b6e2e518",
+      "count": 2,
+      "files": [
+        "after/public/admin-login-desktop-full.png",
+        "after/public/admin-login-desktop.png"
+      ]
+    },
+    {
+      "sha256": "03a2770bb7025d328d35489ab40f9ec1bac2788447c709be600c24ed996de604",
+      "count": 2,
+      "files": [
+        "after/public/admin-login-mobile-full.png",
+        "after/public/admin-login-mobile.png"
+      ]
+    },
+    {
+      "sha256": "c32750b4c103ce0dd91c4f4e77e5436b9480952112cc1f5a92986072ddbcce99",
+      "count": 2,
+      "files": [
+        "after/public/landing-desktop-full.png",
+        "after/public/landing-desktop.png"
+      ]
+    },
+    {
+      "sha256": "4a33d7edab1ee9f078681e990bf7201da5fa7cc5c3b8c7cd2b4df3ccd25510fe",
+      "count": 2,
+      "files": [
+        "after/public/landing-mobile-full.png",
+        "after/public/landing-mobile.png"
+      ]
+    },
+    {
+      "sha256": "a4ba912e88a23f77dcbfa83a3b1dd86d3fe0f1cfb31ed6e28e399ef355ced116",
+      "count": 2,
+      "files": [
+        "after/public/lecturer-login-desktop-full.png",
+        "after/public/lecturer-login-desktop.png"
+      ]
+    },
+    {
+      "sha256": "9eebdf39de0a15915cd8f809113165f39bcd5eab00276908c835ec4258a46c00",
+      "count": 2,
+      "files": [
+        "after/public/lecturer-login-mobile-full.png",
+        "after/public/lecturer-login-mobile.png"
+      ]
+    },
+    {
+      "sha256": "4e2be1bf99636bcd6a93a3c090834164ff488c06d4651bc902d60aa755663aec",
+      "count": 2,
+      "files": [
+        "after/public/password-reset-desktop-full.png",
+        "after/public/password-reset-desktop.png"
+      ]
+    },
+    {
+      "sha256": "88024829a1bf3143c43093e1641cf2e925cb2b61899e7ca6d58fc06421503c5a",
+      "count": 2,
+      "files": [
+        "after/public/password-reset-mobile-full.png",
+        "after/public/password-reset-mobile.png"
+      ]
+    },
+    {
+      "sha256": "d5ada2afb752013e57d6fe4399a44ad95e88219af3d643c5a671021a33514ae2",
+      "count": 2,
+      "files": [
+        "after/public/student-login-desktop-full.png",
+        "after/public/student-login-desktop.png"
+      ]
+    },
+    {
+      "sha256": "ba29632003ee2bc728339f6a6e01e0ecb528ef48360ca462cde8e98a4456a670",
+      "count": 2,
+      "files": [
+        "after/public/student-login-mobile-full.png",
+        "after/public/student-login-mobile.png"
+      ]
+    },
+    {
+      "sha256": "bb518b35d02234fdf815775b7732f81378e0c260a421a188fe517a153b458c6b",
+      "count": 2,
+      "files": [
+        "after/public/superadmin-login-desktop-full.png",
+        "after/public/superadmin-login-desktop.png"
+      ]
+    },
+    {
+      "sha256": "4a5464be30770ed78d62b72115df1edbcfc88e597c63402a2362457c62e6ea2f",
+      "count": 2,
+      "files": [
+        "after/public/superadmin-login-mobile-full.png",
+        "after/public/superadmin-login-mobile.png"
+      ]
+    },
+    {
+      "sha256": "5f7a309fc9b74b20d190763217d34714e65e31479f672a4ee5d722d16ed40f18",
+      "count": 2,
+      "files": [
+        "after/lecturer/announcements-mobile-full.png",
+        "after/lecturer/announcements-mobile.png"
+      ]
+    },
+    {
+      "sha256": "7f2f05ef6d7d6fc896fc93d9761ef0d0bf4d5318f48cf45a6901adf9dcb00449",
+      "count": 2,
+      "files": [
+        "after/lecturer/assignments-mobile-full.png",
+        "after/lecturer/assignments-mobile.png"
+      ]
+    },
+    {
+      "sha256": "802cd3867f2640080361f478dcd7a976f05713f686a4ef0ff7df4fdaebd9195a",
+      "count": 2,
+      "files": [
+        "after/lecturer/attendance-mobile-full.png",
+        "after/lecturer/attendance-mobile.png"
+      ]
+    },
+    {
+      "sha256": "f2cf4b2ff40364360a36eef69a0a851374db54e6b9db5a70441bbee4de3719dc",
+      "count": 2,
+      "files": [
+        "after/lecturer/courses-mobile-full.png",
+        "after/lecturer/courses-mobile.png"
+      ]
+    },
+    {
+      "sha256": "3adf95ba8c178b62fd98bce9b92c97fd30310aa9e2dc36bcbb85d49904128123",
+      "count": 2,
+      "files": [
+        "after/lecturer/dashboard-mobile-full.png",
+        "after/lecturer/dashboard-mobile.png"
+      ]
+    },
+    {
+      "sha256": "a3cf0078d13ea56bd94bc96c7598a571d9d0187e6565de2ab1f71b1bd4e2ab7e",
+      "count": 2,
+      "files": [
+        "after/lecturer/exams-mobile-full.png",
+        "after/lecturer/exams-mobile.png"
+      ]
+    },
+    {
+      "sha256": "87011b4eea0d3e1a60d09b0d556e522a3baaeb64ab07b7cfcc112ded2c5ea60c",
+      "count": 2,
+      "files": [
+        "after/lecturer/grades-mobile-full.png",
+        "after/lecturer/grades-mobile.png"
+      ]
+    },
+    {
+      "sha256": "f7eafc955385bd60450fb60f7b8c7410f453530d6bd7493ab231369b2793ecc0",
+      "count": 2,
+      "files": [
+        "after/lecturer/live-mobile-full.png",
+        "after/lecturer/live-mobile.png"
+      ]
+    },
+    {
+      "sha256": "ea8f7eb6c9b67226b39fc783f1d8b0d9412e9b2f42cf9b3fc04ab561d44cd47a",
+      "count": 2,
+      "files": [
+        "after/lecturer/materials-mobile-full.png",
+        "after/lecturer/materials-mobile.png"
+      ]
+    },
+    {
+      "sha256": "61550818c0f8296de8e087fead43945298a6110d936db11e490f53d9e41273c9",
+      "count": 2,
+      "files": [
+        "after/lecturer/messages-mobile-full.png",
+        "after/lecturer/messages-mobile.png"
+      ]
+    },
+    {
+      "sha256": "7d4a86e0351fd9d4d1ed97ec582eceb008161f285b1142db04948b0a7a8c75c4",
+      "count": 2,
+      "files": [
+        "after/lecturer/profile-mobile-full.png",
+        "after/lecturer/profile-mobile.png"
+      ]
+    },
+    {
+      "sha256": "c9253e6b5a91a1836f30b757c567092ff8c45e885cba484f387a39be7caa22e1",
+      "count": 2,
+      "files": [
+        "after/lecturer/quizzes-mobile-full.png",
+        "after/lecturer/quizzes-mobile.png"
+      ]
+    },
+    {
+      "sha256": "23757751b869899a32d36918fa77316bedd55734aa2e0d4971b301b2ba1e0836",
+      "count": 2,
+      "files": [
+        "after/lecturer/schedule-mobile-full.png",
+        "after/lecturer/schedule-mobile.png"
+      ]
+    },
+    {
+      "sha256": "3a38cd6ef92bd57b85df31f393e537c5a7597e13e4c23a146cf6bb428dba673a",
+      "count": 2,
+      "files": [
+        "after/lecturer/students-mobile-full.png",
+        "after/lecturer/students-mobile.png"
+      ]
+    },
+    {
+      "sha256": "10a8effce23d2a21a803cda276df2e21de25c433f96b51294acae5ef54ac80d0",
+      "count": 2,
+      "files": [
+        "after/core/after-courseedit-mobile-full.png",
+        "after/core/after-courseedit-mobile.png"
+      ]
+    },
+    {
+      "sha256": "ce277cab1892ed096438a43af41e5b676e6e7a298a8a2be8ecaa4c4464557d26",
+      "count": 2,
+      "files": [
+        "after/admin/academics-attendance-audit-mobile-full.png",
+        "after/admin/academics-attendance-audit-mobile.png"
+      ]
+    },
+    {
+      "sha256": "4285cc6a8e06211d304a95242efaed5f70305dccd8770f676e5ad7ae26c5d0a9",
+      "count": 2,
+      "files": [
+        "after/admin/academics-course-mappings-mobile-full.png",
+        "after/admin/academics-course-mappings-mobile.png"
+      ]
+    },
+    {
+      "sha256": "b3112726aa7f0fdce90da9d6a805e56af1f52a2780e36c7a2795cea50f5a01bc",
+      "count": 2,
+      "files": [
+        "after/admin/academics-import-mobile-full.png",
+        "after/admin/academics-import-mobile.png"
+      ]
+    },
+    {
+      "sha256": "9a2a8e60f8671d9e50e1b153bd0e1fb6147c53c4b024acd223da3d7e9934daab",
+      "count": 2,
+      "files": [
+        "after/admin/academics-lecturer-allocations-mobile-full.png",
+        "after/admin/academics-lecturer-allocations-mobile.png"
+      ]
+    },
+    {
+      "sha256": "d5986a2fb47fed3c9400f55cc6c673aac7f212224848cd808e560c57da12484e",
+      "count": 2,
+      "files": [
+        "after/admin/academics-levels-mobile-full.png",
+        "after/admin/academics-levels-mobile.png"
+      ]
+    },
+    {
+      "sha256": "d0d7377c379f96d985dcf347daaf05fa58e1bddaefb90bb77948a3d4d4f1a75f",
+      "count": 2,
+      "files": [
+        "after/admin/academics-manage-mobile-full.png",
+        "after/admin/academics-manage-mobile.png"
+      ]
+    },
+    {
+      "sha256": "151ed0a76281a57ae21967ad9113bf18777f4074ba3677b1407f3bdb79fbed1b",
+      "count": 2,
+      "files": [
+        "after/admin/academics-mobile-full.png",
+        "after/admin/academics-mobile.png"
+      ]
+    },
+    {
+      "sha256": "a013e11c0aa912af2d6575d8e0fe0ee08aba04cd687a30426065b9a760081cc0",
+      "count": 2,
+      "files": [
+        "after/admin/academics-reports-mobile-full.png",
+        "after/admin/academics-reports-mobile.png"
+      ]
+    },
+    {
+      "sha256": "b7df2daa3fb4d7504dee1db6762167cc8cbd21432067aa4085e5befae936dedf",
+      "count": 2,
+      "files": [
+        "after/admin/academics-schedule-mobile-full.png",
+        "after/admin/academics-schedule-mobile.png"
+      ]
+    },
+    {
+      "sha256": "3c3acdd7c337c284a4673520170c49a78c4d5c7bf7fa2e24ae80ebe9e08d2c58",
+      "count": 2,
+      "files": [
+        "after/admin/analytics-mobile-full.png",
+        "after/admin/analytics-mobile.png"
+      ]
+    },
+    {
+      "sha256": "7449bc3e0bff51dc0c748546fa04909a02b6ee660f7319ff9a1fc98fe8f4dc2c",
+      "count": 2,
+      "files": [
+        "after/admin/audit-logs-mobile-full.png",
+        "after/admin/audit-logs-mobile.png"
+      ]
+    },
+    {
+      "sha256": "c23df8251c312a7739ca749cf4dcda28663f6a85a5200bef015d0d6abde4dead",
+      "count": 2,
+      "files": [
+        "after/admin/courses-mobile-full.png",
+        "after/admin/courses-mobile.png"
+      ]
+    },
+    {
+      "sha256": "1a38ba9e24d3b20495ac8b90f9cd41053ddbf8eb53eeb8f6cebe851eb0ac09ed",
+      "count": 2,
+      "files": [
+        "after/admin/dashboard-mobile-full.png",
+        "after/admin/dashboard-mobile.png"
+      ]
+    },
+    {
+      "sha256": "02f0b3825526dc6413c6ec2c2e575ef1eaf04fe8180ee2793a8c87e97a50e2aa",
+      "count": 2,
+      "files": [
+        "after/admin/reports-mobile-full.png",
+        "after/admin/reports-mobile.png"
+      ]
+    },
+    {
+      "sha256": "17da84101ce7741532f6a7cc535cc63b02ffd9b944f84bdd53c815a46787458d",
+      "count": 2,
+      "files": [
+        "after/admin/settings-mobile-full.png",
+        "after/admin/settings-mobile.png"
+      ]
+    },
+    {
+      "sha256": "d61e36fa27cb578128d193b32b5491050016d0a474916eb6d74413cc156e2cb1",
+      "count": 2,
+      "files": [
+        "after/admin/users-bulk-upload-mobile-full.png",
+        "after/admin/users-bulk-upload-mobile.png"
+      ]
+    },
+    {
+      "sha256": "8007096c4a5a74ee3427fcf8ddb751928deb88f99c3b8ce856eb117dd273f090",
+      "count": 2,
+      "files": [
+        "after/admin/users-create-mobile-full.png",
+        "after/admin/users-create-mobile.png"
+      ]
+    },
+    {
+      "sha256": "9eedd70e19e653f8d32d9c71bcba71271357bc62882d4d7634e6761bd95089b4",
+      "count": 2,
+      "files": [
+        "after/admin/users-mobile-full.png",
+        "after/admin/users-mobile.png"
+      ]
+    },
+    {
+      "sha256": "241191ebe29d2ab8879d68126a2e99b78ae3437638f98c39be91f76a5d5298fe",
+      "count": 2,
+      "files": [
+        "after/admin/users-provisioning-mobile-full.png",
+        "after/admin/users-provisioning-mobile.png"
+      ]
+    },
+    {
+      "sha256": "2ea75c11a5a0c4730f99f0102622d8a1a6acf53087628f3d9507428029fd924f",
+      "count": 2,
+      "files": [
+        "after-v2/public/activate-desktop-full.png",
+        "after-v2/public/activate-desktop.png"
+      ]
+    },
+    {
+      "sha256": "006a3101aac325f787366991b15eaed733a4357406ce324fdeff28916bf5bc05",
+      "count": 2,
+      "files": [
+        "after-v2/public/activate-mobile-full.png",
+        "after-v2/public/activate-mobile.png"
+      ]
+    },
+    {
+      "sha256": "a0d68e0baece56911f765488799321295420b8aeea6022352658fee3311f108b",
+      "count": 2,
+      "files": [
+        "after-v2/public/lecturer-login-mobile-full.png",
+        "after-v2/public/lecturer-login-mobile.png"
+      ]
+    },
+    {
+      "sha256": "4d4746b7dc79019a25b21d83ee562ca7e42a9e6ab56456714536c1a00d8a970a",
+      "count": 2,
+      "files": [
+        "after-v2/public/password-reset-desktop-full.png",
+        "after-v2/public/password-reset-desktop.png"
+      ]
+    },
+    {
+      "sha256": "07f1f7e2ec1e79880c5d5679a7018eb8285123ad574171ca76229e16f2ebb11b",
+      "count": 2,
+      "files": [
+        "after-v2/public/password-reset-mobile-full.png",
+        "after-v2/public/password-reset-mobile.png"
+      ]
+    },
+    {
+      "sha256": "d7909afe84c4341bfa7a08ee4164fd49e00ef76329b8a3bebfb0eb4cfc8c7cd0",
+      "count": 2,
+      "files": [
+        "after-v2/cookie/signin-cookie-accepted-narrow.png",
+        "after-v2/cookie/signin-cookie-rejected-narrow.png"
+      ]
+    },
+    {
+      "sha256": "3d28e167a9d620b480796b4d233aa3a53eabf6af6824f07cf260bd9e60c3bd25",
+      "count": 2,
+      "files": [
+        "after-v2/cookie/student-cookie-accepted-narrow.png",
+        "after-v2/cookie/student-cookie-rejected-narrow.png"
+      ]
+    }
+  ]
+}

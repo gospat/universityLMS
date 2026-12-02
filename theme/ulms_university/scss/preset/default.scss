@@ -194,6 +194,20 @@ body.theme-ulms-university .sr-only,
     font-weight: 600;
 }
 
+/* §18 accessibility: Bootstrap's stock outline-secondary text (#6c757d) only
+   reaches 4.33:1 on our tinted panel surfaces (#f3f6fb), below the 4.5:1 AA
+   threshold for normal text. Darken the label to the AA-compliant muted token
+   while leaving hover/active fills (white on #6c757d = 4.69:1) untouched. */
+.theme-ulms-university .btn-outline-secondary {
+    --bs-btn-color: #{$ulms-text-muted};
+    /* Bootstrap 4 (Moodle 4.5) sets the outline label colour directly, so the
+       token must be applied to `color` as well; :not() guards leave the
+       white-on-grey hover/active/focus fills untouched. */
+    &:not(:hover):not(:active):not(:focus) {
+        color: $ulms-text-muted;
+    }
+}
+
 .theme-ulms-university.pagelayout-login .login-container {
     flex: 1 1 auto;
     width: 100%;
@@ -1529,6 +1543,14 @@ body.theme-ulms-university {
     margin-bottom: 0.75rem;
 }
 
+/* §18 accessibility: core's .text-muted (#6a737b) only reaches 4.40–4.45:1 on the
+   tinted custom-page surfaces (#f1f5f9 / #f3f6fb), just under the 4.5:1 AA
+   threshold. Map it to the AA-compliant muted token inside ULMS custom pages
+   only; core admin/form pages keep their own styling. */
+.theme-ulms-university.ulms-custom-page .text-muted {
+    color: $ulms-text-muted !important;
+}
+
 .theme-ulms-university.ulms-custom-page .drawer-toggler .btn {
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.88);
@@ -1933,7 +1955,7 @@ body.theme-ulms-university {
 }
 
 @media (max-width:1199.98px){.theme-ulms-university.ulms-role-login-page .login-container{max-width:min(960px,calc(100vw - 2rem))}.theme-ulms-university .ulms-role-login,.theme-ulms-university .ulms-role-login__layout{grid-template-columns:1fr}.theme-ulms-university .ulms-role-login__hero{position:static}.theme-ulms-university .ulms-role-login__alternates{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.theme-ulms-university .ulms-layout-grid--sidebar{grid-template-columns:1fr}.theme-ulms-university .ulms-filter-field,.theme-ulms-university .ulms-filter-field--wide{grid-column:span 6}}
-@media (max-width:767.98px){.theme-ulms-university .ulms-portal-navbar{min-height:4.4rem;padding:.65rem 0}.theme-ulms-university .ulms-portal-navbar .container-fluid,.theme-ulms-university .ulms-shell,.theme-ulms-university .ulms-portal-footer{width:calc(100% - 1rem);max-width:100%}.theme-ulms-university .ulms-portal-navbar .navbar-brand{font-size:1.35rem}.theme-ulms-university .ulms-shell-topbar{flex-wrap:wrap}.theme-ulms-university .ulms-shell-topbar__context{order:3;width:100%;padding-left:0;justify-content:space-between}.theme-ulms-university.ulms-dashboard-page #page.drawers .main-inner{padding-top:5.15rem}.theme-ulms-university .ulms-page{gap:1rem}.theme-ulms-university .ulms-brand-banner,.theme-ulms-university .ulms-page-header,.theme-ulms-university .ulms-panel__header,.theme-ulms-university .ulms-panel__body,.theme-ulms-university .ulms-panel__footer{padding:1rem}.theme-ulms-university .ulms-page-header__actions,.theme-ulms-university .ulms-filter-actions{width:100%}.theme-ulms-university .ulms-page-header__actions .btn,.theme-ulms-university .ulms-page-header__actions a,.theme-ulms-university .ulms-filter-actions .btn,.theme-ulms-university .ulms-filter-actions a{width:100%;justify-content:center}.theme-ulms-university .ulms-kpi-grid,.theme-ulms-university .ulms-filter-grid,.theme-ulms-university .ulms-action-grid,.theme-ulms-university .ulms-dashboard-sections,.theme-ulms-university .ulms-dashboard-support{grid-template-columns:1fr}.theme-ulms-university .ulms-portal-footer__meta,.theme-ulms-university .ulms-portal-footer__support{flex-direction:column;align-items:flex-start}.theme-ulms-university .ulms-brand-banner__portal-grid{grid-template-columns:1fr}.theme-ulms-university .ulms-brand-banner__portal-card .btn,.theme-ulms-university .ulms-role-login__alternate-card .btn{width:100%;justify-content:center}.theme-ulms-university.ulms-role-login-page .login-wrapper{padding:1rem}.theme-ulms-university.ulms-role-login-page .login-container{max-width:calc(100vw - 1rem)}.theme-ulms-university .ulms-role-login__hero{padding:1.2rem}.theme-ulms-university .ulms-role-login__alternates{grid-template-columns:1fr}.theme-ulms-university .ulms-role-login__password-wrap .form-control,.theme-ulms-university.pagelayout-login .toggle-sensitive-wrapper .form-control{padding-right:3.4rem}.theme-ulms-university.path-admin:not(.ulms-custom-page) #page-header,.theme-ulms-university.path-admin:not(.ulms-custom-page) #region-main,.theme-ulms-university.path-admin:not(.ulms-custom-page) .secondary-navigation,.theme-ulms-university.path-admin:not(.ulms-custom-page) #region-main-settings-menu,.theme-ulms-university.path-admin:not(.ulms-custom-page) .tertiary-navigation{padding:1rem}.theme-ulms-university.path-admin:not(.ulms-custom-page) #adminsettings .form-item.row{padding:1rem 0}.theme-ulms-university.path-admin:not(.ulms-custom-page) #adminsettings .form-label{padding-right:15px;margin-bottom:.5rem;text-align:left!important}.theme-ulms-university .ulms-filter-field,.theme-ulms-university .ulms-filter-field--wide{grid-column:auto}.theme-ulms-university .ulms-list__item{flex-direction:column}}
+@media (max-width:767.98px){.theme-ulms-university .ulms-portal-navbar{min-height:var(--ulms-topbar-h,4rem);padding:.65rem 0}.theme-ulms-university .ulms-portal-navbar .container-fluid,.theme-ulms-university .ulms-shell,.theme-ulms-university .ulms-portal-footer{width:calc(100% - 1rem);max-width:100%}.theme-ulms-university .ulms-portal-navbar .navbar-brand{font-size:1.35rem}.theme-ulms-university .ulms-shell-topbar{flex-wrap:wrap}.theme-ulms-university .ulms-shell-topbar__context{order:3;width:100%;padding-left:0;justify-content:space-between}.theme-ulms-university.ulms-dashboard-page #page.drawers .main-inner{padding-top:5.15rem}.theme-ulms-university .ulms-page{gap:1rem}.theme-ulms-university .ulms-brand-banner,.theme-ulms-university .ulms-page-header,.theme-ulms-university .ulms-panel__header,.theme-ulms-university .ulms-panel__body,.theme-ulms-university .ulms-panel__footer{padding:1rem}.theme-ulms-university .ulms-page-header__actions,.theme-ulms-university .ulms-filter-actions{width:100%}.theme-ulms-university .ulms-page-header__actions .btn,.theme-ulms-university .ulms-page-header__actions a,.theme-ulms-university .ulms-filter-actions .btn,.theme-ulms-university .ulms-filter-actions a{width:100%;justify-content:center}.theme-ulms-university .ulms-kpi-grid,.theme-ulms-university .ulms-filter-grid,.theme-ulms-university .ulms-action-grid,.theme-ulms-university .ulms-dashboard-sections,.theme-ulms-university .ulms-dashboard-support{grid-template-columns:1fr}.theme-ulms-university .ulms-portal-footer__meta,.theme-ulms-university .ulms-portal-footer__support{flex-direction:column;align-items:flex-start}.theme-ulms-university .ulms-brand-banner__portal-grid{grid-template-columns:1fr}.theme-ulms-university .ulms-brand-banner__portal-card .btn,.theme-ulms-university .ulms-role-login__alternate-card .btn{width:100%;justify-content:center}.theme-ulms-university.ulms-role-login-page .login-wrapper{padding:1rem}.theme-ulms-university.ulms-role-login-page .login-container{max-width:calc(100vw - 1rem)}.theme-ulms-university .ulms-role-login__hero{padding:1.2rem}.theme-ulms-university .ulms-role-login__alternates{grid-template-columns:1fr}.theme-ulms-university .ulms-role-login__password-wrap .form-control,.theme-ulms-university.pagelayout-login .toggle-sensitive-wrapper .form-control{padding-right:3.4rem}.theme-ulms-university.path-admin:not(.ulms-custom-page) #page-header,.theme-ulms-university.path-admin:not(.ulms-custom-page) #region-main,.theme-ulms-university.path-admin:not(.ulms-custom-page) .secondary-navigation,.theme-ulms-university.path-admin:not(.ulms-custom-page) #region-main-settings-menu,.theme-ulms-university.path-admin:not(.ulms-custom-page) .tertiary-navigation{padding:1rem}.theme-ulms-university.path-admin:not(.ulms-custom-page) #adminsettings .form-item.row{padding:1rem 0}.theme-ulms-university.path-admin:not(.ulms-custom-page) #adminsettings .form-label{padding-right:15px;margin-bottom:.5rem;text-align:left!important}.theme-ulms-university .ulms-filter-field,.theme-ulms-university .ulms-filter-field--wide{grid-column:auto}.theme-ulms-university .ulms-list__item{flex-direction:column}}
 @supports not ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){.theme-ulms-university .ulms-brand-banner__portal-card{background:rgba(255,255,255,.14)}.theme-ulms-university .ulms-portal-navbar{background:rgba(255,255,255,.97)!important}}
 
 .theme-ulms-university .ulms-user-actions,.theme-ulms-university .ulms-user-card-actions,.theme-ulms-university .ulms-form-actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
@@ -2138,7 +2160,7 @@ body.ulms-dashboard-shell .ulms-quick-access__grid{display:grid;grid-template-co
 }
 .theme-ulms-university .ulms-dashboard-primary{grid-template-columns:minmax(0,1.7fr) minmax(320px,.95fr);gap:1.25rem}
 @media (max-width:991.98px){.theme-ulms-university .ulms-dashboard-primary{grid-template-columns:1fr;gap:1rem}.theme-ulms-university .ulms-dashboard-sections,.theme-ulms-university .ulms-dashboard-support{grid-template-columns:1fr}}
-.theme-ulms-university .ulms-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem;align-items:start}
+.theme-ulms-university .ulms-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem;align-items:stretch}
 @media (max-width:1199.98px){.theme-ulms-university .ulms-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:767.98px){.theme-ulms-university .ulms-kpi-grid{grid-template-columns:1fr}}
 .theme-ulms-university .ulms-filter-grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:1rem}
@@ -2158,7 +2180,7 @@ body.ulms-dashboard-shell .ulms-quick-access__grid{display:grid;grid-template-co
 @media (max-width:479.98px){.theme-ulms-university .btn:not(.btn-sm){width:100%;justify-content:center}.theme-ulms-university .ulms-page-header__actions{width:100%;flex-direction:column}.theme-ulms-university .ulms-page-header__actions .btn{width:100%}}
 @media (max-width:767.98px){.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table:not(.ulms-desktop-table),.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable:not(.ulms-desktop-table),.theme-ulms-university table.generaltable:not(.ulms-desktop-table):not(table.generaltable table){display:block;width:100%;border:0;background:transparent}.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table thead,.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table tbody,.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable tbody{display:block}.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table tr,.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable tr{display:block;margin:0 0 1rem;padding:0;border:1px solid $ulms-border;border-radius:$ulms-radius-md;background:$ulms-panel}.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table tr:last-child,.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable tr:last-child{margin-bottom:0}.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table td,.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable td{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.5rem .85rem;text-align:left;padding:.75rem 1rem;border-top:1px dashed rgba($ulms-border-strong,.55);vertical-align:baseline;min-height:0}.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table td::before,.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable td::before{content:attr(data-label);flex:0 0 45%;max-width:45%;text-align:left;font-weight:700;font-size:.82rem;color:$ulms-text-muted;letter-spacing:.02em;text-transform:uppercase}.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table td:first-child,.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable td:first-child{border-top:0}.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table th,.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable th{display:none}.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) .table tr:hover,.theme-ulms-university .ulms-table-wrap:not(.ulms-keep-table) table.generaltable tbody tr:hover{background:inherit}}
 @media (max-width:767.98px){.theme-ulms-university .ulms-page-header{padding:.85rem .95rem}.theme-ulms-university .ulms-panel__header,.theme-ulms-university .ulms-panel__body,.theme-ulms-university .ulms-panel__footer{padding:.9rem 1rem}.theme-ulms-university .ulms-page-header__content{flex-direction:column;align-items:flex-start;gap:.75rem}.theme-ulms-university .ulms-page-header__title{font-size:1.35rem}.theme-ulms-university .ulms-breadcrumbs{margin-bottom:.75rem}.theme-ulms-university .ulms-breadcrumbs__item{font-size:.82rem}.theme-ulms-university .ulms-welcome-banner__inner{padding:1rem 1.05rem 1.1rem}.theme-ulms-university .ulms-welcome-banner__ctas{flex-direction:column}.theme-ulms-university .ulms-welcome-banner__cta{width:100%;justify-content:center}}
-@media (max-width:479.98px){.theme-ulms-university .ulms-shell-topbar{gap:.5rem}.theme-ulms-university .ulms-portal-navbar .navbar-brand{font-size:1.15rem}.theme-ulms-university .ulms-shell-topbar__role{font-size:.7rem;padding:.2rem .5rem}.theme-ulms-university .ulms-shell-toggle{width:40px;height:40px;min-width:40px;min-height:40px}.theme-ulms-university .ulms-kpi-card{padding:.95rem}.theme-ulms-university .ulms-kpi-card__value{font-size:1.45rem}.theme-ulms-university .ulms-summary-card{padding:.75rem}.theme-ulms-university .ulms-summary-card__number{font-size:1.35rem}.theme-ulms-university .ulms-shell-topbar__context{order:99;width:100%;padding:.25rem 0 0;justify-content:space-between}.theme-ulms-university .usermenu-container .userbutton{padding:.15rem}.theme-ulms-university .navbar.fixed-top{backdrop-filter:saturate(140%) blur(6px);-webkit-backdrop-filter:saturate(140%) blur(6px)}.theme-ulms-university .ulms-portal-navbar{min-height:4.2rem}.theme-ulms-university.ulms-dashboard-page #page.drawers .main-inner{padding-top:4.7rem}.theme-ulms-university.pagelayout-login .login-container{max-width:calc(100vw - 1rem)}.theme-ulms-university.ulms-role-login-page .login-wrapper{padding:.75rem}}
+@media (max-width:479.98px){.theme-ulms-university .ulms-shell-topbar{gap:.5rem}.theme-ulms-university .ulms-portal-navbar .navbar-brand{font-size:1.15rem}.theme-ulms-university .ulms-shell-topbar__role{font-size:.7rem;padding:.2rem .5rem}.theme-ulms-university .ulms-shell-toggle{width:40px;height:40px;min-width:40px;min-height:40px}.theme-ulms-university .ulms-kpi-card{padding:.95rem}.theme-ulms-university .ulms-kpi-card__value{font-size:1.45rem}.theme-ulms-university .ulms-summary-card{padding:.75rem}.theme-ulms-university .ulms-summary-card__number{font-size:1.35rem}.theme-ulms-university .ulms-shell-topbar__context{order:99;width:100%;padding:.25rem 0 0;justify-content:space-between}.theme-ulms-university .usermenu-container .userbutton{padding:.15rem}.theme-ulms-university .navbar.fixed-top{backdrop-filter:saturate(140%) blur(6px);-webkit-backdrop-filter:saturate(140%) blur(6px)}.theme-ulms-university .ulms-portal-navbar{min-height:var(--ulms-topbar-h,4rem)}.theme-ulms-university.ulms-dashboard-page #page.drawers .main-inner{padding-top:4.7rem}.theme-ulms-university.pagelayout-login .login-container{max-width:calc(100vw - 1rem)}.theme-ulms-university.ulms-role-login-page .login-wrapper{padding:.75rem}}
 @media (max-width:767.98px){
   .theme-ulms-university .ulms-shell-sidebar{
     position:fixed!important;
@@ -2301,11 +2323,15 @@ body.ulms-dashboard-shell .ulms-quick-access__grid{display:grid;grid-template-co
   font-size: 12px;
   font-weight: 600;
 }
-.ulms-status-badge--live    { background: #ffe1dc; color: #c8352a; animation: none; }
-.ulms-status-badge--present { background: #d7f5e1; color: #1a7f37; }
-.ulms-status-badge--absent  { background: #ffe1dc; color: #c8352a; }
-.ulms-status-badge--late    { background: #fff2d6; color: #c76a00; }
-.ulms-status-badge--excused { background: #dbe8fb; color: #0969da; }
+/* §18 accessibility: each variant label is darkened (hue preserved) so it clears
+   the 4.5:1 AA threshold against its own tinted background. Original pairs were
+   live/absent #c8352a on #ffe1dc = 4.27:1, present #1a7f37 on #d7f5e1 = 4.36:1,
+   late #c76a00 on #fff2d6 = 3.45:1, excused #0969da on #dbe8fb = 4.19:1. */
+.ulms-status-badge--live    { background: #ffe1dc; color: #b3261d; animation: none; }
+.ulms-status-badge--present { background: #d7f5e1; color: #0f6b2c; }
+.ulms-status-badge--absent  { background: #ffe1dc; color: #b3261d; }
+.ulms-status-badge--late    { background: #fff2d6; color: #9a5000; }
+.ulms-status-badge--excused { background: #dbe8fb; color: #0b57b0; }
 
 .ulms-attendance-register {
   width: 100%;
@@ -3002,6 +3028,36 @@ body.ulms-dashboard-shell .ulms-quick-access__grid{display:grid;grid-template-co
     font-weight: 750;
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
+}
+
+/* Spec §7: summary metric variants. The renderer
+   (local_ulms_dashboard_render_summary_cards) emits a variant modifier class so
+   numerical and percentage metrics keep the large numeric treatment while short
+   status values, long textual configuration values and lists of enabled
+   services/auth methods render at readable compact sizes instead of oversized,
+   awkwardly wrapped numbers. */
+.theme-ulms-university .ulms-kpi-card--status .ulms-kpi-card__value {
+    @include ulms-fluid-font(1.05rem, 1.4rem);
+    font-weight: 700;
+    line-height: 1.25;
+    font-variant-numeric: normal;
+    overflow-wrap: anywhere;
+}
+
+.theme-ulms-university .ulms-kpi-card--text .ulms-kpi-card__value {
+    @include ulms-fluid-font(1rem, 1.15rem);
+    font-weight: 650;
+    line-height: 1.4;
+    font-variant-numeric: normal;
+    overflow-wrap: anywhere;
+}
+
+.theme-ulms-university .ulms-kpi-card--list .ulms-kpi-card__value {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.35rem;
+    margin-top: 0.1rem;
 }
 
 .theme-ulms-university .ulms-kpi-card__meta {
@@ -3765,12 +3821,13 @@ body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header {
     margin: 0 !important;
     padding: clamp(1rem, 1.4vw, 1.35rem) var(--ulms-page-padding-x) !important;
     border-radius: var(--ulms-radius-card) !important;
-    background:
-        linear-gradient(120deg,
-            #eef3fb 0%,
-            rgba(230,240,255,0.82) 42%,
-            rgba(240,248,255,0.94) 72%,
-            #eaf3ff 100%) !important;
+    /* Spec §6: ordinary management and academic pages must not carry large
+       decorative banners. The former decorative linear-gradient banner and the
+       radial-gradient circle previously emitted by `.ulms-page-header::after`
+       are retracted. The header is now a flat, compact surface (the base
+       $ulms-panel-alt treatment). The dashboard keeps a modest welcome through
+       its title, meta copy and status chips — no decorative background needed. */
+    background: $ulms-panel-alt !important;
     border: var(--ulms-border-subtle) !important;
     box-shadow: var(--ulms-card-shadow-sm) !important;
     box-sizing: border-box !important;
@@ -3779,21 +3836,7 @@ body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header {
     align-items: stretch !important;
     gap: 0.75rem !important;
     position: relative !important;
-    overflow: hidden !important;
 }
-body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header::after {
-    content: "" !important;
-    position: absolute !important;
-    right: -40px !important;
-    bottom: -60px !important;
-    width: clamp(180px, 30vw, 420px) !important;
-    height: clamp(180px, 30vw, 420px) !important;
-    border-radius: 50% !important;
-    background: radial-gradient(circle at 35% 35%, rgba(64, 128, 220, 0.10), transparent 68%) !important;
-    pointer-events: none !important;
-    z-index: 0 !important;
-}
-body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header > * { position: relative !important; z-index: 1 !important; }
 body.theme-ulms-university.ulms-dashboard-shell .ulms-page-header__eyebrow {
     margin: 0 !important;
     font-size: 0.72rem !important;
@@ -4017,6 +4060,10 @@ body.theme-ulms-university.ulms-dashboard-shell .ulms-dashboard-primary > div > 
 }
 body.theme-ulms-university.ulms-dashboard-shell .ulms-panel__header h3,
 body.theme-ulms-university.ulms-dashboard-shell .ulms-panel h3,
+/* §18 accessibility: where the empty-state panel is the first-level section
+   under the page <h1>, its title is emitted as <h2> so the heading order stays
+   valid. This keeps the panel-title appearance identical for that <h2>. */
+body.theme-ulms-university.ulms-dashboard-shell .ulms-panel .ulms-empty-state__title,
 body.theme-ulms-university.ulms-dashboard-shell .ulms-dashboard-primary > div > h3,
 body.theme-ulms-university.ulms-dashboard-shell .ulms-dashboard-primary > div > header h3 {
     margin: 0 !important;
@@ -5802,6 +5849,19 @@ body.theme-ulms-university.ulms-dashboard-shell header.ulms-portal-navbar.navbar
     border-width: 0 !important;
     box-shadow: none !important;
 }
+/* §18 accessibility: the hitbox-pinning rule above zeroes box-shadow so the
+   44×44 hamburger stays pixel-flush; that also removed the shell's focus ring,
+   and the shell-wide `outline: none` rule (see the button block) left the
+   toggle with no visible keyboard focus at all. Restore the same green ring the
+   shell's other buttons use, only on keyboard focus. */
+body.theme-ulms-university.ulms-dashboard-shell header.ulms-portal-navbar.navbar.fixed-top .ulms-shell-toggle:focus-visible,
+body.theme-ulms-university.ulms-dashboard-shell header.ulms-portal-navbar.navbar.fixed-top .btn.btn-link.ulms-shell-toggle:focus-visible {
+    outline: none !important;
+    box-shadow:
+        0 0 0 2px #fff,
+        0 0 0 4px rgba(15, 125, 63, 0.6),
+        var(--ulms-card-shadow-md) !important;
+}
 /* Absolute pin the 3-line icon so no flex child in the button can nudge it.
    Top 50% - half height = 2px stripe + 0.7rem before/after pseudo stripes
    total height ~ 0.7+0.7+2px ≈ 16px so translate -50% centers. */
@@ -6048,14 +6108,101 @@ body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card.is-empty::after {
 
 /* ====================================================================
    ULMS SSoT Cookie Banner Styles (UIUX P0-2)
+   Phase Two §3: single source of truth for positioning. The banner HTML
+   carries no inline layout properties, so these rules are authoritative.
+   Centred with `left:50%` + `translateX(-50%)`; width is capped against the
+   viewport so the panel can never extend past either horizontal edge.
    ==================================================================== */
-#ulms-cookie-banner { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 720px; z-index: 99999; padding: 20px 24px; border-radius: 12px; background: #ffffff; box-shadow: 0 12px 40px rgba(15,23,42,0.18); border: 1px solid #e2e8f0; }
-@media (max-width: 767.98px) { #ulms-cookie-banner { bottom: 8px; padding: 16px; } }
+#ulms-cookie-banner {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    width: calc(100% - 32px);
+    max-width: 720px;
+    max-height: min(85vh, 640px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 99999;
+    padding: 20px 24px;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 12px 40px rgba(15, 23, 42, 0.18);
+    border: 1px solid #e2e8f0;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #0f172a;
+}
+/* §3: reserve layout space equal to the rendered consent panel so the fixed
+   panel can never permanently obscure the last interactive element on the page
+   (e.g. the login submit button). The value is the panel's measured height,
+   published as a CSS custom property by the banner script; falls back to zero. */
+body.has-ulms-cookie-banner #page {
+    padding-bottom: var(--ulms-cookie-reserve, 0px);
+}
+/* Never obstruct an open Moodle modal / dialogue (spec §3, §13). While the
+   panel is suppressed there is nothing to accommodate, so release the reserve. */
+body:has(.modal.show) #ulms-cookie-banner,
+body:has(.moodle-dialogue-base:not(.moodle-dialogue-hidden)) #ulms-cookie-banner {
+    display: none;
+}
+body:has(.modal.show) #page,
+body:has(.moodle-dialogue-base:not(.moodle-dialogue-hidden)) #page {
+    padding-bottom: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+    #ulms-cookie-banner { transition: transform 0.18s ease, opacity 0.18s ease; }
+}
+#ulms-cookie-banner button:focus-visible,
+#ulms-cookie-banner input:focus-visible,
+#ulms-cookie-banner a:focus-visible,
+#ulms-cookie-banner label:focus-within {
+    outline: 3px solid #0f4c81;
+    outline-offset: 2px;
+}
+@media (max-width: 767.98px) {
+    #ulms-cookie-banner {
+        bottom: 8px;
+        width: calc(100% - 24px);
+        max-width: calc(100% - 24px);
+        max-height: 80vh;
+        padding: 16px;
+    }
+}
 .ulms-banner-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .ulms-banner-actions button { min-height: 44px; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+@media (max-width: 479.98px) {
+    .ulms-banner-actions { justify-content: stretch; }
+    .ulms-banner-actions button { flex: 1 1 auto; }
+}
 .ulms-banner-actions button.ulms-banner-accept-all { background: #0f4c81; color: #fff; border: 1px solid #0f4c81; }
 .ulms-banner-actions button.ulms-banner-save-preferences { background: transparent; color: #0f4c81; border: 1px solid #0f4c81; }
 .ulms-banner-actions button.ulms-banner-reject-nonessential { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
+/* §3: the "Cookie preferences" re-open control, emitted in the site footer once a
+   choice is stored. Compact, unobtrusive and keyboard accessible; hidden while the
+   consent panel is open (managed by the banner script). */
+.ulms-cc-reopen-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 6px 16px 14px;
+}
+.ulms-cc-reopen {
+    min-height: 36px;
+    padding: 6px 16px;
+    background: transparent;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+}
+.ulms-cc-reopen:hover { color: #0f4c81; border-color: #0f4c81; }
+.ulms-cc-reopen:focus-visible { outline: 3px solid #0f4c81; outline-offset: 2px; }
+.ulms-cc-reopen[hidden] { display: none; }
 
 /* ====================================================================
    Stat Card Grid Responsive Tiers (UIUX P0-5) — tiers unified with
