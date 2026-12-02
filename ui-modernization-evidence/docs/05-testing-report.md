@@ -194,6 +194,47 @@ intermediate documentation run (`46592829041` on `1a597a441`) was auto-cancelled
 workflow's concurrency group when the next documentation commit superseded it — it was
 not a failure.
 
+### 5.1.1 Phase Two regression coverage (spec §23)
+
+Phase Two added targeted regression tests for the review corrections (cookie-panel
+containment and consent persistence, redundant-navigation prevention, the shared
+page-header contract, the mobile drawer/editor/focus guards). The required gate was
+re-run on the Phase Two tip:
+
+| | Value |
+|---|---|
+| Run id | **46853536758** |
+| Commit | `73a991508a0c1e3986b6aa1759da00bb060a9ce8` |
+| Workflow status | **success** |
+| Run URL | https://github.com/gospat/universityLMS/actions/runs/46853536758 |
+
+Job-level results:
+
+| Job | Conclusion |
+|---|---|
+| PHP syntax and Composer validation | **success** |
+| Moodle coding standard (advisory) | success |
+| PHPUnit required (Moodle 4.5, PHP 8.3, MySQL 8) | **success** |
+| PHPUnit full suite (advisory) | success |
+
+**Required PHPUnit suite totals** (published as the run's check annotation — the merge
+gate):
+
+```
+Required ULMS PHPUnit suites: 409 test(s), 2586 assertion(s), 0 failure(s), 0 error(s), 0 skipped.
+```
+
+This is the approved baseline (**375 tests / 2,437 assertions**) **plus 34 new tests and
+149 new assertions** of Phase Two regression coverage — i.e. the baseline corpus is
+unchanged (no baseline test was modified to make the new work pass) and the additional
+assertions all pass. The gate's critical-class checks
+(`session_integrity_test`, `ratelimit_limiter_test`, `ratelimit_concurrency_test`,
+`ratelimit_redis_store_test`, `role_login_regression_test`) executed and were **not
+skipped**; the advisory full suite reported **no** failing suite. The branch tip
+`73a991508a0c1e3986b6aa1759da00bb060a9ce8` is identical to
+`origin/feature/ulms-design-system-modernization` and the approved baseline
+`28253677f1692974799bbb2ac6633f94e58e4ac6` remains an ancestor (no rebase was required).
+
 ### 5.2 Local validation
 
 | Check | Command | Result |
@@ -243,9 +284,11 @@ as full compliance, and none is claimed here. This remains outstanding.
 
 | Item | Value |
 |---|---|
-| CI run | `46588831907` — success (4/4 jobs) |
-| Required suite | 375 tests, 2,437 assertions, 0 failures, 0 errors, 0 skipped |
-| Regression vs baseline | none (identical totals) |
+| CI run (baseline) | `46588831907` — success (4/4 jobs) |
+| CI run (Phase Two tip `73a991508`) | `46853536758` — success (4/4 jobs) |
+| Required suite (baseline) | 375 tests, 2,437 assertions, 0 failures, 0 errors, 0 skipped |
+| Required suite (Phase Two) | 409 tests, 2,586 assertions, 0 failures, 0 errors, 0 skipped |
+| Regression vs baseline | none — baseline corpus unchanged; +34 tests / +149 assertions added |
 | Local PHP lint | 12/12 pass |
 | Theme build | clean, no warnings |
 | Visual captures | 305 after-rows, 0 overflow |
