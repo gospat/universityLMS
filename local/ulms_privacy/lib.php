@@ -39,6 +39,17 @@ function local_ulms_privacy_extend_navigation(?global_navigation $_navigation = 
         if (PHP_SAPI === 'cli' || WS_SERVER || AJAX_SCRIPT) {
             return;
         }
+        // Spec §5: the consent markup and its inline script are appended to
+        // $CFG->additionalhtmlfooter. The function is reached both from the
+        // navigation hook and explicitly from the authentication controllers, so
+        // without a guard a second call on the same request appends an identical
+        // banner — including identical ulms-cc-* element ids — and produces
+        // duplicate DOM ids. Emit the panel exactly once per request.
+        static $ulmsprivacybanneremitted = false;
+        if ($ulmsprivacybanneremitted) {
+            return;
+        }
+        $ulmsprivacybanneremitted = true;
         $consent = null;
         if (isset($_COOKIE['ulms_cookie_consent'])) {
             $decoded = json_decode(base64_decode((string)$_COOKIE['ulms_cookie_consent'], true), true);
@@ -64,47 +75,52 @@ function local_ulms_privacy_extend_navigation(?global_navigation $_navigation = 
             $institutionname = $override !== '' ? $override : (get_config('core', 'fullname') ?: 'Your University');
         }
         $escname = json_encode($institutionname, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS);
+        // Spec §5: the initial notice is compact and offers three equally
+        // accessible controls (accept / reject / preferences). The detailed cookie
+        // categories live in a dedicated preferences panel that is hidden until
+        // the user asks for it. The policy link targets the direct legal route
+        // rather than the legacy /cookie-policy path, which is not wired into the
+        // request pipeline and bounces anonymous visitors to /sign-in/.
+        $policytarget = (new \moodle_url('/local/ulms_privacy/legal.php', ['page' => 'cookie-policy']))->out(false);
         $bannerhtml = <<<BANNERHTML
 <div id="ulms-cookie-banner" role="region" aria-label="Cookie consent" aria-live="polite"{$bannerdisplay}>
-  <div style="display:flex;gap:18px;align-items:flex-start">
-    <div style="flex:1;min-width:0">
-      <div style="font-weight:700;font-size:15px;margin-bottom:6px;color:#0f4c81">Cookie &amp; Privacy Preferences</div>
-      <div style="color:#334155;line-height:1.55;margin-bottom:10px">
-        We use cookies to make the ULMS work reliably (strictly necessary). With your consent we also use analytics cookies to improve learning experience quality and marketing cookies to present relevant opportunities. You may accept or reject each non-essential category.
-        <a href="/cookie-policy" style="color:#0f4c81;text-decoration:underline;margin-left:4px">Read full Cookie Policy →</a>
-      </div>
-      <fieldset style="border:none;padding:0;margin:0 0 14px 0">
-        <legend style="padding:0 0 8px 0;font-weight:700;color:#0f172a;font-size:14px;width:auto">Cookie categories — select which non-essential cookies you accept</legend>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
-          <label style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;cursor:not-allowed;opacity:.78" aria-disabled="true">
-            <input type="checkbox" id="ulms-cc-strict" checked disabled style="margin-top:3px" aria-disabled="true" />
-            <div>
-              <div style="font-weight:600;color:#0f172a">Strictly Necessary <span style="color:#065f46;font-weight:500;font-size:12px">(Always on)</span></div>
-              <div style="color:#475569;font-size:13px">Authentication, CSRF protection, session state, load-balancing, security, and banner dismiss state.</div>
-            </div>
-          </label>
-          <label style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;cursor:pointer">
-            <input type="checkbox" id="ulms-cc-analytics"{$anachecked} style="margin-top:3px" />
-            <div>
-              <div style="font-weight:600;color:#0f172a">Analytics</div>
-              <div style="color:#475569;font-size:13px">Aggregate usage patterns, performance, and UX improvement insights. Opt-in only.</div>
-            </div>
-          </label>
-          <label style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;cursor:pointer">
-            <input type="checkbox" id="ulms-cc-marketing"{$mktchecked} style="margin-top:3px" />
-            <div>
-              <div style="font-weight:600;color:#0f172a">Marketing</div>
-              <div style="color:#475569;font-size:13px">Relevant programmes, events and opportunities from approved University partners. Opt-in only.</div>
-            </div>
-          </label>
-        </div>
-      </fieldset>
+  <div class="ulms-cc-notice">
+    <p class="ulms-cc-notice__text">We use strictly necessary cookies to run the ULMS. With your consent we also use analytics and marketing cookies. <a class="ulms-cc-notice__policy" href="{$policytarget}">Read the Cookie Policy</a></p>
+    <div class="ulms-banner-actions ulms-cc-notice__actions">
+      <button id="ulms-cc-acceptall" type="button" class="ulms-banner-accept-all">Accept all</button>
+      <button id="ulms-cc-reject" type="button" class="ulms-banner-reject-nonessential">Reject non-essential</button>
+      <button id="ulms-cc-preferences" type="button" class="ulms-banner-preferences" aria-expanded="false" aria-controls="ulms-cc-details">Cookie preferences</button>
     </div>
   </div>
-  <div class="ulms-banner-actions" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:4px">
-    <button id="ulms-cc-reject" type="button" class="ulms-banner-reject-nonessential" style="padding:10px 14px;background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;border-radius:8px;font-weight:600;cursor:pointer">Reject non-essential</button>
-    <button id="ulms-cc-save" type="button" class="ulms-banner-save-preferences" style="padding:10px 14px;background:#ffffff;color:#0f4c81;border:1px solid #0f4c81;border-radius:8px;font-weight:600;cursor:pointer">Save preferences</button>
-    <button id="ulms-cc-acceptall" type="button" class="ulms-banner-accept-all" style="padding:10px 16px;background:#0f4c81;color:#ffffff;border:none;border-radius:8px;font-weight:700;cursor:pointer">Accept all</button>
+  <div class="ulms-cc-details" id="ulms-cc-details" hidden>
+    <fieldset class="ulms-cc-details__fieldset">
+      <legend class="ulms-cc-details__legend">Cookie categories</legend>
+      <div class="ulms-cc-category">
+        <input type="checkbox" id="ulms-cc-strict" checked disabled class="ulms-cc-category__input" aria-describedby="ulms-cc-strict-desc" />
+        <div class="ulms-cc-category__body">
+          <label class="ulms-cc-category__name" for="ulms-cc-strict">Strictly necessary <span class="ulms-cc-category__tag">Always on</span></label>
+          <div class="ulms-cc-category__desc" id="ulms-cc-strict-desc">Authentication, CSRF protection, session state and security.</div>
+        </div>
+      </div>
+      <div class="ulms-cc-category">
+        <input type="checkbox" id="ulms-cc-analytics"{$anachecked} class="ulms-cc-category__input" aria-describedby="ulms-cc-analytics-desc" />
+        <div class="ulms-cc-category__body">
+          <label class="ulms-cc-category__name" for="ulms-cc-analytics">Analytics</label>
+          <div class="ulms-cc-category__desc" id="ulms-cc-analytics-desc">Aggregate usage and performance insights. Opt-in only.</div>
+        </div>
+      </div>
+      <div class="ulms-cc-category">
+        <input type="checkbox" id="ulms-cc-marketing"{$mktchecked} class="ulms-cc-category__input" aria-describedby="ulms-cc-marketing-desc" />
+        <div class="ulms-cc-category__body">
+          <label class="ulms-cc-category__name" for="ulms-cc-marketing">Marketing</label>
+          <div class="ulms-cc-category__desc" id="ulms-cc-marketing-desc">Relevant programmes and opportunities. Opt-in only.</div>
+        </div>
+      </div>
+    </fieldset>
+    <div class="ulms-banner-actions ulms-cc-details__actions">
+      <button id="ulms-cc-save" type="button" class="ulms-banner-save-preferences">Save preferences</button>
+      <button id="ulms-cc-preferences-close" type="button" class="ulms-banner-preferences-close">Cancel</button>
+    </div>
   </div>
 </div>
 BANNERHTML;
@@ -189,10 +205,35 @@ BANNERHTML;
       try { document.body.classList.add('has-ulms-cookie-banner'); } catch(e) {}
       reserveSpace(b);
       setReopenVisible(false);
+      // Spec §5: a visitor who explicitly asks for "Cookie preferences" wants the
+      // detailed categories, so reveal them immediately.
+      setDetails(true);
       try {
         var f = b.querySelector('input:not([disabled]), button, a[href]');
         if (f) f.focus();
       } catch(e) {}
+    }
+    // Spec §5: the detailed cookie categories live in a dedicated preferences
+    // panel that stays hidden until the user asks for it, so the initial notice
+    // remains compact and never obscures the authentication content.
+    function setDetails(open) {
+      var d = document.getElementById('ulms-cc-details');
+      var p = document.getElementById('ulms-cc-preferences');
+      if (!d) return;
+      if (open) {
+        d.removeAttribute('hidden');
+      } else {
+        d.setAttribute('hidden', 'hidden');
+      }
+      if (p) { p.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+      var b = document.getElementById('ulms-cookie-banner');
+      if (b) { reserveSpace(b); }
+      if (open) {
+        try {
+          var f = d.querySelector('input:not([disabled])');
+          if (f) f.focus();
+        } catch(e) {}
+      }
     }
     function setReopenVisible(visible) {
       var rs = document.querySelectorAll('[data-ulms-cc-reopen]');
@@ -249,6 +290,17 @@ BANNERHTML;
         try { window.dispatchEvent(new CustomEvent('ulms-cookie-consent-changed', {detail:{strict:true,analytics:ch.analytics,marketing:ch.marketing,source:'save'}})); } catch(e) {}
         hideBanner(); location.reload();
       });
+      // Spec §5: the compact notice's "Cookie preferences" control reveals the
+      // detailed category panel; "Cancel" returns to the compact notice without
+      // storing anything, so no consent choice is ever made by accident.
+      var prefscontrol = document.getElementById('ulms-cc-preferences');
+      if (prefscontrol) {
+        prefscontrol.addEventListener('click', function() { setDetails(true); });
+      }
+      var closecontrol = document.getElementById('ulms-cc-preferences-close');
+      if (closecontrol) {
+        closecontrol.addEventListener('click', function() { setDetails(false); });
+      }
       // §3: legitimate re-open control(s) — "Cookie preferences".
       var reopencontrols = document.querySelectorAll('[data-ulms-cc-reopen]');
       for (var ri = 0; ri < reopencontrols.length; ri++) {
@@ -279,22 +331,14 @@ JSCODE;
         if ($injected !== '' || true) {
             try {
                 if ($PAGE instanceof \moodle_page) {
-                    // P0-4: the "maincontent" skip-link target is already registered for every
-                    // page by core (page_requirements_manager::init_requirements_data()). The
-                    // previous ad-hoc `$requires->skip_link_target_id = 'maincontent'` write had
-                    // no effect on output and triggered a PHP 8.2+ dynamic-property deprecation,
-                    // so it is deliberately not repeated here.
-                    // P0-4 + P1-12: Inject explicit anchor targets via top-of-body if not already present
-                    global $CFG;
-                    if (empty($CFG->additionalhtmltopofbody)) {
-                        $CFG->additionalhtmltopofbody = '';
-                    }
-                    $anchoranchors = '<a id="maincontent" aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"></a>'
-                        . '<a id="region-main" aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"></a>'
-                        . '<a id="main-content" aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"></a>';
-                    if (strpos((string)$CFG->additionalhtmltopofbody, 'id="maincontent"') === false) {
-                        $CFG->additionalhtmltopofbody = $anchoranchors . $CFG->additionalhtmltopofbody;
-                    }
+                    // The #maincontent and #region-main skip-link targets are already emitted
+                    // on every page: core_renderer::skip_link_target() prints #maincontent
+                    // (registered for 'maincontent' by page_requirements_manager) and every
+                    // theme/Boost layout prints id="region-main". Injecting duplicate anchors
+                    // into additionalhtmltopofbody therefore produced duplicate DOM ids
+                    // site-wide (invalid HTML, WCAG 4.1.1) while still failing to reach the
+                    // standalone legal page, which renders its own document and never prints
+                    // additionalhtmltopofbody. The injection has been removed.
                     // JS init code always
                     $PAGE->requires->js_init_code($jscode, true);
                     // Banner-specific body class — only while the panel is actually

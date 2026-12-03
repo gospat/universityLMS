@@ -76,22 +76,6 @@
     }
 }
 
-body.theme-ulms-university.ulms-password-reset-page .ulms-role-login {
-    width: min(1120px, 100%);
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
-}
-
-body.theme-ulms-university.ulms-password-reset-page .ulms-role-login__hero {
-    padding: clamp(1.25rem, 2vw, 1.75rem);
-}
-
-body.theme-ulms-university.ulms-password-reset-page .ulms-role-login__layout {
-    width: 100%;
-    grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
-    gap: 1.25rem;
-}
-
 body.theme-ulms-university.ulms-password-reset-page #fitem_id_passwordpolicyinfo {
     display: none !important;
 }
@@ -338,20 +322,4 @@ body.theme-ulms-university.ulms-password-reset-page .ulms-role-login__form .mfor
 }
 @media (max-width: 767.98px) {
     .theme-ulms-university .ulms-brand-banner__seal { width: 68px !important; height: 68px !important; }
-}
-
-/* Login page seal (boost layout) — bold 120 from 72, no white "eye" disc */
-.ulms-login-brand__seal {
-    width: 120px !important;
-    height: 120px !important;
-    object-fit: cover !important;
-    object-position: 50% 38% !important;
-    background: transparent !important;
-    box-shadow: 0 0 0 2px rgba(15, 61, 103, 0.12), 0 4px 16px rgba(15, 61, 103, 0.18) !important;
-}
-@media (min-width: 768px) and (max-width: 1199.98px) {
-    .ulms-login-brand__seal { width: 96px !important; height: 96px !important; }
-}
-@media (max-width: 767.98px) {
-    .ulms-login-brand__seal { width: 80px !important; height: 80px !important; }
 }

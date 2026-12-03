@@ -29,4 +29,5 @@ $string['collapsesidebar'] = 'Collapse or expand the sidebar navigation';
 $string['quickaccess'] = 'Quick access';
 $string['closesidebar'] = 'Close navigation menu';
 $string['portalloginlinks'] = 'Portal login links';
+$string['lmsdesignation'] = 'Learning Management System';
 $string['choosereadme'] = 'ULMS University is a Moodle theme scaffold for a Moodle-first university LMS.';

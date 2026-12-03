@@ -183,31 +183,28 @@ if ($token === '' && data_submitted()) {
     }
 }
 
-if (function_exists('local_ulms_privacy_extend_navigation')) {
-    local_ulms_privacy_extend_navigation(null);
-}
+// Spec §5: the cookie-consent panel is rendered once, from the single call
+// above. Calling local_ulms_privacy_extend_navigation() a second time appended
+// the banner markup (and its ulms-cc-* element ids) to additionalhtmlfooter
+// twice and produced duplicate DOM ids on this page.
 $PAGE->requires->js_init_code("document.addEventListener('DOMContentLoaded', function(){try{var sel=document.querySelectorAll('.alert.alert-danger, .notification.notification-danger');if(sel.length>0){sel[0].setAttribute('tabindex','-1');sel[0].focus({preventScroll:false});}}catch(err){}});", true);
 if (function_exists('local_ulms_dashboard_emit_x_render_time')) {
     local_ulms_dashboard_emit_x_render_time();
 }
 echo $OUTPUT->header();
-echo html_writer::start_div('ulms-role-login ulms-password-reset');
-echo html_writer::start_div('ulms-role-login__hero');
-echo html_writer::tag('p', $showpasswordform ? get_string('passwordresetcompleteeyebrow', 'local_ulms_auth') : get_string('passwordreseteyebrow', 'local_ulms_auth'), ['class' => 'ulms-role-login__eyebrow']);
-echo html_writer::tag('h1', $title, ['class' => 'ulms-role-login__title']);
-echo html_writer::tag('p', $showpasswordform ? get_string('passwordresetcompleteintro', 'local_ulms_auth') : get_string('passwordresetintro', 'local_ulms_auth'), ['class' => 'ulms-role-login__meta']);
-echo html_writer::tag('p', $showpasswordform ? get_string('passwordresetcompletenote', 'local_ulms_auth') : get_string('passwordresetsecuritynote', 'local_ulms_auth'), ['class' => 'ulms-role-login__note']);
+// Spec §6: the recovery and set-password screens adopt the same shared
+// authentication layout as the role logins — one primary heading, one concise
+// introduction, the form itself, then the compact institutional footer. The
+// former soft "Need help?" panel and its rate-limiting copy were removed.
+echo html_writer::start_div('ulms-auth-card ulms-auth-card--narrow');
+echo html_writer::start_div('ulms-auth-card__header');
+echo html_writer::tag('h1', $title, ['class' => 'ulms-auth-card__title']);
+echo html_writer::tag(
+    'p',
+    $showpasswordform ? get_string('passwordresetcompleteintro', 'local_ulms_auth') : get_string('passwordresetintro', 'local_ulms_auth'),
+    ['class' => 'ulms-auth-card__intro']
+);
 echo html_writer::end_div();
-
-echo html_writer::start_div('ulms-role-login__layout');
-echo html_writer::start_div('ulms-panel ulms-role-login__panel');
-echo html_writer::start_div('ulms-panel__header');
-echo html_writer::start_div();
-echo html_writer::tag('h2', $showpasswordform ? get_string('passwordresetcompleteformheading', 'local_ulms_auth') : get_string('passwordresetformheading', 'local_ulms_auth'), ['class' => 'ulms-panel__title']);
-echo html_writer::tag('p', $showpasswordform ? get_string('passwordresetcompleteformdesc', 'local_ulms_auth') : get_string('passwordresetformdesc', 'local_ulms_auth'), ['class' => 'ulms-panel__subtitle']);
-echo html_writer::end_div();
-echo html_writer::end_div();
-echo html_writer::start_div('ulms-panel__body');
 
 if ($tokenerror !== '') {
     echo $OUTPUT->notification($tokenerror, \core\output\notification::NOTIFY_ERROR);
@@ -250,7 +247,7 @@ if ($showpasswordform && $setpasswordform) {
         'aria-describedby' => 'ulms-password-reset-help',
     ]);
     echo html_writer::tag('p', get_string('passwordresetidentifierhelp', 'local_ulms_auth'), [
-        'class' => 'form-text text-muted',
+        'class' => 'ulms-role-login__field-help',
         'id' => 'ulms-password-reset-help',
     ]);
     echo html_writer::end_div();
@@ -272,22 +269,14 @@ if ($showpasswordform && $setpasswordform) {
     echo html_writer::end_tag('form');
 }
 echo html_writer::div(
-    html_writer::link($returnurl, $returnlabel, ['class' => 'ulms-nav-pill']) .
-    html_writer::link(local_ulms_auth_get_unified_sign_in_url(), get_string('passwordresetreturnsignin', 'local_ulms_auth'), ['class' => 'ulms-nav-pill']),
+    html_writer::link($returnurl, $returnlabel, ['class' => 'ulms-role-login__secondary-link']) .
+    html_writer::link(
+        local_ulms_auth_get_unified_sign_in_url(),
+        get_string('passwordresetreturnsignin', 'local_ulms_auth'),
+        ['class' => 'ulms-role-login__secondary-link']
+    ),
     'ulms-role-login__actions'
 );
-echo html_writer::end_div();
-echo html_writer::end_div();
-
-echo html_writer::start_div('ulms-panel ulms-role-login__panel ulms-panel--soft');
-echo html_writer::start_div('ulms-panel__header');
-echo html_writer::tag('h2', get_string('passwordresethelpheading', 'local_ulms_auth'), ['class' => 'ulms-panel__title']);
-echo html_writer::end_div();
-echo html_writer::start_div('ulms-panel__body');
-echo html_writer::tag('p', get_string('passwordresethelpbody', 'local_ulms_auth', $supportcontact), ['class' => 'ulms-panel__subtitle']);
-echo html_writer::tag('p', get_string('passwordresethelpsupport', 'local_ulms_auth'), ['class' => 'ulms-role-login__alternate-meta']);
-echo html_writer::end_div();
-echo html_writer::end_div();
-echo html_writer::end_div();
+echo local_ulms_auth_render_auth_footer();
 echo html_writer::end_div();
 echo $OUTPUT->footer();

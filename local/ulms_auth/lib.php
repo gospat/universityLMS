@@ -618,46 +618,114 @@ function local_ulms_auth_should_remember_username_by_default(?bool $submittedval
 }
 
 /**
- * Renders a reusable auth information list.
+ * Returns the role icon class for a portal key.
  *
- * @param array<int, string> $items
+ * Icons are derived from the portal key so the portal-selection grid stays a
+ * presentation concern; get_portal_cards() keeps its published contract
+ * (key/title/description/eyebrow/audiencesummary/loginurl).
+ *
+ * @param string $portalkey
  * @return string
  */
-function local_ulms_auth_render_info_list(array $items): string {
-    $content = '';
-
-    foreach ($items as $item) {
-        $content .= html_writer::tag('li', s($item), ['class' => 'ulms-role-login__info-item']);
-    }
-
-    return html_writer::tag('ul', $content, ['class' => 'ulms-role-login__info-list']);
+function local_ulms_auth_get_portal_icon(string $portalkey): string {
+    return [
+        'student' => 'fa-user-graduate',
+        'lecturer' => 'fa-chalkboard-user',
+        'administrator' => 'fa-user-shield',
+        'superadmin' => 'fa-shield-halved',
+    ][$portalkey] ?? 'fa-user';
 }
 
 /**
- * Renders a reusable set of portal cards.
+ * Renders the portal-selection grid.
+ *
+ * Each tile is one <a> element that wraps its own role icon, title, description
+ * and navigation cue, so the entire tile is keyboard accessible and clickable
+ * with no nested interactive controls.
  *
  * @param array<int, array<string, mixed>> $portals
  * @param string $headingtag
  * @return string
  */
-function local_ulms_auth_render_portal_cards(array $portals, string $headingtag = 'h3'): string {
-    $content = '';
+function local_ulms_auth_render_portal_cards(array $portals, string $headingtag = 'h2'): string {
+    $items = '';
 
     foreach ($portals as $portal) {
-        $content .= html_writer::start_div('ulms-role-login__alternate-card');
-        $content .= html_writer::tag('p', format_string((string)$portal['eyebrow']), ['class' => 'ulms-role-login__alternate-eyebrow']);
-        $content .= html_writer::tag($headingtag, format_string((string)$portal['title']), ['class' => 'ulms-role-login__alternate-title']);
-        $content .= html_writer::tag('p', format_string((string)$portal['description']), ['class' => 'ulms-role-login__alternate-meta']);
-        $content .= html_writer::tag('p', format_string((string)$portal['audiencesummary']), ['class' => 'ulms-role-login__alternate-meta']);
-        $content .= html_writer::link(
-            (string)$portal['loginurl'],
-            get_string('portalcontinuecta', 'local_ulms_auth'),
-            ['class' => 'btn btn-outline-primary']
+        $body = html_writer::tag($headingtag, format_string((string)$portal['title']), [
+            'class' => 'ulms-portal-tile__name',
+        ]);
+        $body .= html_writer::tag('p', format_string((string)$portal['description']), [
+            'class' => 'ulms-portal-tile__desc',
+        ]);
+
+        $tile = html_writer::div(
+            html_writer::span('', 'icon fa ' . local_ulms_auth_get_portal_icon((string)$portal['key']), ['aria-hidden' => 'true']),
+            'ulms-portal-tile__icon'
         );
-        $content .= html_writer::end_div();
+        $tile .= html_writer::div($body, 'ulms-portal-tile__body');
+        $tile .= html_writer::div(
+            html_writer::span('', 'icon fa fa-arrow-right', ['aria-hidden' => 'true']) .
+            html_writer::tag('span', get_string('portaltilecta', 'local_ulms_auth')),
+            'ulms-portal-tile__cue'
+        );
+
+        $items .= html_writer::tag(
+            'li',
+            html_writer::link((string)$portal['loginurl'], $tile, ['class' => 'ulms-portal-tile']),
+            ['class' => 'ulms-portal-grid__item']
+        );
     }
 
-    return html_writer::div($content, 'ulms-role-login__alternates');
+    return html_writer::tag('ul', $items, ['class' => 'ulms-portal-grid']);
+}
+
+/**
+ * Renders the compact institutional authentication footer.
+ *
+ * @param array<int, array{url: string|\moodle_url, label: string}> $links
+ * @return string
+ */
+function local_ulms_auth_render_auth_footer(array $links = []): string {
+    global $CFG;
+
+    $parts = [];
+
+    $nav = '';
+    foreach ($links as $link) {
+        $nav .= html_writer::link($link['url'], $link['label'], ['class' => 'ulms-auth-footer__link']);
+    }
+    if ($nav !== '') {
+        $parts[] = html_writer::tag('nav', $nav, [
+            'class' => 'ulms-auth-footer__nav',
+            'aria-label' => get_string('authfooterlinkslabel', 'local_ulms_auth'),
+        ]);
+    }
+
+    $supportemail = trim((string)($CFG->supportemail ?? ''));
+    if ($supportemail !== '') {
+        $parts[] = html_writer::tag('p', get_string('authfooterhelp', 'local_ulms_auth') . ' ' . html_writer::link(
+            'mailto:' . $supportemail,
+            $supportemail,
+            ['class' => 'ulms-auth-footer__link']
+        ), ['class' => 'ulms-auth-footer__support']);
+    }
+
+    $parts[] = html_writer::tag('p',
+        html_writer::link(
+            new moodle_url('/local/ulms_privacy/legal.php', ['page' => 'privacy']),
+            get_string('authfooterprivacy', 'local_ulms_auth'),
+            ['class' => 'ulms-auth-footer__link']
+        ) .
+        html_writer::span('·', 'ulms-auth-footer__sep', ['aria-hidden' => 'true']) .
+        html_writer::link(
+            new moodle_url('/local/ulms_privacy/legal.php', ['page' => 'cookie-policy']),
+            get_string('authfootercookie', 'local_ulms_auth'),
+            ['class' => 'ulms-auth-footer__link']
+        ),
+        ['class' => 'ulms-auth-footer__legal']
+    );
+
+    return html_writer::tag('footer', implode('', $parts), ['class' => 'ulms-auth-footer']);
 }
 
 /**

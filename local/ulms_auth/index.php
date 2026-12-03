@@ -46,60 +46,21 @@ if (function_exists('local_ulms_privacy_extend_navigation')) {
 }
 
 $portals = $service->get_portal_cards();
-$supportitems = [
-    get_string('portalsecurityitemportal', 'local_ulms_auth'),
-    get_string('portalsecurityitempassword', 'local_ulms_auth'),
-    get_string('portalsecurityitemrecovery', 'local_ulms_auth'),
-];
 
 if (function_exists('local_ulms_dashboard_emit_x_render_time')) {
     local_ulms_dashboard_emit_x_render_time();
 }
 echo $OUTPUT->header();
-echo html_writer::start_div('ulms-role-login');
-echo html_writer::start_div('ulms-role-login__hero');
-echo html_writer::tag('p', get_string('portallandingeyebrow', 'local_ulms_auth'), ['class' => 'ulms-role-login__eyebrow']);
-echo html_writer::tag('h1', get_string('portallandingtitle', 'local_ulms_auth'), ['class' => 'ulms-role-login__title']);
-echo html_writer::tag('p', get_string('portallandingdesc', 'local_ulms_auth'), ['class' => 'ulms-role-login__meta']);
-echo html_writer::tag('p', get_string('portallandingnote', 'local_ulms_auth'), ['class' => 'ulms-role-login__note']);
+// Spec §3: one primary heading, one concise introduction, then the balanced
+// two-by-two portal grid. The former oversized "Sign-in support" card and its
+// duplicated security copy were removed; institutional support and privacy
+// links now live in the compact authentication footer (§4).
+echo html_writer::start_div('ulms-auth-card ulms-auth-card--wide');
+echo html_writer::start_div('ulms-auth-card__header');
+echo html_writer::tag('h1', get_string('portallandingtitle', 'local_ulms_auth'), ['class' => 'ulms-auth-card__title']);
+echo html_writer::tag('p', get_string('portallandingdesc', 'local_ulms_auth'), ['class' => 'ulms-auth-card__intro']);
 echo html_writer::end_div();
-
-echo html_writer::start_div('ulms-role-login__layout');
-// Spec §5: this panel's body is a grid of surface cards
-// (.ulms-role-login__alternate-card). The wrapper must therefore not be a
-// surface itself, so it renders as a borderless .ulms-section and each portal
-// card is the only surface.
-echo html_writer::start_div('ulms-section ulms-role-login__panel ulms-role-login__panel--primary');
-echo html_writer::start_div('ulms-panel__header');
-echo html_writer::start_div();
-echo html_writer::tag('h2', get_string('portallandingpaneltitle', 'local_ulms_auth'), ['class' => 'ulms-panel__title']);
-echo html_writer::tag('p', get_string('portallandingpaneldesc', 'local_ulms_auth'), ['class' => 'ulms-panel__subtitle']);
-echo html_writer::end_div();
-echo html_writer::end_div();
-echo html_writer::start_div('ulms-panel__body');
-echo local_ulms_auth_render_portal_cards($portals, 'h3');
-echo html_writer::end_div();
-echo html_writer::end_div();
-echo html_writer::end_div();
-
-echo html_writer::start_div('ulms-panel ulms-role-login__panel ulms-role-login__panel--support ulms-panel--soft');
-echo html_writer::start_div('ulms-panel__header');
-echo html_writer::start_div();
-echo html_writer::tag('h2', get_string('portallandinghelpheading', 'local_ulms_auth'), ['class' => 'ulms-panel__title']);
-echo html_writer::tag('p', get_string('portallandinghelpdesc', 'local_ulms_auth'), ['class' => 'ulms-panel__subtitle']);
-echo html_writer::end_div();
-echo html_writer::end_div();
-echo html_writer::start_div('ulms-panel__body');
-echo local_ulms_auth_render_info_list($supportitems);
-echo html_writer::div(
-    html_writer::link(
-        $service->get_url_for_route('public.passwordreset'),
-        get_string('passwordresetsubmit', 'local_ulms_auth'),
-        ['class' => 'btn btn-outline-primary']
-    ),
-    'ulms-role-login__actions'
-);
-echo html_writer::end_div();
-echo html_writer::end_div();
+echo local_ulms_auth_render_portal_cards($portals, 'h2');
+echo local_ulms_auth_render_auth_footer();
 echo html_writer::end_div();
 echo $OUTPUT->footer();
