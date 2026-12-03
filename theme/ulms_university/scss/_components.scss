@@ -103,7 +103,12 @@ body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__title {
     color: #0b2a47 !important;
     margin: 0 !important;
     white-space: normal !important;
-    overflow-wrap: anywhere !important;
+    // `break-word` (not `anywhere`) so the min-content width stays equal to the
+    // longest word: `anywhere` participates in intrinsic sizing and let these
+    // short labels fragment mid-word ("Dashboa/rd") in the narrow 2-column grid.
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+    hyphens: none !important;
 }
 
 body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__subtitle {
@@ -113,7 +118,9 @@ body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__subtitle {
     color: #5d6b80 !important;
     margin: 0 !important;
     white-space: normal !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+    hyphens: none !important;
 }
 
 // -----------------------------------------------------------------------------

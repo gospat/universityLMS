@@ -6013,6 +6013,29 @@ body.theme-ulms-university .ulms-table-scroll:focus-within {
 }
 
 /* ====================================================================
+   T8b: Native Moodle data-table word-wrapping reset (review item 1).
+   The theme root sets `overflow-wrap: anywhere` (see the .theme-ulms-university
+   rule further up) so that long unbroken strings break inside flex/grid
+   components. Unlike `break-word`, `anywhere` also participates in intrinsic
+   min-content sizing, so EVERY native Moodle table cell collapsed to a
+   ~1-character minimum: headings and data wrapped letter-by-letter and rows
+   ballooned to ~300px tall at 1440px (reproduced on mod/assign grading,
+   user/index participants, quiz reports and the question bank).  Restore
+   ordinary word wrapping for NATIVE tables only.  The theme's own portal tables
+   are emitted inside `.ulms-table-wrap`, which the `:not()` guard excludes, so
+   their styling is untouched.  Wide native tables now overflow into their
+   existing scroll container (.ulms-table-scroll / .no-overflow / #region-main)
+   instead of compressing their columns into unreadable fragments.
+   ==================================================================== */
+.theme-ulms-university #region-main table:not(.ulms-table-wrap *) th,
+.theme-ulms-university #region-main table:not(.ulms-table-wrap *) td {
+    overflow-wrap: break-word;
+    word-break: normal;
+    hyphens: none;
+    white-space: normal;
+}
+
+/* ====================================================================
    T9b: Component State Rules (default / hover / focus-visible / active /
         disabled / empty — ulms-summary-card / ulms-qa-card / quick-access.
         Uses elevation +0/+2/-1 for press.  WCAG focus ring via design tokens.
@@ -7310,15 +7333,16 @@ body.theme-ulms-university.ulms-dashboard-shell .ulms-quick-access__grid {
         font-size: 0.88rem !important;
         line-height: 1.25 !important;
     }
+    /* Review item 2: drop the redundant supporting description on mobile so the
+       compact cards stay short and the label + icon carry the whole action. */
     body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__subtitle {
-        font-size: 0.75rem !important;
-        line-height: 1.3 !important;
+        display: none !important;
     }
 }
 
-/* Below the standard phone range (<320px) two columns stop being readable, so
-   restore the single-column stack. */
-@media (max-width: 319.98px) {
+/* Review item 2: below 360px two columns are too narrow for the labels, so the
+   grid falls back to a single readable column (previously only <320px). */
+@media (max-width: 359.98px) {
     body.theme-ulms-university.ulms-dashboard-shell section.ulms-quick-access > .ulms-quick-access__grid,
     body.theme-ulms-university.ulms-dashboard-shell .ulms-quick-access__grid {
         grid-template-columns: minmax(0, 1fr) !important;

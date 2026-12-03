@@ -127,6 +127,11 @@ BANNERHTML;
 (function(){
   try {
     var ESC_NAME = {$escname};
+    // Review item 4: whether a consent choice was already stored when this page
+    // loaded. Used to make Escape dismiss-only for a REOPENED panel, so a choice
+    // the user previously saved is never silently overwritten. On a first visit
+    // (no stored choice) Escape keeps "dismiss = reject non-essential".
+    var hadStoredConsent = false;
     function setConsentCookie(choices) {
       var PL = encodeURIComponent('/');
       try { PL = encodeURIComponent(new URL(document.baseURI || location.href).pathname.replace(/[^\\/]*$/, '')); } catch(e) {}
@@ -205,6 +210,7 @@ BANNERHTML;
       // The panel is emitted hidden once a choice is stored; in that case expose
       // the "Cookie preferences" re-open control instead of the panel (§3).
       var bannerVisible = (banner.style.display !== 'none');
+      hadStoredConsent = !bannerVisible;
       setReopenVisible(!bannerVisible);
       // Reserve layout space equal to the rendered panel height (§3) and keep it
       // in sync if the panel reflows (viewport resize, orientation, zoom). A
@@ -216,7 +222,11 @@ BANNERHTML;
         }
       } catch(e) {}
       window.addEventListener('resize', function() { reserveSpace(banner); });
-      document.addEventListener('keydown', function(ev) { if (ev.key === 'Escape' || ev.keyCode === 27) { var still = document.getElementById('ulms-cookie-banner'); if (still && still.parentNode && still.style.display !== 'none') { setConsentCookie({strictly_necessary:true,analytics:false,marketing:false}); try { window.dispatchEvent(new CustomEvent('ulms-cookie-consent-changed',{detail:{strict:true,analytics:false,marketing:false,source:'escape'}})); } catch(e) {} hideBanner(); location.reload(); } } });
+      // Review item 4: Escape must not unexpectedly overwrite a previously saved
+      // choice. When the panel was re-opened after a choice was stored, Escape now
+      // dismisses it WITHOUT writing any cookie (conventional "cancel" semantics);
+      // only a first-visit dismiss (no stored choice) records reject-non-essential.
+      document.addEventListener('keydown', function(ev) { if (ev.key === 'Escape' || ev.keyCode === 27) { var still = document.getElementById('ulms-cookie-banner'); if (still && still.parentNode && still.style.display !== 'none') { if (hadStoredConsent) { still.style.display = 'none'; try { document.body.classList.remove('has-ulms-cookie-banner'); } catch(e) {} releaseSpace(); setReopenVisible(true); return; } setConsentCookie({strictly_necessary:true,analytics:false,marketing:false}); try { window.dispatchEvent(new CustomEvent('ulms-cookie-consent-changed',{detail:{strict:true,analytics:false,marketing:false,source:'escape'}})); } catch(e) {} hideBanner(); location.reload(); } } });
       function readChoices() {
         return {
           analytics: !!document.getElementById('ulms-cc-analytics').checked,
