@@ -12,6 +12,8 @@ purposes.
 | Baseline branch tip under review | `5a433daee5a05b21cb371c619854b818face323a` |
 | Application source commit the historical evidence was captured against | `0656c68f2c14be875ebff2a9d2cb116aec326b89` |
 | Fix commit (this exercise) | `17b2ca1f777b75266a22bed370275a48f9bbe033` |
+| Evidence commit | `679d7d5ab868f8ac650688de4dd621e9a90359df` |
+| CI (required) | run [47114436371](https://github.com/gospat/universityLMS/actions/runs/47114436371) — **success**; PHPUnit required 409 test(s), 2586 assertion(s), 0 failure(s), 0 error(s), 0 skipped |
 | Deploy target | none — **not merged to `main`, not deployed** |
 
 The commits between `0656c68f2` and `5a433dae` are documentation/evidence-only
