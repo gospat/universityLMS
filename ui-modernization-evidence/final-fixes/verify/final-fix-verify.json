@@ -1,0 +1,872 @@
+{
+  "generated": "2026-12-03T12:15:52.727Z",
+  "base": "http://127.0.0.1:8000",
+  "dashboards": [
+    {
+      "role": "student",
+      "width": 320,
+      "height": 568,
+      "loginOk": true,
+      "url": "http://127.0.0.1:8000/student/",
+      "gridColumns": "278px",
+      "columnCount": 1,
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "My courses",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Course catalogue",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Assignments",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        }
+      ],
+      "overflowPx": 0,
+      "bodyScrollWidth": 320,
+      "bodyClientWidth": 320
+    },
+    {
+      "role": "student",
+      "width": 360,
+      "height": 568,
+      "loginOk": true,
+      "url": "http://127.0.0.1:8000/student/",
+      "gridColumns": "154px 154px",
+      "columnCount": 2,
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "My courses",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Course catalogue",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 35,
+          "cardHeight": 63,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Assignments",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 63,
+          "subtitleDisplay": "none"
+        }
+      ],
+      "overflowPx": 0,
+      "bodyScrollWidth": 360,
+      "bodyClientWidth": 360
+    },
+    {
+      "role": "student",
+      "width": 390,
+      "height": 844,
+      "loginOk": true,
+      "url": "http://127.0.0.1:8000/student/",
+      "gridColumns": "169px 169px",
+      "columnCount": 2,
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "My courses",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Course catalogue",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 35,
+          "cardHeight": 63,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Assignments",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 63,
+          "subtitleDisplay": "none"
+        }
+      ],
+      "overflowPx": 0,
+      "bodyScrollWidth": 390,
+      "bodyClientWidth": 390
+    },
+    {
+      "role": "student",
+      "width": 768,
+      "height": 1024,
+      "loginOk": true,
+      "url": "http://127.0.0.1:8000/student/",
+      "gridColumns": "317px 317px",
+      "columnCount": 2,
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 21,
+          "cardHeight": 112,
+          "subtitleDisplay": "block"
+        },
+        {
+          "title": "My courses",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 21,
+          "cardHeight": 112,
+          "subtitleDisplay": "block"
+        },
+        {
+          "title": "Course catalogue",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 21,
+          "cardHeight": 112,
+          "subtitleDisplay": "block"
+        },
+        {
+          "title": "Assignments",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 21,
+          "cardHeight": 112,
+          "subtitleDisplay": "block"
+        }
+      ],
+      "overflowPx": 0,
+      "bodyScrollWidth": 768,
+      "bodyClientWidth": 768
+    },
+    {
+      "role": "lecturer",
+      "width": 320,
+      "height": 568,
+      "loginOk": true,
+      "url": "http://127.0.0.1:8000/student/",
+      "gridColumns": "278px",
+      "columnCount": 1,
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "My courses",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Course catalogue",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Assignments",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        }
+      ],
+      "overflowPx": 0,
+      "bodyScrollWidth": 320,
+      "bodyClientWidth": 320
+    },
+    {
+      "role": "lecturer",
+      "width": 360,
+      "height": 568,
+      "loginOk": true,
+      "url": "http://127.0.0.1:8000/student/",
+      "gridColumns": "154px 154px",
+      "columnCount": 2,
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "My courses",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Course catalogue",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 35,
+          "cardHeight": 63,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Assignments",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 63,
+          "subtitleDisplay": "none"
+        }
+      ],
+      "overflowPx": 0,
+      "bodyScrollWidth": 360,
+      "bodyClientWidth": 360
+    },
+    {
+      "role": "lecturer",
+      "width": 390,
+      "height": 844,
+      "loginOk": true,
+      "url": "http://127.0.0.1:8000/student/",
+      "gridColumns": "169px 169px",
+      "columnCount": 2,
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "My courses",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Course catalogue",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 35,
+          "cardHeight": 63,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Assignments",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 63,
+          "subtitleDisplay": "none"
+        }
+      ],
+      "overflowPx": 0,
+      "bodyScrollWidth": 390,
+      "bodyClientWidth": 390
+    },
+    {
+      "role": "lecturer",
+      "width": 768,
+      "height": 1024,
+      "loginOk": true,
+      "url": "http://127.0.0.1:8000/student/",
+      "gridColumns": "317px 317px",
+      "columnCount": 2,
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 21,
+          "cardHeight": 112,
+          "subtitleDisplay": "block"
+        },
+        {
+          "title": "My courses",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 21,
+          "cardHeight": 112,
+          "subtitleDisplay": "block"
+        },
+        {
+          "title": "Course catalogue",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 21,
+          "cardHeight": 112,
+          "subtitleDisplay": "block"
+        },
+        {
+          "title": "Assignments",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 21,
+          "cardHeight": 112,
+          "subtitleDisplay": "block"
+        }
+      ],
+      "overflowPx": 0,
+      "bodyScrollWidth": 768,
+      "bodyClientWidth": 768
+    },
+    {
+      "role": "admin",
+      "width": 320,
+      "height": 568,
+      "loginOk": true,
+      "url": "http://127.0.0.1:8000/student/",
+      "gridColumns": "278px",
+      "columnCount": 1,
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "My courses",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Course catalogue",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Assignments",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        }
+      ],
+      "overflowPx": 0,
+      "bodyScrollWidth": 320,
+      "bodyClientWidth": 320
+    },
+    {
+      "role": "admin",
+      "width": 360,
+      "height": 568,
+      "loginOk": true,
+      "url": "http://127.0.0.1:8000/student/",
+      "gridColumns": "154px 154px",
+      "columnCount": 2,
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "My courses",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Course catalogue",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 35,
+          "cardHeight": 63,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Assignments",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 63,
+          "subtitleDisplay": "none"
+        }
+      ],
+      "overflowPx": 0,
+      "bodyScrollWidth": 360,
+      "bodyClientWidth": 360
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "height": 844,
+      "loginOk": true,
+      "url": "http://127.0.0.1:8000/student/",
+      "gridColumns": "169px 169px",
+      "columnCount": 2,
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "My courses",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Course catalogue",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 35,
+          "cardHeight": 63,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Assignments",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 63,
+          "subtitleDisplay": "none"
+        }
+      ],
+      "overflowPx": 0,
+      "bodyScrollWidth": 390,
+      "bodyClientWidth": 390
+    },
+    {
+      "role": "admin",
+      "width": 768,
+      "height": 1024,
+      "loginOk": true,
+      "url": "http://127.0.0.1:8000/student/",
+      "gridColumns": "317px 317px",
+      "columnCount": 2,
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 21,
+          "cardHeight": 112,
+          "subtitleDisplay": "block"
+        },
+        {
+          "title": "My courses",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 21,
+          "cardHeight": 112,
+          "subtitleDisplay": "block"
+        },
+        {
+          "title": "Course catalogue",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 21,
+          "cardHeight": 112,
+          "subtitleDisplay": "block"
+        },
+        {
+          "title": "Assignments",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 21,
+          "cardHeight": 112,
+          "subtitleDisplay": "block"
+        }
+      ],
+      "overflowPx": 0,
+      "bodyScrollWidth": 768,
+      "bodyClientWidth": 768
+    },
+    {
+      "role": "superadmin",
+      "width": 320,
+      "height": 568,
+      "loginOk": true,
+      "url": "http://127.0.0.1:8000/student/",
+      "gridColumns": "278px",
+      "columnCount": 1,
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "My courses",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Course catalogue",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Assignments",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        }
+      ],
+      "overflowPx": 0,
+      "bodyScrollWidth": 320,
+      "bodyClientWidth": 320
+    },
+    {
+      "role": "superadmin",
+      "width": 360,
+      "height": 568,
+      "loginOk": true,
+      "url": "http://127.0.0.1:8000/student/",
+      "gridColumns": "154px 154px",
+      "columnCount": 2,
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "My courses",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Course catalogue",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 35,
+          "cardHeight": 63,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Assignments",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 63,
+          "subtitleDisplay": "none"
+        }
+      ],
+      "overflowPx": 0,
+      "bodyScrollWidth": 360,
+      "bodyClientWidth": 360
+    },
+    {
+      "role": "superadmin",
+      "width": 390,
+      "height": 844,
+      "loginOk": true,
+      "url": "http://127.0.0.1:8000/student/",
+      "gridColumns": "169px 169px",
+      "columnCount": 2,
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "My courses",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 62,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Course catalogue",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 35,
+          "cardHeight": 63,
+          "subtitleDisplay": "none"
+        },
+        {
+          "title": "Assignments",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 18,
+          "cardHeight": 63,
+          "subtitleDisplay": "none"
+        }
+      ],
+      "overflowPx": 0,
+      "bodyScrollWidth": 390,
+      "bodyClientWidth": 390
+    },
+    {
+      "role": "superadmin",
+      "width": 768,
+      "height": 1024,
+      "loginOk": true,
+      "url": "http://127.0.0.1:8000/student/",
+      "gridColumns": "317px 317px",
+      "columnCount": 2,
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 21,
+          "cardHeight": 112,
+          "subtitleDisplay": "block"
+        },
+        {
+          "title": "My courses",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 21,
+          "cardHeight": 112,
+          "subtitleDisplay": "block"
+        },
+        {
+          "title": "Course catalogue",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 21,
+          "cardHeight": 112,
+          "subtitleDisplay": "block"
+        },
+        {
+          "title": "Assignments",
+          "wrap": "break-word",
+          "hyphens": "none",
+          "titleHeight": 21,
+          "cardHeight": 112,
+          "subtitleDisplay": "block"
+        }
+      ],
+      "overflowPx": 0,
+      "bodyScrollWidth": 768,
+      "bodyClientWidth": 768
+    }
+  ],
+  "cookie": [
+    {
+      "label": "narrow",
+      "width": 320,
+      "height": 568,
+      "url": "http://127.0.0.1:8000/sign-in/",
+      "measure": {
+        "bannerPresent": true,
+        "bannerVisible": true,
+        "scrollHeight": 776,
+        "clientHeight": 452,
+        "internalScroll": true,
+        "rect": {
+          "x": 12,
+          "y": 106,
+          "w": 296,
+          "h": 454
+        },
+        "vw": 320,
+        "vh": 568,
+        "acceptall": {
+          "text": "Accept all",
+          "exists": true,
+          "insideViewport": false
+        },
+        "reject": {
+          "text": "Reject non-essential",
+          "exists": true,
+          "insideViewport": false
+        },
+        "save": {
+          "text": "Save preferences",
+          "exists": true,
+          "insideViewport": false
+        }
+      },
+      "reach": {
+        "ulms-cc-acceptall": {
+          "exists": true,
+          "fullyInsideViewport": true,
+          "hitTestable": true
+        },
+        "ulms-cc-reject": {
+          "exists": true,
+          "fullyInsideViewport": true,
+          "hitTestable": true
+        },
+        "ulms-cc-save": {
+          "exists": true,
+          "fullyInsideViewport": true,
+          "hitTestable": true
+        }
+      },
+      "storedBefore": "",
+      "storedAfter": "eyJzdHJpY3QiOnRydWUsImFuYWx5dGljcyI6ZmFsc2UsIm1hcmtldGluZyI6ZmFsc2UsInRzIjoxNzk2MzAwNDgyLCJ2IjoxfQ==",
+      "escapeChanged": true
+    },
+    {
+      "label": "mobile",
+      "width": 390,
+      "height": 844,
+      "url": "http://127.0.0.1:8000/sign-in/",
+      "measure": {
+        "bannerPresent": true,
+        "bannerVisible": true,
+        "scrollHeight": 713,
+        "clientHeight": 673,
+        "internalScroll": true,
+        "rect": {
+          "x": 12,
+          "y": 161,
+          "w": 366,
+          "h": 675
+        },
+        "vw": 390,
+        "vh": 844,
+        "acceptall": {
+          "text": "Accept all",
+          "exists": true,
+          "insideViewport": false
+        },
+        "reject": {
+          "text": "Reject non-essential",
+          "exists": true,
+          "insideViewport": true
+        },
+        "save": {
+          "text": "Save preferences",
+          "exists": true,
+          "insideViewport": true
+        }
+      },
+      "reach": {
+        "ulms-cc-acceptall": {
+          "exists": true,
+          "fullyInsideViewport": true,
+          "hitTestable": true
+        },
+        "ulms-cc-reject": {
+          "exists": true,
+          "fullyInsideViewport": true,
+          "hitTestable": true
+        },
+        "ulms-cc-save": {
+          "exists": true,
+          "fullyInsideViewport": true,
+          "hitTestable": true
+        }
+      },
+      "storedBefore": "",
+      "storedAfter": "eyJzdHJpY3QiOnRydWUsImFuYWx5dGljcyI6ZmFsc2UsIm1hcmtldGluZyI6ZmFsc2UsInRzIjoxNzk2MzAwNDk2LCJ2IjoxfQ==",
+      "escapeChanged": true
+    }
+  ]
+}

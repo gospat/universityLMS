@@ -1,0 +1,230 @@
+{
+  "generated": "2026-12-03T12:34:28.752Z",
+  "base": "http://127.0.0.1:8000",
+  "engine": "webkit",
+  "runs": {
+    "raw": {
+      "navigationError": "",
+      "finalUrl": "http://127.0.0.1:8000/sign-in/",
+      "theme": {
+        "bodyClass": "ulms-role-login-page ulms-role-landing-page has-ulms-cookie-banner format-site  path-sign path-sign-in safari dir-ltr lang-en yui-skin-sam yui3-skin-sam 127-0-0-1--8000 pagelayout-login course-1 context-1 notloggedin theme theme-ulms-university ulms-custom-page jsenabled",
+        "themeClass": true,
+        "themeLinkPresent": false,
+        "themeLinkHref": null,
+        "sheetCount": 3,
+        "fontFamily": "-webkit-standard",
+        "qaGridDisplay": null,
+        "h1": "Sign in to University Learning Management System"
+      },
+      "failedRequestCount": 8,
+      "failedRequestSample": [
+        {
+          "url": "https://127.0.0.1:8000/theme/yui_combo.php?rollup/3.18.1/yui-moodlesimple-min.css",
+          "resourceType": "stylesheet",
+          "errorText": "A TLS error caused the secure connection to fail."
+        },
+        {
+          "url": "https://127.0.0.1:8000/theme/styles.php/ulms_university/1796299915_1796152690/all",
+          "resourceType": "stylesheet",
+          "errorText": "A TLS error caused the secure connection to fail."
+        },
+        {
+          "url": "https://127.0.0.1:8000/local/ulms_auth/auth-ui.css",
+          "resourceType": "stylesheet",
+          "errorText": "A TLS error caused the secure connection to fail."
+        },
+        {
+          "url": "https://127.0.0.1:8000/lib/javascript.php/1796299915/lib/polyfills/polyfill.js",
+          "resourceType": "script",
+          "errorText": "A TLS error caused the secure connection to fail."
+        },
+        {
+          "url": "https://127.0.0.1:8000/theme/yui_combo.php?rollup/3.18.1/yui-moodlesimple-min.js",
+          "resourceType": "script",
+          "errorText": "A TLS error caused the secure connection to fail."
+        },
+        {
+          "url": "https://127.0.0.1:8000/lib/javascript.php/1796299915/lib/javascript-static.js",
+          "resourceType": "script",
+          "errorText": "A TLS error caused the secure connection to fail."
+        },
+        {
+          "url": "https://127.0.0.1:8000/lib/javascript.php/1796299915/lib/requirejs/require.min.js",
+          "resourceType": "script",
+          "errorText": "A TLS error caused the secure connection to fail."
+        },
+        {
+          "url": "https://127.0.0.1:8000/theme/image.php/ulms_university/theme_ulms_university/1796299915/logo-mini",
+          "resourceType": "image",
+          "errorText": "A TLS error caused the secure connection to fail."
+        }
+      ],
+      "httpsUpgradedAttempts": 8,
+      "console": [
+        "[error] Failed to load resource: A TLS error caused the secure connection to fail.",
+        "[error] Failed to load resource: A TLS error caused the secure connection to fail.",
+        "[error] Failed to load resource: A TLS error caused the secure connection to fail.",
+        "[error] Failed to load resource: A TLS error caused the secure connection to fail.",
+        "[error] Failed to load resource: A TLS error caused the secure connection to fail.",
+        "[error] Failed to load resource: A TLS error caused the secure connection to fail.",
+        "[error] Failed to load resource: A TLS error caused the secure connection to fail.",
+        "[error] Failed to load resource: A TLS error caused the secure connection to fail."
+      ],
+      "pageErrors": [
+        "TypeError: undefined is not an object (evaluating 'M.util.js_pending')",
+        "TypeError: undefined is not an object (evaluating 'M.util.js_pending')"
+      ],
+      "screenshot": "raw-webkit-signin-1440.png"
+    },
+    "cspStrip": {
+      "finalUrl": "http://127.0.0.1:8000/sign-in/",
+      "flow": {
+        "publicPortal": {
+          "url": "http://127.0.0.1:8000/sign-in/",
+          "theme": {
+            "bodyClass": "ulms-role-login-page ulms-role-landing-page has-ulms-cookie-banner format-site  path-sign path-sign-in safari dir-ltr lang-en yui-skin-sam yui3-skin-sam 127-0-0-1--8000 pagelayout-login course-1 context-1 notloggedin theme theme-ulms-university ulms-custom-page jsenabled",
+            "themeClass": true,
+            "themeLinkPresent": false,
+            "themeLinkHref": null,
+            "sheetCount": 3,
+            "fontFamily": "Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, Noto Sans, sans-serif",
+            "qaGridDisplay": null,
+            "h1": "Sign in to University Learning Management System"
+          },
+          "screenshot": "webkit-public-signin-1440.png"
+        },
+        "studentLogin": {
+          "loggedIn": true,
+          "url": "http://127.0.0.1:8000/student/login/",
+          "bodyClass": "format-site path-student safari dir-ltr lang-en yui-skin-sam yui3-skin-sam 127-0-0-1--8000 pagelayout-ulmsdashboard course-1 context-1 theme ulms-dashboard-shell ulms-portal-suppress-native-drawers theme-ulms-university ulms-custom-page ulms-dashboard-page ulms-student-portal-page jsenabled"
+        },
+        "studentDashboard": {
+          "url": "http://127.0.0.1:8000/student/",
+          "theme": {
+            "bodyClass": "format-site path-student safari dir-ltr lang-en yui-skin-sam yui3-skin-sam 127-0-0-1--8000 pagelayout-ulmsdashboard course-1 context-1 theme ulms-dashboard-shell ulms-portal-suppress-native-drawers theme-ulms-university ulms-custom-page ulms-dashboard-page ulms-student-portal-page jsenabled",
+            "themeClass": true,
+            "themeLinkPresent": false,
+            "themeLinkHref": null,
+            "sheetCount": 5,
+            "fontFamily": "Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, Noto Sans, sans-serif",
+            "qaGridDisplay": "grid",
+            "h1": "Welcome back, UI Student"
+          },
+          "screenshot": "webkit-student-dashboard-1440.png"
+        },
+        "courseNav": {
+          "url": "http://127.0.0.1:8000/student/",
+          "theme": {
+            "bodyClass": "format-site path-student safari dir-ltr lang-en yui-skin-sam yui3-skin-sam 127-0-0-1--8000 pagelayout-ulmsdashboard course-1 context-1 theme ulms-dashboard-shell ulms-portal-suppress-native-drawers theme-ulms-university ulms-custom-page ulms-dashboard-page ulms-student-portal-page jsenabled",
+            "themeClass": true,
+            "themeLinkPresent": false,
+            "themeLinkHref": null,
+            "sheetCount": 5,
+            "fontFamily": "Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, Noto Sans, sans-serif",
+            "qaGridDisplay": "grid",
+            "h1": "Welcome back, UI Student"
+          },
+          "screenshot": "webkit-course-1440.png"
+        },
+        "lecturerLogin": {
+          "loggedIn": false,
+          "reason": "no login form"
+        },
+        "editor": {
+          "url": "http://127.0.0.1:8000/course/edit.php?id=6",
+          "toxContainers": 0,
+          "toxIframes": 0,
+          "tinymceApi": false,
+          "screenshot": "webkit-course-edit-tinymce-1440.png"
+        },
+        "cookiePreferences": {
+          "reopenControlPresent": false,
+          "bannerVisible": false,
+          "screenshot": "webkit-cookie-preferences-1440.png"
+        }
+      },
+      "failedRequestCount": 12,
+      "failedRequestSample": [
+        {
+          "url": "http://127.0.0.1:8000/lib/requirejs.php/1796299915/core/first.js",
+          "resourceType": "script",
+          "errorText": "cancelled"
+        },
+        {
+          "url": "http://127.0.0.1:8000/lib/requirejs.php/1796299915/core/first.js",
+          "resourceType": "script",
+          "errorText": "cancelled"
+        },
+        {
+          "url": "http://127.0.0.1:8000/lib/ajax/service-nologin.php?info=core_output_load_fontawesome_icon_system_map&cachekey=1796299915&args=%5B%7B%22index%22%3A0%2C%22methodname%22%3A%22core_output_load_fontawesome_icon_system_map%22%2C%22args%22%3A%7B%22themename%22%3A%22ulms_university%22%7D%7D%5D",
+          "resourceType": "xhr",
+          "errorText": "cancelled"
+        },
+        {
+          "url": "http://127.0.0.1:8000/lib/ajax/service-nologin.php?info=core_output_load_template_with_dependencies&cachekey=1796299915&args=%5B%7B%22index%22%3A0%2C%22methodname%22%3A%22core_output_load_template_with_dependencies%22%2C%22args%22%3A%7B%22component%22%3A%22core%22%2C%22template%22%3A%22loading%22%2C%22themename%22%3A%22ulms_university%22%2C%22lang%22%3A%22en%22%7D%7D%5D",
+          "resourceType": "xhr",
+          "errorText": "cancelled"
+        },
+        {
+          "url": "http://127.0.0.1:8000/lib/ajax/service-nologin.php?info=6-method-calls&cachekey=1796299915&args=%5B%7B%22index%22%3A0%2C%22methodname%22%3A%22core_get_string%22%2C%22args%22%3A%7B%22stringid%22%3A%22cancel%22%2C%22stringparams%22%3A%5B%5D%2C%22component%22%3A%22core%22%2C%22lang%22%3A%22en%22%7D%7D%2C%7B%22index%22%3A1%2C%22methodname%22%3A%22core_get_string%22%2C%22args%22%3A%7B%22stringid%22%3A%22closebuttontitle%22%2C%22stringparams%22%3A%5B%5D%2C%22component%22%3A%22core%22%2C%22lang%22%3A%22en%22%7D%7D%2C%7B%22index%22%3A2%2C%22methodname%22%3A%22core_get_string%22%2C%22args%22%3A%7B%22stringid%22%3A%22loading%22%2C%22stringparams%22%3A%5B%5D%2C%22component%22%3A%22core%22%2C%22lang%22%3A%22en%22%7D%7D%2C%7B%22index%22%3A3%2C%22methodname%22%3A%22core_get_string%22%2C%22args%22%3A%7B%22stringid%22%3A%22savechanges%22%2C%22stringparams%22%3A%5B%5D%2C%22component%22%3A%22core%22%2C%22lang%22%3A%22en%22%7D%7D%2C%7B%22index%22%3A4%2C%22methodname%22%3A%22core_get_string%22%2C%22args%22%3A%7B%22stringid%22%3A%22showless%22%2C%22stringparams%22%3A%5B%5D%2C%22component%22%3A%22core_form%22%2C%22lang%22%3A%22en%22%7D%7D%2C%7B%22index%22%3A5%2C%22methodname%22%3A%22core_get_string%22%2C%22args%22%3A%7B%22stringid%22%3A%22showmore%22%2C%22stringparams%22%3A%5B%5D%2C%22component%22%3A%22core_form%22%2C%22lang%22%3A%22en%22%7D%7D%5D",
+          "resourceType": "xhr",
+          "errorText": "cancelled"
+        },
+        {
+          "url": "http://127.0.0.1:8000/lib/ajax/service-nologin.php?info=core_output_load_fontawesome_icon_system_map&cachekey=1796299915&args=%5B%7B%22index%22%3A0%2C%22methodname%22%3A%22core_output_load_fontawesome_icon_system_map%22%2C%22args%22%3A%7B%22themename%22%3A%22ulms_university%22%7D%7D%5D",
+          "resourceType": "xhr",
+          "errorText": "cancelled"
+        },
+        {
+          "url": "http://127.0.0.1:8000/lib/ajax/service-nologin.php?info=core_output_load_template_with_dependencies&cachekey=1796299915&args=%5B%7B%22index%22%3A0%2C%22methodname%22%3A%22core_output_load_template_with_dependencies%22%2C%22args%22%3A%7B%22component%22%3A%22core%22%2C%22template%22%3A%22loading%22%2C%22themename%22%3A%22ulms_university%22%2C%22lang%22%3A%22en%22%7D%7D%5D",
+          "resourceType": "xhr",
+          "errorText": "cancelled"
+        },
+        {
+          "url": "http://127.0.0.1:8000/lib/ajax/service-nologin.php?info=6-method-calls&cachekey=1796299915&args=%5B%7B%22index%22%3A0%2C%22methodname%22%3A%22core_get_string%22%2C%22args%22%3A%7B%22stringid%22%3A%22cancel%22%2C%22stringparams%22%3A%5B%5D%2C%22component%22%3A%22core%22%2C%22lang%22%3A%22en%22%7D%7D%2C%7B%22index%22%3A1%2C%22methodname%22%3A%22core_get_string%22%2C%22args%22%3A%7B%22stringid%22%3A%22closebuttontitle%22%2C%22stringparams%22%3A%5B%5D%2C%22component%22%3A%22core%22%2C%22lang%22%3A%22en%22%7D%7D%2C%7B%22index%22%3A2%2C%22methodname%22%3A%22core_get_string%22%2C%22args%22%3A%7B%22stringid%22%3A%22loading%22%2C%22stringparams%22%3A%5B%5D%2C%22component%22%3A%22core%22%2C%22lang%22%3A%22en%22%7D%7D%2C%7B%22index%22%3A3%2C%22methodname%22%3A%22core_get_string%22%2C%22args%22%3A%7B%22stringid%22%3A%22savechanges%22%2C%22stringparams%22%3A%5B%5D%2C%22component%22%3A%22core%22%2C%22lang%22%3A%22en%22%7D%7D%2C%7B%22index%22%3A4%2C%22methodname%22%3A%22core_get_string%22%2C%22args%22%3A%7B%22stringid%22%3A%22showless%22%2C%22stringparams%22%3A%5B%5D%2C%22component%22%3A%22core_form%22%2C%22lang%22%3A%22en%22%7D%7D%2C%7B%22index%22%3A5%2C%22methodname%22%3A%22core_get_string%22%2C%22args%22%3A%7B%22stringid%22%3A%22showmore%22%2C%22stringparams%22%3A%5B%5D%2C%22component%22%3A%22core_form%22%2C%22lang%22%3A%22en%22%7D%7D%5D",
+          "resourceType": "xhr",
+          "errorText": "cancelled"
+        },
+        {
+          "url": "http://127.0.0.1:8000/enrol/index.php?id=18",
+          "resourceType": "document",
+          "errorText": "cancelled"
+        },
+        {
+          "url": "http://127.0.0.1:8000/lecturer/login/",
+          "resourceType": "document",
+          "errorText": "Frame load interrupted"
+        },
+        {
+          "url": "http://127.0.0.1:8000/student/",
+          "resourceType": "document",
+          "errorText": "cancelled"
+        },
+        {
+          "url": "http://127.0.0.1:8000/lib/requirejs.php/1796299915/core/first.js",
+          "resourceType": "script",
+          "errorText": "cancelled"
+        }
+      ],
+      "console": [
+        "[error] Page unloaded.",
+        "[error] ",
+        "[error] Page unloaded.",
+        "[error] ",
+        "[error] Page unloaded.",
+        "[error] ",
+        "[error] Page unloaded.",
+        "[error] ",
+        "[error] Page unloaded.",
+        "[error] ",
+        "[error] Page unloaded.",
+        "[error] "
+      ],
+      "pageErrors": [
+        "Error: Script error for \"core/first\"\nhttps://requirejs.org/docs/errors.html#scripterror",
+        "Error: Script error for \"core/first\"\nhttps://requirejs.org/docs/errors.html#scripterror"
+      ],
+      "assetFailures": []
+    }
+  }
+}
