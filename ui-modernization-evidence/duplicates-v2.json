@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-01T20:00:57.279Z",
-  "commit": "a84790b4758862add026115a6500a500a256c2b7",
+  "generatedAt": "2026-12-03T09:48:42.553Z",
+  "commit": "0656c68f2c14be875ebff2a9d2cb116aec326b89",
   "scopes": {
     "before": {
       "files": 174
@@ -9,14 +9,14 @@
       "files": 305
     },
     "after-v2": {
-      "files": 276
+      "files": 323
     }
   },
   "totals": {
-    "allScopeFiles": 755,
-    "allScopeUniqueHashes": 619,
-    "allScopeExtra": 136,
-    "duplicateGroups": 107
+    "allScopeFiles": 802,
+    "allScopeUniqueHashes": 658,
+    "allScopeExtra": 144,
+    "duplicateGroups": 111
   },
   "phaseOneReconciliation": {
     "expected": {
@@ -143,7 +143,7 @@
       ]
     },
     {
-      "sha256": "94476c73d25809010813ffdcad8eff673e95d198e7ed72b3b417fe24b2e3a2c9",
+      "sha256": "1b69ddfeaea3652c76c2e24618ca559797f6da60fe1919c9b5296da4e39c749e",
       "count": 4,
       "files": [
         "after-v2/public/landing-desktop-full.png",
@@ -153,13 +153,33 @@
       ]
     },
     {
-      "sha256": "f1ff378b0d2d7fd2136f3b55aced78e3bf0f973eb2bfc353ec62ac5c5d4ea5a2",
+      "sha256": "a14f59eee7f12bf6538e74c1b9cd249ac96356f34f0ef9e883e6d7ca9989f903",
       "count": 4,
       "files": [
         "after-v2/public/landing-mobile-full.png",
         "after-v2/public/landing-mobile.png",
         "after-v2/cookie/signin-cookie-accepted-mobile.png",
         "after-v2/cookie/signin-cookie-rejected-mobile.png"
+      ]
+    },
+    {
+      "sha256": "8f8df4ed9b0665a10237ba109ac542deb28ef187e955f6ffdab7add6cb0ab3ad",
+      "count": 4,
+      "files": [
+        "after-v2/cross-browser/webkit-desktop-core-course.png",
+        "after-v2/cross-browser/webkit-desktop-courses.png",
+        "after-v2/cross-browser/webkit-desktop-dashboard.png",
+        "after-v2/cross-browser/webkit-desktop-grades.png"
+      ]
+    },
+    {
+      "sha256": "80e4f43de1a8b737f5c58df2afa911d576e142090a591e252d5012c3de77ff55",
+      "count": 4,
+      "files": [
+        "after-v2/cross-browser/webkit-mobile-core-course.png",
+        "after-v2/cross-browser/webkit-mobile-courses.png",
+        "after-v2/cross-browser/webkit-mobile-dashboard.png",
+        "after-v2/cross-browser/webkit-mobile-grades.png"
       ]
     },
     {
@@ -172,7 +192,7 @@
       ]
     },
     {
-      "sha256": "793730c954ec25235c3015c43ceb8f1f024f75d951895e293025e4e30cbfe202",
+      "sha256": "1466f2d6f8dc31fe2385f2a2df9a502be8cfec71d5e448cce9113b9cf2d71f50",
       "count": 3,
       "files": [
         "after-v2/student/dashboard-desktop.png",
@@ -181,7 +201,7 @@
       ]
     },
     {
-      "sha256": "cdb796947958f57e1577835d6e97952eaac6601d64339c5f190a31a14c0749c0",
+      "sha256": "ae2a26b60d92995d96c1e5454474a8b9999be035cb2da049ef4d1386119a3408",
       "count": 3,
       "files": [
         "after-v2/student/dashboard-mobile.png",
@@ -862,7 +882,7 @@
       ]
     },
     {
-      "sha256": "2ea75c11a5a0c4730f99f0102622d8a1a6acf53087628f3d9507428029fd924f",
+      "sha256": "681a6aa1dab96195b40f6adc4857a3338682eeed1ebc75987dbc417084279038",
       "count": 2,
       "files": [
         "after-v2/public/activate-desktop-full.png",
@@ -870,7 +890,7 @@
       ]
     },
     {
-      "sha256": "006a3101aac325f787366991b15eaed733a4357406ce324fdeff28916bf5bc05",
+      "sha256": "62206ae5233dc2c1e9a90943c5fdd7e71d16732a69f009a696dc6b1bb8c3dfea",
       "count": 2,
       "files": [
         "after-v2/public/activate-mobile-full.png",
@@ -878,15 +898,7 @@
       ]
     },
     {
-      "sha256": "a0d68e0baece56911f765488799321295420b8aeea6022352658fee3311f108b",
-      "count": 2,
-      "files": [
-        "after-v2/public/lecturer-login-mobile-full.png",
-        "after-v2/public/lecturer-login-mobile.png"
-      ]
-    },
-    {
-      "sha256": "4d4746b7dc79019a25b21d83ee562ca7e42a9e6ab56456714536c1a00d8a970a",
+      "sha256": "bcf327947909a0cc8bb3230a42644ff73fe348b93625619db48028339dc1ac1a",
       "count": 2,
       "files": [
         "after-v2/public/password-reset-desktop-full.png",
@@ -894,7 +906,7 @@
       ]
     },
     {
-      "sha256": "07f1f7e2ec1e79880c5d5679a7018eb8285123ad574171ca76229e16f2ebb11b",
+      "sha256": "029502112e5d4a19d76a80284a2c7c52c6eeb671b8b7b73b354f3f213eead5d5",
       "count": 2,
       "files": [
         "after-v2/public/password-reset-mobile-full.png",
@@ -902,7 +914,7 @@
       ]
     },
     {
-      "sha256": "d7909afe84c4341bfa7a08ee4164fd49e00ef76329b8a3bebfb0eb4cfc8c7cd0",
+      "sha256": "2363886b06c4f9d2094f3a30490ff69dc9aba7fdff75abec054fe72bdd772c36",
       "count": 2,
       "files": [
         "after-v2/cookie/signin-cookie-accepted-narrow.png",
@@ -910,11 +922,35 @@
       ]
     },
     {
-      "sha256": "3d28e167a9d620b480796b4d233aa3a53eabf6af6824f07cf260bd9e60c3bd25",
+      "sha256": "811cea9b5819b0264ee141ff38de8b1441a92f95fb27e02c72c990d1723d7c04",
       "count": 2,
       "files": [
         "after-v2/cookie/student-cookie-accepted-narrow.png",
         "after-v2/cookie/student-cookie-rejected-narrow.png"
+      ]
+    },
+    {
+      "sha256": "12b68bec97eab2ab581795cb8940e93cf9c43b28cd718bfa87e760141e692a3d",
+      "count": 2,
+      "files": [
+        "after-v2/admin/academics-course-mappings-mobile-full.png",
+        "after-v2/admin/academics-course-mappings-mobile.png"
+      ]
+    },
+    {
+      "sha256": "151e37b1a57b20937ebbc85685100cadf71cf5db0635c15d3941f6e44c7b95a3",
+      "count": 2,
+      "files": [
+        "after-v2/admin/academics-import-mobile-full.png",
+        "after-v2/admin/academics-import-mobile.png"
+      ]
+    },
+    {
+      "sha256": "062f824e80295f617387ca604b90366e147decaf66246274c60cfc81e38072fc",
+      "count": 2,
+      "files": [
+        "after-v2/admin/academics-manage-mobile-full.png",
+        "after-v2/admin/academics-manage-mobile.png"
       ]
     }
   ]

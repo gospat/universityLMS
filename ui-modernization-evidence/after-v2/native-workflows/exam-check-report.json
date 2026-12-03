@@ -1,0 +1,837 @@
+{
+  "generated": "2026-12-02T17:04:09.231Z",
+  "base": "http://127.0.0.1:8000",
+  "fixture": {
+    "COURSE_ID": 18,
+    "QUIZ_CMID": 39,
+    "ASSIGN_CMID": 38,
+    "STUDENT_USERID": 66
+  },
+  "roles": {
+    "student": {
+      "loginOk": true,
+      "start": {},
+      "attempt": {
+        "finalUrl": "http://127.0.0.1:8000/mod/quiz/attempt.php?attempt=23&cmid=39",
+        "status": 200,
+        "questionCount": 2,
+        "radioCount": 4,
+        "checkboxCount": 0,
+        "responseForm": true,
+        "yuiModQuiz": "object",
+        "yuiTimer": "object",
+        "yuiTimerEndTime": 1796231660695,
+        "yuiAutosave": "object",
+        "yuiAutosaveHandler": "http://127.0.0.1:8000/mod/quiz/autosave.ajax.php",
+        "yuiNav": "object",
+        "yuiQuestionEngine": "object",
+        "timerWrapperVisible": true,
+        "timerText": "0:09:56",
+        "finishButton": false,
+        "navButtons": 2,
+        "shortforms": "undefined",
+        "definedCount": 106,
+        "quizDefined": [
+          "core_question/question_engine"
+        ],
+        "noHorizontalOverflow": true,
+        "endtestLinks": 1,
+        "navBlock": true,
+        "qnButtons": 2,
+        "submitbtnHtml": "<div class=\"submitbtns\"><input type=\"submit\" name=\"next\" value=\"Finish attempt ...\" class=\"mod_quiz-next-nav btn btn-primary\" id=\"mod_quiz-next-nav\"></div>",
+        "documentText": "Skip to main content Skip to main content BELLS TECH Student portal STUDENT 16 US Blocks Skip Quiz navigation Quiz navigation Question 1 This page Question 2 This page Finish attempt ... DASHBOARD Dashboard LEARNING My courses Course catalogue Assignments Quizzes Exams Grades ACADEMIC Academic progress Timetable Attendance COMMUNICATION Announcements Messages ACCOUNT Profile ULMSJSFIXTURE General ULMS Fixture Quiz ULMS Fixture Quiz Time left 0:09:56 Hide Question 1 Not yet answered Marked out of 1.00 Flag question Question text The sky is blue. Question 1 Answer True False Question 2 Not yet answered Marked out of 1.00 Flag question Question text Moodle is a LMS. Question 2 Answer True False Cookie preferences",
+        "pageErrors": [],
+        "bad": []
+      },
+      "submit": {
+        "modalShown": true,
+        "modalTitle": "Submit all your answers and finish?",
+        "modalBody": "",
+        "confirmLabel": "Submit all and finish"
+      },
+      "review": {
+        "finalUrl": "http://127.0.0.1:8000/mod/quiz/review.php?attempt=23&cmid=39",
+        "status": 200,
+        "url": "http://127.0.0.1:8000/mod/quiz/review.php?attempt=23&cmid=39",
+        "questionCount": 2,
+        "reviewSummary": true,
+        "summaryText": "Attempt 1 summary Status Finished Started Wednesday, 2 December 2026, 5:04 PM Completed Wednesday, 2 December 2026, 5:04 PM Duration 10 secs Grade 2.00 out of 2.00 (100%)",
+        "questionMarks": [
+          "Mark 1.00 out of 1.00",
+          "Mark 1.00 out of 1.00"
+        ],
+        "overallGrade": null,
+        "pageErrors": [],
+        "bad": []
+      },
+      "assignment": {
+        "role": "student",
+        "label": "assignment-submit",
+        "url": "/mod/assign/view.php?id=38",
+        "finalUrl": "http://127.0.0.1:8000/mod/assign/view.php?id=38",
+        "status": 200,
+        "addSubmissionButton": false,
+        "submissionStatus": "Submission status Submission status Attempt number This is attempt 1 ( 2 attempts allowed ). Submission status Submitted for grading Grading status Graded Last modified Saturday, 17 October 2026, 8:50",
+        "fileManager": false,
+        "bodyText": "Skip to main content Skip to main content BELLS TECH Student portal STUDENT 16 US DASHBOARD Dashboard LEARNING My courses Course catalogue Assignments Quizzes Exams Grades ACADEMIC Academic progress Timetable Attendance COMMUNICATION Announcements Me",
+        "pageErrors": [],
+        "consoleErrors": [
+          "Permissions policy violation: unload is not allowed in this document."
+        ],
+        "bad": []
+      },
+      "course": {
+        "role": "student",
+        "label": "course",
+        "url": "/course/view.php?id=18",
+        "finalUrl": "http://127.0.0.1:8000/course/view.php?id=18",
+        "status": 200,
+        "bodyClasses": "path-course path-course-view pagelayout-course",
+        "courseActivities": 4,
+        "definedModules": 146,
+        "pageErrors": [],
+        "consoleErrors": [],
+        "bad": []
+      },
+      "quizView": {
+        "role": "student",
+        "label": "quiz-view",
+        "url": "/mod/quiz/view.php?id=39",
+        "finalUrl": "http://127.0.0.1:8000/mod/quiz/view.php?id=39",
+        "status": 200,
+        "hasStartButton": true,
+        "startButtonText": null,
+        "hasPreflightForm": true,
+        "attemptRows": 0,
+        "startButtonDiag": {
+          "tag": "BUTTON",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "display": "inline-flex",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "hitTag": "HEADER.navbar fixed-top navbar-light bg-white navbar-expand ulms-po",
+          "hitIsSelfOrChild": false,
+          "collapsedAncestors": [
+            {
+              "tag": "BUTTON",
+              "cls": "btn btn-primary",
+              "id": "single_button6b104f90bfdb57",
+              "display": "inline-flex",
+              "h": 0,
+              "w": 0,
+              "overflow": "visible"
+            },
+            {
+              "tag": "FORM",
+              "cls": "",
+              "id": null,
+              "display": "block",
+              "h": 0,
+              "w": 0,
+              "overflow": "visible"
+            },
+            {
+              "tag": "DIV",
+              "cls": "singlebutton quizstartbuttondiv",
+              "id": null,
+              "display": "block",
+              "h": 0,
+              "w": 0,
+              "overflow": "visible"
+            },
+            {
+              "tag": "DIV",
+              "cls": "row",
+              "id": null,
+              "display": "flex",
+              "h": 0,
+              "w": 0,
+              "overflow": "visible"
+            },
+            {
+              "tag": "DIV",
+              "cls": "container-fluid tertiary-navigation",
+              "id": null,
+              "display": "none",
+              "h": 0,
+              "w": 0,
+              "overflow": "visible"
+            }
+          ]
+        },
+        "pageErrors": [],
+        "consoleErrors": [],
+        "bad": []
+      },
+      "preflight": {
+        "dialoguePresent": true,
+        "dialogueVisible": true,
+        "formPresent": true,
+        "submitPresent": true,
+        "cancelPresent": true,
+        "text": "Time limit Time limit Your attempt will have a time limit of 10 mins. When you start, the timer will begin to count down and cannot be paused. You must finish your attempt before it expires. Are you s"
+      },
+      "startPosts": [
+        {
+          "url": "http://127.0.0.1:8000/mod/quiz/startattempt.php",
+          "data": "cmid=39&sesskey=Ay8CYEMZhb&_qf__mod_quiz_form_preflight_check_form=1&submitbutton=Start+attempt",
+          "ts": 1796231060715
+        }
+      ],
+      "answerClicks": 2,
+      "autosaveForced": "called",
+      "autosaveAjax": [
+        {
+          "url": "http://127.0.0.1:8000/mod/quiz/autosave.ajax.php",
+          "status": 200,
+          "body": "{\"status\":\"OK\",\"timeleft\":596}"
+        }
+      ],
+      "autosaveOk": true,
+      "endtestClicked": true,
+      "summaryPage": {
+        "finalUrl": "http://127.0.0.1:8000/mod/quiz/summary.php?attempt=23&cmid=39",
+        "hasFinishButton": true,
+        "summaryText": "Question Status Marks 1 Answer saved 2 Answer saved ",
+        "pageErrors": [],
+        "bad": []
+      },
+      "assignmentEdit": {
+        "role": "student",
+        "label": "assignment-edit",
+        "url": "/mod/assign/view.php?id=38&action=editsubmission",
+        "finalUrl": "http://127.0.0.1:8000/mod/assign/view.php?id=38&action=editsubmission",
+        "status": 200,
+        "pageErrors": [],
+        "consoleErrors": [
+          "Permissions policy violation: unload is not allowed in this document."
+        ],
+        "bad": []
+      },
+      "uploadForm": {
+        "filemanager": true,
+        "filemanagerId": "filemanager-6b104fa8cb524",
+        "filemanagerHiddenInput": true,
+        "fileInputName": null,
+        "addButton": true,
+        "editorInitialised": true,
+        "submitButtons": [
+          {
+            "id": "id_submitbutton",
+            "name": "submitbutton",
+            "value": "Save changes"
+          },
+          {
+            "id": "id_cancel",
+            "name": "cancel",
+            "value": "Cancel"
+          }
+        ],
+        "mainText": "Skip to main content Skip to main content BELLS TECH Student portal STUDENT 16 US DASHBOARD Dashboard LEARNING My courses Course catalogue Assignments Quizzes Exams Grades ACADEMIC Academic progress Timetable Attendance COMMUNICATION Announcements Messages ACCOUNT Profile Student dashboard Assignmen"
+      },
+      "uploadPicker": {
+        "repoPicked": true,
+        "pickerInputFound": true,
+        "draftFiles": [
+          "assignment-upload.txt",
+          "assignment-upload.txt"
+        ]
+      },
+      "assignmentSubmitted": {
+        "finalUrl": "http://127.0.0.1:8000/mod/assign/view.php?id=38&action=view",
+        "status": 200,
+        "statusText": "Submission status Submission status Attempt number This is attempt 1 ( 2 attempts allowed ). Submission status Submitted for grading Grading status Graded Last modified Wednesday, 2 December 2026, 5:04 PM File submissions assignment-upload.txt 2 December 2026, 5:04 PM Submission comments Comments (0",
+        "uploadedFileVisible": true,
+        "pageErrors": [],
+        "bad": []
+      }
+    },
+    "lecturer": {
+      "loginOk": true,
+      "course": {
+        "role": "lecturer",
+        "label": "course",
+        "url": "/course/view.php?id=18",
+        "finalUrl": "http://127.0.0.1:8000/course/view.php?id=18",
+        "status": 200,
+        "bodyClasses": "path-course path-course-view pagelayout-course",
+        "courseActivities": 4,
+        "definedModules": 147,
+        "pageErrors": [],
+        "consoleErrors": [],
+        "bad": []
+      },
+      "quizOverview": {
+        "role": "lecturer",
+        "label": "quiz-report-overview",
+        "url": "/mod/quiz/report.php?id=39&mode=overview",
+        "finalUrl": "http://127.0.0.1:8000/mod/quiz/report.php?id=39&mode=overview",
+        "status": 200,
+        "tableRows": 30,
+        "bodyMentionsStudent": true,
+        "downloadButtons": 0,
+        "headings": [
+          "Notifications",
+          "Dashboard",
+          "Teaching",
+          "Students",
+          "Communication",
+          "Account"
+        ],
+        "tableText": "Select all Sort by Ascending First name Sort by First name Ascending / Last name Sort by Last name Ascending Email address Sort by Email address Ascending Status Sort by Status Ascending Started Sort by Started Ascending Completed Sort by Completed Ascending Duration Sort by Duration Ascending Grade/2.00 Sort by Grade/2.00 Ascending Q. 1 /1.00 Sort by Q. 1 /1.00 Ascending Q. 2 /1.00 Sort by Q. 2 /",
+        "pageErrors": [],
+        "consoleErrors": [],
+        "bad": []
+      },
+      "quizGrading": {
+        "role": "lecturer",
+        "label": "quiz-report-grading",
+        "url": "/mod/quiz/report.php?id=39&mode=grading",
+        "finalUrl": "http://127.0.0.1:8000/mod/quiz/report.php?id=39&mode=grading",
+        "status": 200,
+        "tableRows": 0,
+        "bodyMentionsStudent": true,
+        "downloadButtons": 0,
+        "headings": [
+          "Notifications",
+          "Dashboard",
+          "Teaching",
+          "Students",
+          "Communication",
+          "Account"
+        ],
+        "tableText": "",
+        "pageErrors": [],
+        "consoleErrors": [],
+        "bad": []
+      },
+      "quizEdit": {
+        "role": "lecturer",
+        "label": "quiz-edit",
+        "url": "/mod/quiz/edit.php?cmid=39",
+        "finalUrl": "http://127.0.0.1:8000/mod/quiz/edit.php?cmid=39",
+        "status": 200,
+        "questionSlots": 2,
+        "addQuestionButtons": [
+          "Add",
+          "Accept and add to contacts"
+        ],
+        "hasQuestionBankLink": true,
+        "pageErrors": [],
+        "consoleErrors": [],
+        "bad": []
+      },
+      "assignGrading": {
+        "role": "lecturer",
+        "label": "assignment-grading",
+        "url": "/mod/assign/view.php?id=38&action=grading",
+        "finalUrl": "http://127.0.0.1:8000/mod/assign/view.php?id=38&action=grading",
+        "status": 200,
+        "gradingTable": true,
+        "gradingRows": 11,
+        "gradeButton": true,
+        "actionBarButtons": [
+          "Submissions",
+          "Search users\n        \n        \n        \n           \n            Clear search input\n        \n    \n\n\n                \n                    \n    \n    \n        No results for \"\"",
+          "Filter by name\n                        \n                        \n                \n                    \n                \n                    \n                        \n                                \n    \n    First name\n\n    \n        \n            \n                    \n            \n        \n            \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n            \n            \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n            \n    \n\n    Last name",
+          "Status\n                                \n                                    All\n                                \n                            \n                    \n                    \n                                    \n                                        All\n                                    \n                                    \n                                        Not submitted\n                                    \n                                    \n                                        Draft\n                                    \n                                    \n                                        Submitted\n                                    \n                                    \n                                        Requires grading\n                                    \n                                    \n                                    \n                                        Granted extension",
+          "Advanced\n\n                \n                \n                    \n                            \n    \n        \n        \n                \n                    \n                    \n                    Include suspended participants\n                \n        \n            Close",
+          "Close",
+          "Grade",
+          "Grade"
+        ],
+        "tableText": "Select Bulk actions selection Select all First name Sort by First name Ascending / Last name Sort by Last name Ascending Email address Sort by Email address Ascending Status Sort by Status Ascending Grade Sort by Grade Ascending Last modified (submission) Sort by Last modified (submission) Ascending",
+        "bodyText": "Skip to main content Skip to main content BELLS TECH Lecturer portal LECTURER 1 UL Edit mode DASHBOARD Dashboard TEACHING Workspaces Class Schedule Live Sessions Materials Assignments Quizzes Exams Catalog STUDENTS Students Attendance Grades COMMUNICATION Announcements Messages ACCOUNT Files Profile",
+        "pageErrors": [],
+        "consoleErrors": [
+          "Permissions policy violation: unload is not allowed in this document."
+        ],
+        "bad": []
+      },
+      "assignGradeForm": {
+        "role": "lecturer",
+        "label": "assignment-grade",
+        "url": "/mod/assign/view.php?id=38&action=grade&userid=66",
+        "finalUrl": "http://127.0.0.1:8000/mod/assign/view.php?id=38&action=grade&userid=66",
+        "status": 200,
+        "gradeForm": true,
+        "gradeInputName": "grade",
+        "submittedFiles": [
+          "assignment-upload.txt"
+        ],
+        "feedbackEditor": true,
+        "submitButtons": [
+          {
+            "id": "id_savegrade",
+            "name": "savegrade",
+            "value": "Save changes"
+          },
+          {
+            "id": "id_cancelbutton",
+            "name": "cancelbutton",
+            "value": "Cancel"
+          }
+        ],
+        "bodyText": "Skip to main content Skip to main content BELLS TECH Lecturer portal LECTURER 1 UL Edit mode DASHBOARD Dashboard TEACHING Workspaces Class Schedule Live Sessions Materials Assignments Quizzes Exams Ca",
+        "pageErrors": [],
+        "consoleErrors": [
+          "Permissions policy violation: unload is not allowed in this document."
+        ],
+        "bad": []
+      },
+      "gradeSaved": {
+        "gradeSet": true,
+        "commentSet": true,
+        "saveClicked": true
+      },
+      "gradeResult": {
+        "role": "lecturer",
+        "label": "assignment-graded",
+        "url": "/mod/assign/view.php?id=38&action=grading",
+        "finalUrl": "http://127.0.0.1:8000/mod/assign/view.php?id=38&action=grading",
+        "status": 200,
+        "gradingTable": true,
+        "gradeCells": [
+          "75.00 / 100.00\nG"
+        ],
+        "rowCount": 11,
+        "pageErrors": [],
+        "consoleErrors": [
+          "Permissions policy violation: unload is not allowed in this document."
+        ],
+        "bad": []
+      },
+      "gradeResultContainsGrade": true,
+      "assignEdit": {
+        "role": "lecturer",
+        "label": "assignment-settings",
+        "url": "/course/modedit.php?update=38&return=1",
+        "finalUrl": "http://127.0.0.1:8000/course/modedit.php?update=38&return=1",
+        "status": 200,
+        "formPresent": false,
+        "hasFilemanager": true,
+        "hasEditor": true,
+        "pageErrors": [],
+        "consoleErrors": [
+          "Permissions policy violation: unload is not allowed in this document."
+        ],
+        "bad": []
+      },
+      "participants": {
+        "role": "lecturer",
+        "label": "participants",
+        "url": "/user/index.php?id=18",
+        "finalUrl": "http://127.0.0.1:8000/user/index.php?id=18",
+        "status": 200,
+        "userRows": 20,
+        "bodyText": "Skip to main content Skip to main content BELLS TECH Lecturer portal LECTURER 1 UL Edit mode DASHBOARD Dashboard TEACHING Workspaces Class Schedule Live Sessions Materials Assignments Quizzes Exams Ca",
+        "pageErrors": [],
+        "consoleErrors": [],
+        "bad": []
+      },
+      "gradebook": {
+        "role": "lecturer",
+        "label": "gradebook",
+        "url": "/grade/report/grader/index.php?id=18",
+        "finalUrl": "http://127.0.0.1:8000/grade/report/grader/index.php?id=18",
+        "status": 200,
+        "graderTable": true,
+        "graderRows": 4,
+        "pageErrors": [],
+        "consoleErrors": [],
+        "bad": []
+      }
+    }
+  },
+  "steps": [
+    {
+      "role": "student",
+      "label": "course",
+      "url": "/course/view.php?id=18",
+      "finalUrl": "http://127.0.0.1:8000/course/view.php?id=18",
+      "status": 200,
+      "bodyClasses": "path-course path-course-view pagelayout-course",
+      "courseActivities": 4,
+      "definedModules": 146,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "bad": []
+    },
+    {
+      "role": "student",
+      "label": "quiz-view",
+      "url": "/mod/quiz/view.php?id=39",
+      "finalUrl": "http://127.0.0.1:8000/mod/quiz/view.php?id=39",
+      "status": 200,
+      "hasStartButton": true,
+      "startButtonText": null,
+      "hasPreflightForm": true,
+      "attemptRows": 0,
+      "startButtonDiag": {
+        "tag": "BUTTON",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "display": "inline-flex",
+        "visibility": "visible",
+        "opacity": "1",
+        "pointerEvents": "auto",
+        "hitTag": "HEADER.navbar fixed-top navbar-light bg-white navbar-expand ulms-po",
+        "hitIsSelfOrChild": false,
+        "collapsedAncestors": [
+          {
+            "tag": "BUTTON",
+            "cls": "btn btn-primary",
+            "id": "single_button6b104f90bfdb57",
+            "display": "inline-flex",
+            "h": 0,
+            "w": 0,
+            "overflow": "visible"
+          },
+          {
+            "tag": "FORM",
+            "cls": "",
+            "id": null,
+            "display": "block",
+            "h": 0,
+            "w": 0,
+            "overflow": "visible"
+          },
+          {
+            "tag": "DIV",
+            "cls": "singlebutton quizstartbuttondiv",
+            "id": null,
+            "display": "block",
+            "h": 0,
+            "w": 0,
+            "overflow": "visible"
+          },
+          {
+            "tag": "DIV",
+            "cls": "row",
+            "id": null,
+            "display": "flex",
+            "h": 0,
+            "w": 0,
+            "overflow": "visible"
+          },
+          {
+            "tag": "DIV",
+            "cls": "container-fluid tertiary-navigation",
+            "id": null,
+            "display": "none",
+            "h": 0,
+            "w": 0,
+            "overflow": "visible"
+          }
+        ]
+      },
+      "pageErrors": [],
+      "consoleErrors": [],
+      "bad": []
+    },
+    {
+      "role": "student",
+      "label": "quiz-attempt",
+      "finalUrl": "http://127.0.0.1:8000/mod/quiz/attempt.php?attempt=23&cmid=39",
+      "status": 200,
+      "questionCount": 2,
+      "radioCount": 4,
+      "checkboxCount": 0,
+      "responseForm": true,
+      "yuiModQuiz": "object",
+      "yuiTimer": "object",
+      "yuiTimerEndTime": 1796231660695,
+      "yuiAutosave": "object",
+      "yuiAutosaveHandler": "http://127.0.0.1:8000/mod/quiz/autosave.ajax.php",
+      "yuiNav": "object",
+      "yuiQuestionEngine": "object",
+      "timerWrapperVisible": true,
+      "timerText": "0:09:56",
+      "finishButton": false,
+      "navButtons": 2,
+      "shortforms": "undefined",
+      "definedCount": 106,
+      "quizDefined": [
+        "core_question/question_engine"
+      ],
+      "noHorizontalOverflow": true,
+      "endtestLinks": 1,
+      "navBlock": true,
+      "qnButtons": 2,
+      "submitbtnHtml": "<div class=\"submitbtns\"><input type=\"submit\" name=\"next\" value=\"Finish attempt ...\" class=\"mod_quiz-next-nav btn btn-primary\" id=\"mod_quiz-next-nav\"></div>",
+      "documentText": "Skip to main content Skip to main content BELLS TECH Student portal STUDENT 16 US Blocks Skip Quiz navigation Quiz navigation Question 1 This page Question 2 This page Finish attempt ... DASHBOARD Dashboard LEARNING My courses Course catalogue Assignments Quizzes Exams Grades ACADEMIC Academic progress Timetable Attendance COMMUNICATION Announcements Messages ACCOUNT Profile ULMSJSFIXTURE General ULMS Fixture Quiz ULMS Fixture Quiz Time left 0:09:56 Hide Question 1 Not yet answered Marked out of 1.00 Flag question Question text The sky is blue. Question 1 Answer True False Question 2 Not yet answered Marked out of 1.00 Flag question Question text Moodle is a LMS. Question 2 Answer True False Cookie preferences",
+      "pageErrors": [],
+      "bad": []
+    },
+    {
+      "role": "student",
+      "label": "quiz-summary",
+      "finalUrl": "http://127.0.0.1:8000/mod/quiz/summary.php?attempt=23&cmid=39",
+      "hasFinishButton": true,
+      "summaryText": "Question Status Marks 1 Answer saved 2 Answer saved ",
+      "pageErrors": [],
+      "bad": []
+    },
+    {
+      "role": "student",
+      "label": "quiz-review",
+      "finalUrl": "http://127.0.0.1:8000/mod/quiz/review.php?attempt=23&cmid=39",
+      "status": 200,
+      "url": "http://127.0.0.1:8000/mod/quiz/review.php?attempt=23&cmid=39",
+      "questionCount": 2,
+      "reviewSummary": true,
+      "summaryText": "Attempt 1 summary Status Finished Started Wednesday, 2 December 2026, 5:04 PM Completed Wednesday, 2 December 2026, 5:04 PM Duration 10 secs Grade 2.00 out of 2.00 (100%)",
+      "questionMarks": [
+        "Mark 1.00 out of 1.00",
+        "Mark 1.00 out of 1.00"
+      ],
+      "overallGrade": null,
+      "pageErrors": [],
+      "bad": []
+    },
+    {
+      "role": "student",
+      "label": "assignment-submit",
+      "url": "/mod/assign/view.php?id=38",
+      "finalUrl": "http://127.0.0.1:8000/mod/assign/view.php?id=38",
+      "status": 200,
+      "addSubmissionButton": false,
+      "submissionStatus": "Submission status Submission status Attempt number This is attempt 1 ( 2 attempts allowed ). Submission status Submitted for grading Grading status Graded Last modified Saturday, 17 October 2026, 8:50",
+      "fileManager": false,
+      "bodyText": "Skip to main content Skip to main content BELLS TECH Student portal STUDENT 16 US DASHBOARD Dashboard LEARNING My courses Course catalogue Assignments Quizzes Exams Grades ACADEMIC Academic progress Timetable Attendance COMMUNICATION Announcements Me",
+      "pageErrors": [],
+      "consoleErrors": [
+        "Permissions policy violation: unload is not allowed in this document."
+      ],
+      "bad": []
+    },
+    {
+      "role": "student",
+      "label": "assignment-edit",
+      "url": "/mod/assign/view.php?id=38&action=editsubmission",
+      "finalUrl": "http://127.0.0.1:8000/mod/assign/view.php?id=38&action=editsubmission",
+      "status": 200,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Permissions policy violation: unload is not allowed in this document."
+      ],
+      "bad": []
+    },
+    {
+      "role": "student",
+      "label": "assignment-upload",
+      "finalUrl": "http://127.0.0.1:8000/mod/assign/view.php?id=38&action=view",
+      "status": 200,
+      "statusText": "Submission status Submission status Attempt number This is attempt 1 ( 2 attempts allowed ). Submission status Submitted for grading Grading status Graded Last modified Wednesday, 2 December 2026, 5:04 PM File submissions assignment-upload.txt 2 December 2026, 5:04 PM Submission comments Comments (0",
+      "uploadedFileVisible": true,
+      "pageErrors": [],
+      "bad": []
+    },
+    {
+      "role": "lecturer",
+      "label": "course",
+      "url": "/course/view.php?id=18",
+      "finalUrl": "http://127.0.0.1:8000/course/view.php?id=18",
+      "status": 200,
+      "bodyClasses": "path-course path-course-view pagelayout-course",
+      "courseActivities": 4,
+      "definedModules": 147,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "bad": []
+    },
+    {
+      "role": "lecturer",
+      "label": "quiz-report-overview",
+      "url": "/mod/quiz/report.php?id=39&mode=overview",
+      "finalUrl": "http://127.0.0.1:8000/mod/quiz/report.php?id=39&mode=overview",
+      "status": 200,
+      "tableRows": 30,
+      "bodyMentionsStudent": true,
+      "downloadButtons": 0,
+      "headings": [
+        "Notifications",
+        "Dashboard",
+        "Teaching",
+        "Students",
+        "Communication",
+        "Account"
+      ],
+      "tableText": "Select all Sort by Ascending First name Sort by First name Ascending / Last name Sort by Last name Ascending Email address Sort by Email address Ascending Status Sort by Status Ascending Started Sort by Started Ascending Completed Sort by Completed Ascending Duration Sort by Duration Ascending Grade/2.00 Sort by Grade/2.00 Ascending Q. 1 /1.00 Sort by Q. 1 /1.00 Ascending Q. 2 /1.00 Sort by Q. 2 /",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "bad": []
+    },
+    {
+      "role": "lecturer",
+      "label": "quiz-report-grading",
+      "url": "/mod/quiz/report.php?id=39&mode=grading",
+      "finalUrl": "http://127.0.0.1:8000/mod/quiz/report.php?id=39&mode=grading",
+      "status": 200,
+      "tableRows": 0,
+      "bodyMentionsStudent": true,
+      "downloadButtons": 0,
+      "headings": [
+        "Notifications",
+        "Dashboard",
+        "Teaching",
+        "Students",
+        "Communication",
+        "Account"
+      ],
+      "tableText": "",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "bad": []
+    },
+    {
+      "role": "lecturer",
+      "label": "quiz-edit",
+      "url": "/mod/quiz/edit.php?cmid=39",
+      "finalUrl": "http://127.0.0.1:8000/mod/quiz/edit.php?cmid=39",
+      "status": 200,
+      "questionSlots": 2,
+      "addQuestionButtons": [
+        "Add",
+        "Accept and add to contacts"
+      ],
+      "hasQuestionBankLink": true,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "bad": []
+    },
+    {
+      "role": "lecturer",
+      "label": "assignment-grading",
+      "url": "/mod/assign/view.php?id=38&action=grading",
+      "finalUrl": "http://127.0.0.1:8000/mod/assign/view.php?id=38&action=grading",
+      "status": 200,
+      "gradingTable": true,
+      "gradingRows": 11,
+      "gradeButton": true,
+      "actionBarButtons": [
+        "Submissions",
+        "Search users\n        \n        \n        \n           \n            Clear search input\n        \n    \n\n\n                \n                    \n    \n    \n        No results for \"\"",
+        "Filter by name\n                        \n                        \n                \n                    \n                \n                    \n                        \n                                \n    \n    First name\n\n    \n        \n            \n                    \n            \n        \n            \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n            \n            \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n                    \n                            \n                    \n            \n    \n\n    Last name",
+        "Status\n                                \n                                    All\n                                \n                            \n                    \n                    \n                                    \n                                        All\n                                    \n                                    \n                                        Not submitted\n                                    \n                                    \n                                        Draft\n                                    \n                                    \n                                        Submitted\n                                    \n                                    \n                                        Requires grading\n                                    \n                                    \n                                    \n                                        Granted extension",
+        "Advanced\n\n                \n                \n                    \n                            \n    \n        \n        \n                \n                    \n                    \n                    Include suspended participants\n                \n        \n            Close",
+        "Close",
+        "Grade",
+        "Grade"
+      ],
+      "tableText": "Select Bulk actions selection Select all First name Sort by First name Ascending / Last name Sort by Last name Ascending Email address Sort by Email address Ascending Status Sort by Status Ascending Grade Sort by Grade Ascending Last modified (submission) Sort by Last modified (submission) Ascending",
+      "bodyText": "Skip to main content Skip to main content BELLS TECH Lecturer portal LECTURER 1 UL Edit mode DASHBOARD Dashboard TEACHING Workspaces Class Schedule Live Sessions Materials Assignments Quizzes Exams Catalog STUDENTS Students Attendance Grades COMMUNICATION Announcements Messages ACCOUNT Files Profile",
+      "pageErrors": [],
+      "consoleErrors": [
+        "Permissions policy violation: unload is not allowed in this document."
+      ],
+      "bad": []
+    },
+    {
+      "role": "lecturer",
+      "label": "assignment-grade",
+      "url": "/mod/assign/view.php?id=38&action=grade&userid=66",
+      "finalUrl": "http://127.0.0.1:8000/mod/assign/view.php?id=38&action=grade&userid=66",
+      "status": 200,
+      "gradeForm": true,
+      "gradeInputName": "grade",
+      "submittedFiles": [
+        "assignment-upload.txt"
+      ],
+      "feedbackEditor": true,
+      "submitButtons": [
+        {
+          "id": "id_savegrade",
+          "name": "savegrade",
+          "value": "Save changes"
+        },
+        {
+          "id": "id_cancelbutton",
+          "name": "cancelbutton",
+          "value": "Cancel"
+        }
+      ],
+      "bodyText": "Skip to main content Skip to main content BELLS TECH Lecturer portal LECTURER 1 UL Edit mode DASHBOARD Dashboard TEACHING Workspaces Class Schedule Live Sessions Materials Assignments Quizzes Exams Ca",
+      "pageErrors": [],
+      "consoleErrors": [
+        "Permissions policy violation: unload is not allowed in this document."
+      ],
+      "bad": []
+    },
+    {
+      "role": "lecturer",
+      "label": "assignment-graded",
+      "url": "/mod/assign/view.php?id=38&action=grading",
+      "finalUrl": "http://127.0.0.1:8000/mod/assign/view.php?id=38&action=grading",
+      "status": 200,
+      "gradingTable": true,
+      "gradeCells": [
+        "75.00 / 100.00\nG"
+      ],
+      "rowCount": 11,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Permissions policy violation: unload is not allowed in this document."
+      ],
+      "bad": []
+    },
+    {
+      "role": "lecturer",
+      "label": "assignment-settings",
+      "url": "/course/modedit.php?update=38&return=1",
+      "finalUrl": "http://127.0.0.1:8000/course/modedit.php?update=38&return=1",
+      "status": 200,
+      "formPresent": false,
+      "hasFilemanager": true,
+      "hasEditor": true,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Permissions policy violation: unload is not allowed in this document."
+      ],
+      "bad": []
+    },
+    {
+      "role": "lecturer",
+      "label": "participants",
+      "url": "/user/index.php?id=18",
+      "finalUrl": "http://127.0.0.1:8000/user/index.php?id=18",
+      "status": 200,
+      "userRows": 20,
+      "bodyText": "Skip to main content Skip to main content BELLS TECH Lecturer portal LECTURER 1 UL Edit mode DASHBOARD Dashboard TEACHING Workspaces Class Schedule Live Sessions Materials Assignments Quizzes Exams Ca",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "bad": []
+    },
+    {
+      "role": "lecturer",
+      "label": "gradebook",
+      "url": "/grade/report/grader/index.php?id=18",
+      "finalUrl": "http://127.0.0.1:8000/grade/report/grader/index.php?id=18",
+      "status": 200,
+      "graderTable": true,
+      "graderRows": 4,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "bad": []
+    }
+  ],
+  "ajax": [
+    {
+      "url": "http://127.0.0.1:8000/mod/quiz/autosave.ajax.php",
+      "status": 200,
+      "body": "{\"status\":\"OK\",\"timeleft\":596}"
+    }
+  ],
+  "failures": [],
+  "separateDefects": []
+}

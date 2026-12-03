@@ -7,11 +7,11 @@
 - **Repository:** `gospat/universityLMS`
 - **Branch:** `feature/ulms-design-system-modernization`
 - **Baseline (`main`):** `28253677f1692974799bbb2ac6633f94e58e4ac6`
-- **Branch HEAD at scan time:** `7545245899dc282f3c0510c908ab32e4a348db0c`
-  (the scan ran against the **working tree**, which also contained the
-  uncommitted §18 fixes described below plus the final-pass landmark and
-  mobile-dashboard changes in §2.5)
-- **Scan timestamp:** `2026-12-02T17:07:08.480Z`
+- **Branch HEAD / release-candidate at scan time:** `0656c68f2c14be875ebff2a9d2cb116aec326b89`
+  (the scan ran against this committed release-candidate; all §18 fixes, the
+  final-pass landmark correction in §2.5 and the timetable live-chip contrast
+  correction in §2.6 are contained in this commit)
+- **Scan timestamp:** `2026-12-03T09:46:21.449Z`
 - **Engine:** `axe-core 4.10.2` (run through `ui-modernization-evidence/tools/visual-verify.mjs a11y`)
 - **Rule tags:** `wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa, best-practice`
 - **Viewports:** `1440×900` (desktop) and `390×844` (mobile)
@@ -34,7 +34,7 @@ summary) and [a11y-v2.json](../a11y-v2.json) (per-route detail, ~16k lines).
 | Nested / duplicate main landmarks | **0** (eliminated — see §2.5) |
 | Unnamed form controls | **0** |
 | Heading-order violations | **0** (eliminated in the §18 pass) |
-| Colour-contrast violations | **0** (eliminated in the §18 pass) |
+| Colour-contrast violations | **0** (eliminated in the §18 pass and the §2.6 timetable chip fix) |
 
 The single remaining rule is a **best-practice region advisory** (see §5). No
 serious or critical findings remain. Authoritative machine summary
@@ -202,6 +202,24 @@ Because the CSS targeted the element tag, the selector was retargeted to the
 preserved `#region-main` id so styling is byte-identical. The subsequent rescan
 dropped the two landmark rules entirely (rules 2 → 1), proving the fix.
 
+### 2.6 Timetable "Join Class Now" live chip — contrast corrected
+
+The `student/timetable` page renders a "Join Class Now" link carrying
+`.ulms-timetablemeta--joinlive` — white text on `#0ea5e9` (sky-500, ≈ 2.9:1),
+which fails WCAG 2.2 AA. This is a **pre-existing** defect: the rule is present
+unchanged at the `main` baseline `28253677f` (`local/ulms_dashboard/lib.php`),
+and it was surfaced (not introduced) by the release-candidate rescan.
+
+**Fix** — `local/ulms_dashboard/lib.php` plugin inline styles, no core change:
+darken the background to `#0369a1` (sky-700), giving white text ≈ 5.9:1.
+
+```css
+.ulms-timetablemeta--joinlive{background:#0369a1;color:#fff;font-weight:700}
+```
+
+The rescan reports **0** `color-contrast` violations and the serious-or-critical
+count returned to **0**.
+
 ---
 
 ## 3. Touch-target sizes (`target-size`, WCAG 2.5.8)
@@ -277,7 +295,7 @@ moderate / best-practice. This is a documented limitation, evidenced by
 
 | Area | Result |
 | --- | --- |
-| Contrast | 0 violations after the `.btn-outline-secondary` fix |
+| Contrast | 0 violations after the `.btn-outline-secondary` (§2.2) and timetable live-chip (§2.6) fixes |
 | Keyboard navigation | Reachable; logical order; skip links present |
 | Focus visibility | 112/112 real-keyboard Tab stops show a ring |
 | Accessible control names | 0 unnamed controls |

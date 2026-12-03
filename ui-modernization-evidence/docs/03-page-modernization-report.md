@@ -2,6 +2,34 @@
 
 Spec §7–§11. Portal-by-portal summary of what was modernized and the evidence of coverage. Full per-page detail is in [`../coverage-matrix.csv`](../coverage-matrix.csv) and the before/after gallery [`../index.html`](../index.html).
 
+---
+
+## Phase Two reconciliation (final release)
+
+For the **final release**, the authoritative coverage artifacts are the Phase Two
+evidence set generated at release-candidate
+`0656c68f2c14be875ebff2a9d2cb116aec326b89`:
+
+- [`../manifest-v2.csv`](../manifest-v2.csv) — Phase Two screenshot/route manifest
+  (276 rows); supersedes the Phase One screenshot columns of
+  [`../coverage-matrix.csv`](../coverage-matrix.csv).
+- [`../index-v2.html`](../index-v2.html) — Phase Two before/after gallery.
+- [`10-accessibility-report-v2.md`](10-accessibility-report-v2.md) — accessibility.
+
+The `coverage-matrix.csv` **"Verification status"** column records **route
+accessibility and visual verification** (HTTP status + responsive overflow), *not*
+workflow functionality. HTTP 200 alone is not functional verification, so the six
+states are distinguished explicitly here:
+
+| Category | Meaning | Evidence |
+| --- | --- | --- |
+| **Verified functionality** | Workflow driven end-to-end | [`../after-v2/native-workflows/exam-check-report.json`](../after-v2/native-workflows/exam-check-report.json): quiz attempt (autosave 200 → grade 2.00/2.00), assignment file-picker upload + submit, assignment grading (75.00/100.00), gradebook (4 rows). `failures: []` |
+| **Visual verification** | Route captured (desktop + mobile) | [`../capture-v2.json`](../capture-v2.json), [`../manifest-v2.csv`](../manifest-v2.csv) |
+| **Route accessibility** | Responds without redirect/error and is responsive | [`../responsive-v2.json`](../responsive-v2.json), [`../deep-responsive-v2.json`](../deep-responsive-v2.json) (441 rows, overflow 0) |
+| **Blocked workflows** | Cannot be executed in this environment | Kortext LTI — see [`05-testing-report.md`](05-testing-report.md) §4.4 |
+| **Untested functionality** | Route-accessible only; not exercised interactively | Native Calendar / Forum / Messages surfaces in `coverage-matrix.csv` |
+| **Known pre-existing defects** | Present at the `main` baseline | `region` best-practice landmark advisory (126 pages, §5 of the a11y report); timetable live-chip contrast defect (pre-existing, corrected in the RC — §2.6 of the a11y report) |
+
 **Cross-cutting changes applied to every portal**
 
 - App shell (§6): consistent sidebar icon/label alignment, uniform icon containers, active indicators, reduced vertical spacing, predictable scrolling, accessible controls, long-label handling; compact collapsed state; mobile off-canvas drawer with focus management, `Esc` to close, body-scroll lock.
