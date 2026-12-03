@@ -263,7 +263,7 @@ ULMSTILECSS;
 .ulms-timetablemeta--delivery-workshop{background:#fce7f3;color:#9d174d}
 .ulms-timetablemeta--delivery-officehour{background:#f1f5f9;color:#334155}
 .ulms-timetablemeta--delivery-onlinelive{background:#fee2e2;color:#991b1b}
-.ulms-timetablemeta--joinlive{background:#0ea5e9;color:#fff;font-weight:700}
+.ulms-timetablemeta--joinlive{background:#0369a1;color:#fff;font-weight:700}
 .ulms-coursestat--att-absent{background:#fee2e2;color:#991b1b}
 .ulms-coursestat--att-late{background:#fef3c7;color:#92400e}
 .ulms-coursestat--att-present{background:#dcfce7;color:#166534}
