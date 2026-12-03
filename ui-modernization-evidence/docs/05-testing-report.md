@@ -403,6 +403,14 @@ which is not exercised by the PHPUnit suites. The approved baseline corpus
 `ratelimit_redis_store_test`, `role_login_regression_test`) executed and were **not
 skipped**.
 
+**Documentation-reconciliation commit run.** The documentation-only commit that introduced
+this section (`ae2f8707e049cb7ae826fafbe33c114028502319`) was itself validated by a
+subsequent ULMS CI run — run `47082036954` on `ae2f8707e` completed **success (4/4 jobs)**
+with the identical required annotation (`409 test(s), 2586 assertion(s), 0 failure(s), 0
+error(s), 0 skipped.`), consistent with the §5.1 treatment of documentation-only commits.
+Because it touches no application source, any further documentation-only commit is
+validated by an equivalent run.
+
 **Commit / evidence reconciliation (brief item 1).** The earlier Phase Two screenshot
 manifest cited `a84790b4758862add026115a6500a500a256c2b7` while the latest independently
 reviewed GitHub commit was `7545245899dc282f3c0510c908ab32e4a348db0c`. The difference is
