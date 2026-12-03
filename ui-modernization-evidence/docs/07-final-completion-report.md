@@ -186,12 +186,15 @@ each per spec §17). "Completed" = modernized + interaction-state captures.
 | Last reviewed tip (before the final RC) | `7545245899dc282f3c0510c908ab32e4a348db0c` (docs-only) |
 | Readiness fix — accessibility landmark + mobile grid | `a6b102266bcd278b677edce6a91f75306aa93d71` |
 | Readiness fix — timetable live-chip contrast | `0656c68f2c14be875ebff2a9d2cb116aec326b89` |
-| **Release-candidate commit (final tip)** | **`eea85b26ea598000af21ca1c9a96a608fd40dd71`** |
-| Commits ahead of `main` (as reviewed) | **45** (Phase One + Phase Two + readiness pass) |
+| **Release-candidate (application source)** | **`0656c68f2c14be875ebff2a9d2cb116aec326b89`** |
+| Evidence + documentation commit | `eea85b26ea598000af21ca1c9a96a608fd40dd71` (carries the full Phase Two evidence set) |
+| Documentation-only successors | `ae2f8707e`, `b85e7c713` and this reconciliation — validated by equivalent CI runs (see §5.1.2 of the testing report) |
+| Final branch tip | the tip of `feature/ulms-design-system-modernization`; its ULMS CI run is recorded in the testing report §5.1.2 |
+| Commits ahead of `main` (as reviewed) | **14** ahead of the approved baseline `28253677f` |
 | Pull request | **not created** — see §4.6 |
-| CI runs (required gate) | `46588831907` (Phase One baseline), `46853536758` (Phase Two tip `73a991508`), **`47080336005` (release candidate `eea85b26e`)** |
-| Required CI status | **success** on every run (4/4 jobs) |
-| Working tree at capture | **clean of tracked changes** (only untracked author diagnostics present) |
+| CI runs (required gate) | `46588831907` (Phase One baseline); `46853536758` (Phase Two tip `73a991508`); `47080336005` (evidence `eea85b26e`); `47082036954` (`ae2f8707e`); `47083806180` (`b85e7c713`) — all **success (4/4 jobs)** |
+| Required CI status | **success** on every run — 409 tests / 2,586 assertions / 0 failures / 0 errors / 0 skipped |
+| Working tree at hand-off | **clean of tracked changes** (only untracked author diagnostics present) |
 | `main` unmodified | **confirmed** — still `28253677f1692974799bbb2ac6633f94e58e4ac6` |
 | Production deployed | **no** |
 
@@ -210,6 +213,8 @@ release-candidate evidence is the set captured at the application-source commit
 ### 4.1 Commits
 
 ```
+b85e7c713 docs  Record documentation-reconciliation commit CI run (47082036954)
+ae2f8707e docs  Record final release-candidate CI run and reconcile Phase Two docs
 eea85b26e evid  Regenerate Phase Two evidence at release candidate and reconcile docs
 0656c68f2 fix   Fix WCAG 2 AA contrast on timetable live-class chip
 a6b102266 fix   Phase Two release-readiness: single main landmark and compact mobile quick-access grid
