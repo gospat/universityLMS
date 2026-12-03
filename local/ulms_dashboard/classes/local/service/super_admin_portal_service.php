@@ -450,7 +450,10 @@ class super_admin_portal_service {
             'navgroups' => $navgroups,
             'headercontext' => null,
             'summarycards' => [],
-            'quickaccess' => $quickaccess,
+            // §4: the sidebar is the principal navigation. Quick-access shortcuts
+            // are retained on the portal dashboard only; internal pages would
+            // otherwise repeat the same destinations a second time.
+            'quickaccess' => ($section === 'dashboard') ? $quickaccess : [],
         ];
     }
 

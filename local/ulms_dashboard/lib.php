@@ -185,9 +185,9 @@ ULMSTILECSS;
 .ulms-course-group__subitem-title{display:block;font-weight:600;color:#0f172a;text-decoration:none;font-size:.95rem;line-height:1.35}
 .ulms-course-group__subitem-title:hover{color:#1d4ed8;text-decoration:underline}
 .ulms-course-group__subitem-meta{margin-top:.3rem;color:#64748b;font-size:.85rem;line-height:1.5}
-.ulms-course-group__empty{padding:1rem 1.1rem;color:#94a3b8;font-style:italic;font-size:.88rem}
+.ulms-course-group__empty{padding:1rem 1.1rem;color:#475569;font-style:italic;font-size:.88rem}
 .ulms-coursestat{display:inline-flex;align-items:center;padding:.25rem .6rem;border-radius:999px;font-size:.78rem;font-weight:700;line-height:1}
-.ulms-coursestat--zero{background:#f1f5f9;color:#64748b;font-weight:600}
+.ulms-coursestat--zero{background:#f1f5f9;color:#475569;font-weight:600}
 .ulms-coursestat--open{background:#dbeafe;color:#1e40af}
 .ulms-coursestat--duesoon{background:#fef3c7;color:#92400e}
 .ulms-coursestat--duesoon7{background:#ede9fe;color:#5b21b6}
@@ -252,7 +252,7 @@ ULMSTILECSS;
 .ulms-timetablestatus--upcoming{background:#f1f5f9;color:#475569}
 .ulms-timetablestatus--completed{background:#dcfce7;color:#166534}
 .ulms-timetablestatus--missed{background:#e5e7eb;color:#374151}
-.ulms-timetablestatus--cancelled{background:#f1f5f9;color:#64748b}
+.ulms-timetablestatus--cancelled{background:#f1f5f9;color:#475569}
 .ulms-timetablemeta{display:inline-flex;align-items:center;padding:.05rem .4rem;border-radius:6px;font-size:.78rem;font-weight:600;line-height:1.4;background:#f1f5f9;color:#334155}
 .ulms-timetablemeta--time{background:#e0e7ff;color:#3730a3}
 .ulms-timetablemeta--location{background:#eff6ff;color:#1e40af}
@@ -263,12 +263,12 @@ ULMSTILECSS;
 .ulms-timetablemeta--delivery-workshop{background:#fce7f3;color:#9d174d}
 .ulms-timetablemeta--delivery-officehour{background:#f1f5f9;color:#334155}
 .ulms-timetablemeta--delivery-onlinelive{background:#fee2e2;color:#991b1b}
-.ulms-timetablemeta--joinlive{background:#0ea5e9;color:#fff;font-weight:700}
+.ulms-timetablemeta--joinlive{background:#0369a1;color:#fff;font-weight:700}
 .ulms-coursestat--att-absent{background:#fee2e2;color:#991b1b}
 .ulms-coursestat--att-late{background:#fef3c7;color:#92400e}
 .ulms-coursestat--att-present{background:#dcfce7;color:#166534}
 .ulms-coursestat--att-excused{background:#f1f5f9;color:#475569}
-.ulms-coursestat--att-zero{background:#f1f5f9;color:#64748b}
+.ulms-coursestat--att-zero{background:#f1f5f9;color:#475569}
 .ulms-attendancestatus{display:inline-flex;align-items:center;padding:.08rem .45rem;border-radius:6px;font-size:.78rem;font-weight:700;line-height:1.4}
 .ulms-attendancestatus--present{background:#dcfce7;color:#166534}
 .ulms-attendancestatus--late{background:#fef3c7;color:#92400e}
@@ -338,7 +338,17 @@ ULMSASSIGNCSS;
                 continue;
             }
 
-            if ($active || $url === null) {
+            if ($url === null) {
+                // No destination = not navigation. These are meta/status values
+                // (e.g. the dashboard's current academic period, course count and
+                // progress), so they are rendered with the non-interactive
+                // `ulms-chip` class instead of the button-like `ulms-nav-pill`
+                // (§3 "narrow rounded badges", §5 "pills reserved for short
+                // status", §8 "remove oversized status pills"). This follows the
+                // established convention that only a real <a> destination carries
+                // `ulms-nav-pill` (see AC11 in the lecturer-portal refactor spec).
+                $links[] = html_writer::tag('span', format_string($label), ['class' => 'ulms-chip']);
+            } else if ($active) {
                 $links[] = html_writer::tag('span', format_string($label), ['class' => 'ulms-nav-pill ulms-nav-pill--active']);
             } else {
                 $links[] = html_writer::link($url, format_string($label), ['class' => 'ulms-nav-pill']);
@@ -354,7 +364,61 @@ ULMSASSIGNCSS;
 }
 
 /**
+ * Normalises a summary-card value into trimmed, non-empty parts.
+ *
+ * Comma-separated values (for example a list of enabled authentication plugins)
+ * are split so they can be presented as individual chips instead of one long
+ * wrapped string.
+ *
+ * @param string $value
+ * @return array<int, string>
+ */
+function local_ulms_dashboard_split_summary_card_value(string $value): array {
+    $parts = array_map('trim', explode(',', $value));
+    $parts = array_values(array_filter($parts, static function(string $part): bool {
+        return $part !== '';
+    }));
+
+    return $parts === [] ? [trim($value)] : $parts;
+}
+
+/**
+ * Infers a presentation variant for a summary card that does not declare one.
+ *
+ * Numerical and percentage metrics keep the large numeric treatment. Values that
+ * are clearly long textual configuration strings (or comma-separated lists of
+ * enabled services) are presented as text or chip lists so long configuration
+ * values never render as oversized, awkwardly wrapped numbers (spec §7).
+ *
+ * @param string $value
+ * @return string One of numeric, percent, status, text or list.
+ */
+function local_ulms_dashboard_infer_summary_card_variant(string $value): string {
+    $plain = trim($value);
+    if ($plain === '') {
+        return 'numeric';
+    }
+
+    // Plain numbers, ratios and percentages stay as metrics (e.g. "10", "3 / 10", "42%").
+    if (preg_match('/^[+-]?\d[\d,.\s\/]*%?$/', $plain) === 1) {
+        return str_ends_with($plain, '%') ? 'percent' : 'numeric';
+    }
+
+    // Only genuinely long, non-numeric strings are reclassified; short values keep
+    // the existing numeric treatment so unchanged callers render exactly as before.
+    if (core_text::strlen($plain) > 18) {
+        return count(local_ulms_dashboard_split_summary_card_value($plain)) > 1 ? 'list' : 'text';
+    }
+
+    return 'numeric';
+}
+
+/**
  * Renders a summary KPI grid.
+ *
+ * Each card accepts an optional "variant" (numeric, percent, status, text or
+ * list). When omitted the variant is inferred from the value so long textual
+ * configuration values never appear as oversized metric typography.
  *
  * @param array<int, array<string, mixed>> $cards
  * @return string
@@ -364,11 +428,29 @@ function local_ulms_dashboard_render_summary_cards(array $cards): string {
         return '';
     }
 
+    $allowedvariants = ['numeric', 'percent', 'status', 'text', 'list'];
+
     $content = html_writer::start_div('ulms-kpi-grid');
     foreach ($cards as $card) {
-        $content .= html_writer::start_div('ulms-kpi-card');
+        $rawvalue = (string)($card['value'] ?? '');
+        $variant = isset($card['variant']) ? (string)$card['variant'] : null;
+        if ($variant === null || !in_array($variant, $allowedvariants, true)) {
+            $variant = local_ulms_dashboard_infer_summary_card_variant($rawvalue);
+        }
+
+        $content .= html_writer::start_div('ulms-kpi-card ulms-kpi-card--' . $variant);
         $content .= html_writer::tag('span', format_string((string)($card['label'] ?? '')), ['class' => 'ulms-kpi-card__label']);
-        $content .= html_writer::tag('strong', format_string((string)($card['value'] ?? '')), ['class' => 'ulms-kpi-card__value']);
+
+        if ($variant === 'list') {
+            $content .= html_writer::start_div('ulms-kpi-card__value ulms-kpi-card__value--list');
+            foreach (local_ulms_dashboard_split_summary_card_value($rawvalue) as $item) {
+                $content .= html_writer::span(format_string($item), 'ulms-chip');
+            }
+            $content .= html_writer::end_div();
+        } else {
+            $content .= html_writer::tag('strong', format_string($rawvalue), ['class' => 'ulms-kpi-card__value']);
+        }
+
         if (!empty($card['description'])) {
             $content .= html_writer::tag('p', format_string((string)$card['description']), ['class' => 'ulms-kpi-card__meta']);
         }
@@ -428,8 +510,27 @@ ULMSFORM;
  * @return string
  */
 function local_ulms_dashboard_render_panel(array $panel): string {
+    // Spec §5: one primary surface per logical card. A panel whose body is a grid
+    // or list of surface items (.ulms-action-card, .ulms-list__item,
+    // .ulms-course-group, .ulms-programme-tile) must not itself be a surface, or
+    // the page shows a "card inside a card". Such panels therefore render as a
+    // borderless .ulms-section so each item is the only surface. Panels whose body
+    // is flowing content ('definition' / 'html') keep the bordered .ulms-panel
+    // surface, as does a panel with no items (it shows only an empty-state).
+    // An explicit 'surface' => true/false always wins over the default.
+    $style = (string)($panel['style'] ?? 'cards');
+    $items = $panel['items'] ?? [];
+    $tiles = $panel['tiles'] ?? [];
+    $surfacefulstyles = ['cards', 'list', 'coursegroups'];
+    $hassurfacecontent = !empty($tiles)
+        || (!empty($items) && in_array($style, $surfacefulstyles, true));
+    if (array_key_exists('surface', $panel)) {
+        $sectiononly = $panel['surface'] === false;
+    } else {
+        $sectiononly = $hassurfacecontent;
+    }
     $variant = !empty($panel['soft']) ? ' ulms-panel--soft' : '';
-    $content = html_writer::start_div('ulms-panel' . $variant);
+    $content = html_writer::start_div($sectiononly ? 'ulms-section' : ('ulms-panel' . $variant));
     $content .= html_writer::start_div('ulms-panel__header');
     $content .= html_writer::start_div();
     $content .= html_writer::tag('h2', format_string((string)($panel['title'] ?? '')), ['class' => 'ulms-panel__title']);
@@ -440,7 +541,6 @@ function local_ulms_dashboard_render_panel(array $panel): string {
     $content .= html_writer::end_div();
     $content .= html_writer::start_div('ulms-panel__body');
 
-    $tiles = $panel['tiles'] ?? [];
     if (!empty($tiles)) {
         $tileshtml = '';
         foreach ($tiles as $tile) {
@@ -448,9 +548,6 @@ function local_ulms_dashboard_render_panel(array $panel): string {
         }
         $content .= html_writer::div($tileshtml, 'ulms-tiles');
     }
-
-    $style = (string)($panel['style'] ?? 'cards');
-    $items = $panel['items'] ?? [];
 
     if (empty($items) && !empty($panel['emptytitle'])) {
         $content .= html_writer::div(

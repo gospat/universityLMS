@@ -1,0 +1,131 @@
+{
+  "artifact": "cookie-consent-verification",
+  "scope": "FINAL RELEASE READINESS §3 — complete cookie preferences verification",
+  "branch": "feature/ulms-design-system-modernization",
+  "generated": "2026-12-02",
+  "tool": "ulms-cookie-probe.mjs (Puppeteer, real Chrome, isolated browser contexts)",
+  "viewports": [
+    { "label": "narrow", "width": 320, "height": 568 },
+    { "label": "mobile", "width": 390, "height": 844 }
+  ],
+  "implementation": {
+    "plugin": "local/ulms_privacy",
+    "entry": "local_ulms_privacy_extend_navigation()",
+    "banner_id": "ulms-cookie-banner",
+    "controls": {
+      "accept_all": "#ulms-cc-acceptall",
+      "reject_non_essential": "#ulms-cc-reject",
+      "save_preferences": "#ulms-cc-save",
+      "reopen": "[data-ulms-cc-reopen]"
+    },
+    "cookie": "ulms_cookie_consent (base64 JSON {strict,analytics,marketing,ts,v}; Max-Age=180d; Path=/; SameSite=Lax; Secure)",
+    "escape_handler_source": "local/ulms_privacy/lib.php:219"
+  },
+  "results": [
+    {
+      "viewport": "narrow",
+      "width": 320,
+      "height": 568,
+      "fresh_banner": {
+        "visible": true,
+        "internal_scroll": true,
+        "scroll_height": 776,
+        "client_height": 452,
+        "panel_rect": { "x": 12, "y": 106, "w": 296, "h": 454 },
+        "controls_reachable_after_internal_scroll": {
+          "accept_all": { "fully_inside_viewport": true, "hit_testable": true },
+          "reject_non_essential": { "fully_inside_viewport": true, "hit_testable": true },
+          "save_preferences": { "fully_inside_viewport": true, "hit_testable": true }
+        },
+        "reopen_control_present": false
+      },
+      "keyboard_only_accept_all": {
+        "focus_order_in_panel": ["A (skip link)", "ulms-cc-analytics", "ulms-cc-marketing", "ulms-cc-reject", "...ulms-cc-save", "...ulms-cc-acceptall"],
+        "activated": "ulms-cc-acceptall via Tab then Enter",
+        "consent_stored": { "strict": true, "analytics": true, "marketing": true }
+      },
+      "customised_preferences_persistence": {
+        "chosen": { "analytics": true, "marketing": false },
+        "stored_after_save": { "strict": true, "analytics": true, "marketing": false },
+        "stored_after_refresh": { "strict": true, "analytics": true, "marketing": false },
+        "banner_hidden_after_save_and_refresh": true,
+        "reopen_control_visible": true,
+        "reopened_panel_visible": true,
+        "reopened_reflects_stored": { "analytics": true, "marketing": false, "strict": true, "strict_disabled": true }
+      },
+      "escape_first_visit": {
+        "consent_before": null,
+        "consent_after": { "strict": true, "analytics": false, "marketing": false },
+        "stores_implicit_choice": true,
+        "reload_occurred": true
+      },
+      "escape_with_panel_hidden": { "changed": false, "inert": true },
+      "escape_after_reopen": {
+        "stored_before": { "strict": true, "analytics": true, "marketing": true },
+        "stored_after": { "strict": true, "analytics": false, "marketing": false },
+        "changed": true,
+        "overwrites_saved_preferences": true
+      }
+    },
+    {
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "fresh_banner": {
+        "visible": true,
+        "internal_scroll": true,
+        "scroll_height": 713,
+        "client_height": 673,
+        "panel_rect": { "x": 12, "y": 161, "w": 366, "h": 675 },
+        "controls_reachable_after_internal_scroll": {
+          "accept_all": { "fully_inside_viewport": true, "hit_testable": true },
+          "reject_non_essential": { "fully_inside_viewport": true, "hit_testable": true },
+          "save_preferences": { "fully_inside_viewport": true, "hit_testable": true }
+        },
+        "reopen_control_present": false
+      },
+      "keyboard_only_accept_all": {
+        "activated": "ulms-cc-acceptall via Tab then Enter",
+        "consent_stored": { "strict": true, "analytics": true, "marketing": true }
+      },
+      "customised_preferences_persistence": {
+        "chosen": { "analytics": true, "marketing": false },
+        "stored_after_save": { "strict": true, "analytics": true, "marketing": false },
+        "stored_after_refresh": { "strict": true, "analytics": true, "marketing": false },
+        "banner_hidden_after_save_and_refresh": true,
+        "reopen_control_visible": true,
+        "reopened_panel_visible": true,
+        "reopened_reflects_stored": { "analytics": true, "marketing": false, "strict": true, "strict_disabled": true }
+      },
+      "escape_first_visit": {
+        "consent_before": null,
+        "consent_after": { "strict": true, "analytics": false, "marketing": false },
+        "stores_implicit_choice": true,
+        "reload_occurred": true
+      },
+      "escape_with_panel_hidden": { "changed": false, "inert": true },
+      "escape_after_reopen": {
+        "stored_before": { "strict": true, "analytics": true, "marketing": true },
+        "stored_after": { "strict": true, "analytics": false, "marketing": false },
+        "changed": true,
+        "overwrites_saved_preferences": true
+      }
+    }
+  ],
+  "conclusions": {
+    "all_consent_actions_operable_at_320_and_390": true,
+    "internal_scroll_verified_both_viewports": true,
+    "keyboard_only_completion_verified": true,
+    "customised_preferences_persist_after_refresh": true,
+    "customised_preferences_reflected_on_reopen": true,
+    "privacy_and_consent_requirements_preserved": true,
+    "escape_behaviour": {
+      "panel_hidden": "inert (no change)",
+      "first_visit_panel_visible": "stores an implicit reject-non-essential choice and reloads",
+      "after_reopen": "OVERWRITES the previously saved preference with reject-non-essential and reloads",
+      "cross_dialog_interference": "the handler is a document-level keydown listener with no overlay/target guard, so ANY Escape press while the panel is visible (first visit or reopened) also fires — including Escape intended to dismiss another Moodle modal/dialog, which additionally discards the modal and forces a page reload",
+      "contract_violation": "local/ulms_privacy/lib.php:174-179 documents that reopening the panel must not accept, reject or default anything and that the user must choose again to store a new preference; the Escape handler at line 219 breaks that documented contract when the panel has been reopened",
+      "recommended_fix": "Scope the Escape handler so it (a) never overwrites an existing stored choice and (b) does not act when another overlay/dialog owns the Escape key (e.g. only act when the panel was freshly presented and no modal is open). Not applied in this release-readiness pass — see final report residual list."
+    }
+  }
+}

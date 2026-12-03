@@ -1,0 +1,230 @@
+[
+  {
+    "surface": "Course editing + TinyMCE",
+    "route": "/course/edit.php?id=6",
+    "role": "editingteacher",
+    "httpStatus": 200,
+    "title": "Edit course settings | BELLS TECH",
+    "h1": "INTODUCTION TO BIOLOGY",
+    "mainLandmarks": 1,
+    "regionMain": true,
+    "formPresent": true,
+    "tinymce": {
+      "api": false,
+      "editors": [],
+      "iframes": 1,
+      "toxContainers": 1,
+      "editable": false,
+      "writable": false,
+      "restored": null
+    },
+    "screenshot": "teacher-courseedit-tinymce.png"
+  },
+  {
+    "surface": "File picker dialog",
+    "route": "/mod/forum/post.php?forum=7",
+    "role": "editingteacher",
+    "httpStatus": 200,
+    "title": "BIO201: Add a new topic | BELLS TECH",
+    "h1": "Announcements",
+    "mainLandmarks": 1,
+    "regionMain": true,
+    "filemanagerPresent": true,
+    "addClicked": true,
+    "dialog": {
+      "open": true,
+      "cls": "fp-content",
+      "repos": [
+        "Content bank",
+        "Content bank",
+        "Content bank",
+        "Server files",
+        "Server files",
+        "Server files",
+        "Recent files",
+        "Recent files",
+        "Recent files",
+        "Upload a file"
+      ],
+      "hasContent": true
+    },
+    "screenshot": "teacher-filepicker-dialog.png"
+  },
+  {
+    "surface": "Assignment grading",
+    "route": "/mod/assign/view.php?id=20&action=grading",
+    "role": "editingteacher",
+    "httpStatus": 200,
+    "title": "BIO201: Cell Structure Lab Report - Submissions | BELLS TECH",
+    "h1": "Cell Structure Lab Report",
+    "mainLandmarks": 1,
+    "regionMain": true,
+    "grading": {
+      "gradingTable": true,
+      "gradingForm": false,
+      "rows": 0
+    },
+    "screenshot": "teacher-assign-grading.png"
+  },
+  {
+    "surface": "Gradebook",
+    "route": "/grade/report/grader/index.php?id=6",
+    "role": "editingteacher",
+    "httpStatus": 200,
+    "title": "Grader report | INTODUCTION TO BIOLOGY | BELLS TECH",
+    "h1": "INTODUCTION TO BIOLOGY",
+    "mainLandmarks": 1,
+    "regionMain": true,
+    "gradebook": {
+      "graderTable": true,
+      "headers": 0,
+      "rowCount": 5,
+      "searchField": false
+    },
+    "screenshot": "teacher-gradebook.png"
+  },
+  {
+    "surface": "Question bank",
+    "route": "/question/edit.php?cmid=27",
+    "role": "editingteacher",
+    "httpStatus": 200,
+    "title": "Edit questions | BELLS TECH",
+    "h1": "Chapter 2 Cell Biology MCQ",
+    "mainLandmarks": 1,
+    "regionMain": true,
+    "questionbank": {
+      "questionList": true,
+      "questionCount": 0,
+      "addLink": true,
+      "createControl": true
+    },
+    "screenshot": "teacher-questionbank.png"
+  },
+  {
+    "surface": "Calendar",
+    "route": "/calendar/view.php?view=month",
+    "role": "editingteacher",
+    "httpStatus": 200,
+    "title": "BELLS TECH: Calendar: Detailed month view: December 2026 | BELLS TECH",
+    "h1": "Attendance",
+    "mainLandmarks": 1,
+    "regionMain": true,
+    "calendar": {
+      "calendarTable": true,
+      "controls": true,
+      "dayCells": 35,
+      "newEventButton": true
+    },
+    "screenshot": "teacher-calendar.png"
+  },
+  {
+    "surface": "Course view shell",
+    "route": "/course/view.php?id=6",
+    "role": "editingteacher",
+    "httpStatus": 200,
+    "title": "Course: INTODUCTION TO BIOLOGY | BELLS TECH",
+    "h1": "INTODUCTION TO BIOLOGY",
+    "mainLandmarks": 1,
+    "regionMain": true,
+    "course": {
+      "sections": 10,
+      "activityLinks": 3,
+      "editModeToggle": true
+    },
+    "screenshot": "teacher-courseview.png"
+  },
+  {
+    "surface": "Mod assign",
+    "route": "/mod/assign/view.php?id=20",
+    "role": "editingteacher",
+    "httpStatus": 200,
+    "title": "BIO201: Cell Structure Lab Report | BELLS TECH",
+    "h1": "Cell Structure Lab Report",
+    "mainLandmarks": 1,
+    "regionMain": true,
+    "screenshot": "teacher-mod-assign.png"
+  },
+  {
+    "surface": "Mod quiz",
+    "route": "/mod/quiz/view.php?id=27",
+    "role": "editingteacher",
+    "httpStatus": 200,
+    "title": "BIO201: Chapter 2 Cell Biology MCQ | BELLS TECH",
+    "h1": "Quizzes",
+    "mainLandmarks": 1,
+    "regionMain": true,
+    "screenshot": "teacher-mod-quiz.png"
+  },
+  {
+    "surface": "Mod forum",
+    "route": "/mod/forum/view.php?id=10",
+    "role": "editingteacher",
+    "httpStatus": 200,
+    "title": "Announcements | BELLS TECH",
+    "h1": "Announcements",
+    "mainLandmarks": 1,
+    "regionMain": true,
+    "screenshot": "teacher-mod-forum.png"
+  },
+  {
+    "surface": "Assignment submission",
+    "route": "/mod/assign/view.php?id=20",
+    "role": "student",
+    "httpStatus": 200,
+    "title": "BIO201: Cell Structure Lab Report | BELLS TECH",
+    "h1": "Assignments",
+    "mainLandmarks": 1,
+    "regionMain": true,
+    "view": {
+      "submissionStatus": true,
+      "addSubmissionBtn": false,
+      "gradingStatus": false
+    },
+    "addSubmissionClicked": false,
+    "submissionForm": {
+      "editorPresent": false,
+      "filemanagerPresent": false,
+      "submitButton": false,
+      "onSubmissionPage": false
+    },
+    "screenshot": "student-assign-submission.png"
+  },
+  {
+    "surface": "Quiz participation",
+    "route": "/mod/quiz/view.php?id=27",
+    "role": "student",
+    "httpStatus": 200,
+    "title": "BIO201: Chapter 2 Cell Biology MCQ | BELLS TECH",
+    "h1": "Quizzes",
+    "mainLandmarks": 1,
+    "regionMain": true,
+    "view": {
+      "attemptButton": false,
+      "info": true
+    },
+    "attemptStarted": false,
+    "attempt": {
+      "onAttemptPage": false,
+      "questionCount": 0,
+      "answerInputs": 0,
+      "navigation": false,
+      "hasAnswerableQuestion": false
+    },
+    "screenshot": "student-quiz-attempt.png"
+  },
+  {
+    "surface": "Student grade report",
+    "route": "/grade/report/user/index.php?id=6",
+    "role": "student",
+    "httpStatus": 200,
+    "title": "User report | INTODUCTION TO BIOLOGY | BELLS TECH",
+    "h1": "Course grades",
+    "mainLandmarks": 1,
+    "regionMain": true,
+    "gradebook": {
+      "userReport": true,
+      "rows": 4
+    },
+    "screenshot": "student-gradereport.png"
+  }
+]

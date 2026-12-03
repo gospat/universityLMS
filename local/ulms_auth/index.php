@@ -65,7 +65,11 @@ echo html_writer::tag('p', get_string('portallandingnote', 'local_ulms_auth'), [
 echo html_writer::end_div();
 
 echo html_writer::start_div('ulms-role-login__layout');
-echo html_writer::start_div('ulms-panel ulms-role-login__panel ulms-role-login__panel--primary');
+// Spec §5: this panel's body is a grid of surface cards
+// (.ulms-role-login__alternate-card). The wrapper must therefore not be a
+// surface itself, so it renders as a borderless .ulms-section and each portal
+// card is the only surface.
+echo html_writer::start_div('ulms-section ulms-role-login__panel ulms-role-login__panel--primary');
 echo html_writer::start_div('ulms-panel__header');
 echo html_writer::start_div();
 echo html_writer::tag('h2', get_string('portallandingpaneltitle', 'local_ulms_auth'), ['class' => 'ulms-panel__title']);

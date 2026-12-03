@@ -1,0 +1,29 @@
+Inter — self-hosted variable font
+=================================
+
+File:    inter-variable.woff2
+Used by: theme/ulms_university (SCSS @font-face in scss/_typography.scss,
+         font family stack in scss/_tokens.scss and lib.php).
+
+Upstream: Inter, by Rasmus Andersson — https://rsms.me/inter/
+          Source repository: https://github.com/rsms/inter
+
+Licence: SIL Open Font License, Version 1.1 (OFL-1.1)
+
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This licence is available with a FAQ at: https://openfontlicense.org
+
+The OFL permits the font to be used, studied, modified and redistributed
+freely as part of software (including embedding and web-font serving) provided
+that:
+  - the font is not sold on its own;
+  - any derivative font is distributed under the same OFL licence and may not
+    use the reserved font name(s);
+  - the copyright and licence notice are retained.
+
+Attribution is therefore retained here, alongside the font file, as required by
+the licence. No modification to the font outline data has been made for this
+project; the variable font is served unmodified through Moodle's theme font
+handler ([[font:theme|inter-variable.woff2]]).

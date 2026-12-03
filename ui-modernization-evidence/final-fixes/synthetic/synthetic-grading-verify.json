@@ -1,0 +1,1945 @@
+{
+  "generated": "2026-12-03T13:14:51.908Z",
+  "base": "http://127.0.0.1:8000",
+  "out": "/Users/gloriousanjorin-adeboye/UNIVERSITY LMS/ui-modernization-evidence/final-fixes/synthetic",
+  "fixture": {
+    "firstname": "Bartholomew-Alexanderson",
+    "lastname": "Nwosu-Chukwuemeka-Okonkwo",
+    "email": "bartholomew.alexanderson.nwosu.chukwuemeka@students.bellsuniversity.edu.ng",
+    "status": "No submission — extension granted to 2026-12-15 23:59",
+    "onlinetext": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+    "comment": "Reviewed and released to the student portal; feedback attached to the grading form.",
+    "modified": "Wednesday, 31 December 2026, 11:59 PM"
+  },
+  "runs": {
+    "desktop": {
+      "loginOk": true,
+      "loginUser": "lecturer",
+      "url": "http://127.0.0.1:8000/mod/assign/view.php?id=38&action=grading",
+      "baseline": {
+        "found": true,
+        "tableWidthPx": 1905,
+        "tableScrollWidth": 1905,
+        "tableDisplay": "table",
+        "tableOverflowX": "visible",
+        "tableLayout": "auto",
+        "sumHeaderWidthPx": 1905,
+        "wrapperIsTableParent": true,
+        "wrapper": {
+          "className": "ulms-table-scroll",
+          "clientWidth": 1058,
+          "scrollWidth": 1905,
+          "scrolls": true
+        },
+        "maxHeaderHeightPx": 117,
+        "minHeaderWidthPx": 78,
+        "maxHeaderLineBoxes": 10,
+        "heads": [
+          {
+            "label": "SelectBulk actions selectionSelect all",
+            "widthPx": 78,
+            "heightPx": 117,
+            "lineBoxes": 7,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "First nameSort by First name Ascending /",
+            "widthPx": 173,
+            "heightPx": 117,
+            "lineBoxes": 10,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Email addressSort by Email address Ascen",
+            "widthPx": 171,
+            "heightPx": 117,
+            "lineBoxes": 4,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "StatusSort by Status Ascending",
+            "widthPx": 156,
+            "heightPx": 117,
+            "lineBoxes": 4,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "GradeSort by Grade Ascending",
+            "widthPx": 185,
+            "heightPx": 117,
+            "lineBoxes": 4,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Last modified (submission)Sort by Last m",
+            "widthPx": 128,
+            "heightPx": 117,
+            "lineBoxes": 8,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Online text",
+            "widthPx": 79,
+            "heightPx": 117,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "File submissions",
+            "widthPx": 352,
+            "heightPx": 117,
+            "lineBoxes": 2,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Submission comments",
+            "widthPx": 118,
+            "heightPx": 117,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Last modified (grade)Sort by Last modifi",
+            "widthPx": 119,
+            "heightPx": 117,
+            "lineBoxes": 8,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Feedback comments",
+            "widthPx": 109,
+            "heightPx": 117,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Feedback files",
+            "widthPx": 104,
+            "heightPx": 117,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Final grade",
+            "widthPx": 133,
+            "heightPx": 117,
+            "lineBoxes": 2,
+            "overflowWrap": "break-word"
+          }
+        ],
+        "cells": [
+          {
+            "text": "Select ULMS Student",
+            "widthPx": 78,
+            "heightPx": 115,
+            "lineBoxes": 3
+          },
+          {
+            "text": "USULMS Student",
+            "widthPx": 173,
+            "heightPx": 115,
+            "lineBoxes": 3
+          },
+          {
+            "text": "student@ulms.local",
+            "widthPx": 171,
+            "heightPx": 115,
+            "lineBoxes": 1
+          },
+          {
+            "text": "Submitted for grading Graded Submission actions",
+            "widthPx": 156,
+            "heightPx": 115,
+            "lineBoxes": 5
+          },
+          {
+            "text": "75.00 / 100.00 Grade actions",
+            "widthPx": 185,
+            "heightPx": 115,
+            "lineBoxes": 3
+          },
+          {
+            "text": "Wednesday, 2 December 2026, 5:04 PM",
+            "widthPx": 128,
+            "heightPx": 115,
+            "lineBoxes": 4
+          },
+          {
+            "text": "",
+            "widthPx": 79,
+            "heightPx": 115,
+            "lineBoxes": 3
+          },
+          {
+            "text": "assignment-upload.txt 2 December 2026, 5:04 PM",
+            "widthPx": 352,
+            "heightPx": 115,
+            "lineBoxes": 4
+          },
+          {
+            "text": "",
+            "widthPx": 18,
+            "heightPx": 45,
+            "lineBoxes": 1
+          },
+          {
+            "text": "assignment-upload.txt 2 December 2026, 5:04 PM",
+            "widthPx": 300,
+            "heightPx": 45,
+            "lineBoxes": 4
+          },
+          {
+            "text": "Comments (0)",
+            "widthPx": 118,
+            "heightPx": 115,
+            "lineBoxes": 5
+          },
+          {
+            "text": "Wednesday, 2 December 2026, 5:05 PM",
+            "widthPx": 119,
+            "heightPx": 115,
+            "lineBoxes": 4
+          },
+          {
+            "text": "",
+            "widthPx": 109,
+            "heightPx": 115,
+            "lineBoxes": 0
+          },
+          {
+            "text": "",
+            "widthPx": 104,
+            "heightPx": 115,
+            "lineBoxes": 1
+          },
+          {
+            "text": "75.00 / 100.00",
+            "widthPx": 133,
+            "heightPx": 115,
+            "lineBoxes": 1
+          }
+        ]
+      },
+      "injection": {
+        "injected": true,
+        "heads": [
+          "selectbulk actions selectionselect all",
+          "first namesort by first name ascending  / last namesort by last name ascending ",
+          "email addresssort by email address ascending ",
+          "statussort by status ascending ",
+          "gradesort by grade ascending ",
+          "last modified (submission)sort by last modified (submission) ascending ",
+          "online text",
+          "file submissions",
+          "submission comments",
+          "last modified (grade)sort by last modified (grade) ascending ",
+          "feedback comments",
+          "feedback files",
+          "final grade"
+        ],
+        "renamed": {
+          "first": 1,
+          "last": 1,
+          "email": 2,
+          "status": 3,
+          "online": 6,
+          "comment": 8
+        }
+      },
+      "withSyntheticData": {
+        "found": true,
+        "tableWidthPx": 2224,
+        "tableScrollWidth": 2224,
+        "tableDisplay": "table",
+        "tableOverflowX": "visible",
+        "tableLayout": "auto",
+        "sumHeaderWidthPx": 2225,
+        "wrapperIsTableParent": true,
+        "wrapper": {
+          "className": "ulms-table-scroll",
+          "clientWidth": 1058,
+          "scrollWidth": 2224,
+          "scrolls": true
+        },
+        "maxHeaderHeightPx": 117,
+        "minHeaderWidthPx": 78,
+        "maxHeaderLineBoxes": 8,
+        "heads": [
+          {
+            "label": "SelectBulk actions selectionSelect all",
+            "widthPx": 78,
+            "heightPx": 117,
+            "lineBoxes": 7,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "First nameSort by First name Ascending /",
+            "widthPx": 266,
+            "heightPx": 117,
+            "lineBoxes": 8,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Email addressSort by Email address Ascen",
+            "widthPx": 617,
+            "heightPx": 117,
+            "lineBoxes": 4,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "StatusSort by Status Ascending",
+            "widthPx": 112,
+            "heightPx": 117,
+            "lineBoxes": 4,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "GradeSort by Grade Ascending",
+            "widthPx": 185,
+            "heightPx": 117,
+            "lineBoxes": 4,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Last modified (submission)Sort by Last m",
+            "widthPx": 128,
+            "heightPx": 117,
+            "lineBoxes": 8,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Online text",
+            "widthPx": 117,
+            "heightPx": 117,
+            "lineBoxes": 2,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "File submissions",
+            "widthPx": 139,
+            "heightPx": 117,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Submission comments",
+            "widthPx": 118,
+            "heightPx": 117,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Last modified (grade)Sort by Last modifi",
+            "widthPx": 119,
+            "heightPx": 117,
+            "lineBoxes": 8,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Feedback comments",
+            "widthPx": 109,
+            "heightPx": 117,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Feedback files",
+            "widthPx": 104,
+            "heightPx": 117,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Final grade",
+            "widthPx": 133,
+            "heightPx": 117,
+            "lineBoxes": 2,
+            "overflowWrap": "break-word"
+          }
+        ],
+        "cells": [
+          {
+            "text": "Select ULMS Student",
+            "widthPx": 78,
+            "heightPx": 318,
+            "lineBoxes": 3
+          },
+          {
+            "text": "Nwosu-Chukwuemeka-Okonkwo",
+            "widthPx": 266,
+            "heightPx": 318,
+            "lineBoxes": 2
+          },
+          {
+            "text": "bartholomew.alexanderson.nwosu.chukwuemeka@stude",
+            "widthPx": 617,
+            "heightPx": 318,
+            "lineBoxes": 1
+          },
+          {
+            "text": "No submission — extension granted to 2026-12-15 ",
+            "widthPx": 112,
+            "heightPx": 318,
+            "lineBoxes": 8
+          },
+          {
+            "text": "75.00 / 100.00 Grade actions",
+            "widthPx": 185,
+            "heightPx": 318,
+            "lineBoxes": 3
+          },
+          {
+            "text": "Wednesday, 31 December 2026, 11:59 PM",
+            "widthPx": 128,
+            "heightPx": 318,
+            "lineBoxes": 4
+          },
+          {
+            "text": "Lorem ipsum dolor sit amet, consectetur adipisci",
+            "widthPx": 117,
+            "heightPx": 318,
+            "lineBoxes": 28
+          },
+          {
+            "text": "Reviewed and released to the student portal; fee",
+            "widthPx": 139,
+            "heightPx": 318,
+            "lineBoxes": 46
+          },
+          {
+            "text": "Reviewed and released to the student portal; fee",
+            "widthPx": 18,
+            "heightPx": 113,
+            "lineBoxes": 41
+          },
+          {
+            "text": "Wednesday, 31 December 2026, 11:59 PM",
+            "widthPx": 87,
+            "heightPx": 113,
+            "lineBoxes": 6
+          },
+          {
+            "text": "Comments (0)",
+            "widthPx": 118,
+            "heightPx": 318,
+            "lineBoxes": 5
+          },
+          {
+            "text": "Wednesday, 2 December 2026, 5:05 PM",
+            "widthPx": 119,
+            "heightPx": 318,
+            "lineBoxes": 4
+          },
+          {
+            "text": "",
+            "widthPx": 109,
+            "heightPx": 318,
+            "lineBoxes": 0
+          },
+          {
+            "text": "",
+            "widthPx": 104,
+            "heightPx": 318,
+            "lineBoxes": 1
+          },
+          {
+            "text": "75.00 / 100.00",
+            "widthPx": 133,
+            "heightPx": 318,
+            "lineBoxes": 1
+          }
+        ]
+      },
+      "withSyntheticDataDefectReproduced": {
+        "found": true,
+        "tableWidthPx": 1058,
+        "tableScrollWidth": 1058,
+        "tableDisplay": "table",
+        "tableOverflowX": "visible",
+        "tableLayout": "auto",
+        "sumHeaderWidthPx": 1058,
+        "wrapperIsTableParent": true,
+        "wrapper": {
+          "className": "ulms-table-scroll",
+          "clientWidth": 1058,
+          "scrollWidth": 1058,
+          "scrolls": false
+        },
+        "maxHeaderHeightPx": 230,
+        "minHeaderWidthPx": 46,
+        "maxHeaderLineBoxes": 20,
+        "heads": [
+          {
+            "label": "SelectBulk actions selectionSelect all",
+            "widthPx": 46,
+            "heightPx": 230,
+            "lineBoxes": 15,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "First nameSort by First name Ascending /",
+            "widthPx": 266,
+            "heightPx": 230,
+            "lineBoxes": 8,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Email addressSort by Email address Ascen",
+            "widthPx": 69,
+            "heightPx": 230,
+            "lineBoxes": 14,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "StatusSort by Status Ascending",
+            "widthPx": 66,
+            "heightPx": 230,
+            "lineBoxes": 6,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "GradeSort by Grade Ascending",
+            "widthPx": 95,
+            "heightPx": 230,
+            "lineBoxes": 4,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Last modified (submission)Sort by Last m",
+            "widthPx": 64,
+            "heightPx": 230,
+            "lineBoxes": 20,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Online text",
+            "widthPx": 75,
+            "heightPx": 230,
+            "lineBoxes": 3,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "File submissions",
+            "widthPx": 71,
+            "heightPx": 230,
+            "lineBoxes": 8,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Submission comments",
+            "widthPx": 61,
+            "heightPx": 230,
+            "lineBoxes": 9,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Last modified (grade)Sort by Last modifi",
+            "widthPx": 64,
+            "heightPx": 230,
+            "lineBoxes": 16,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Feedback comments",
+            "widthPx": 61,
+            "heightPx": 230,
+            "lineBoxes": 8,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Feedback files",
+            "widthPx": 60,
+            "heightPx": 230,
+            "lineBoxes": 6,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Final grade",
+            "widthPx": 60,
+            "heightPx": 230,
+            "lineBoxes": 5,
+            "overflowWrap": "anywhere"
+          }
+        ],
+        "cells": [
+          {
+            "text": "Select ULMS Student",
+            "widthPx": 46,
+            "heightPx": 700,
+            "lineBoxes": 3
+          },
+          {
+            "text": "Nwosu-Chukwuemeka-Okonkwo",
+            "widthPx": 266,
+            "heightPx": 700,
+            "lineBoxes": 2
+          },
+          {
+            "text": "bartholomew.alexanderson.nwosu.chukwuemeka@stude",
+            "widthPx": 69,
+            "heightPx": 700,
+            "lineBoxes": 26
+          },
+          {
+            "text": "No submission — extension granted to 2026-12-15 ",
+            "widthPx": 66,
+            "heightPx": 700,
+            "lineBoxes": 22
+          },
+          {
+            "text": "75.00 / 100.00 Grade actions",
+            "widthPx": 95,
+            "heightPx": 700,
+            "lineBoxes": 6
+          },
+          {
+            "text": "Wednesday, 31 December 2026, 11:59 PM",
+            "widthPx": 64,
+            "heightPx": 700,
+            "lineBoxes": 13
+          },
+          {
+            "text": "Lorem ipsum dolor sit amet, consectetur adipisci",
+            "widthPx": 75,
+            "heightPx": 700,
+            "lineBoxes": 78
+          },
+          {
+            "text": "Reviewed and released to the student portal; fee",
+            "widthPx": 71,
+            "heightPx": 700,
+            "lineBoxes": 61
+          },
+          {
+            "text": "Reviewed and released to the student portal; fee",
+            "widthPx": 18,
+            "heightPx": 450,
+            "lineBoxes": 41
+          },
+          {
+            "text": "Wednesday, 31 December 2026, 11:59 PM",
+            "widthPx": 19,
+            "heightPx": 450,
+            "lineBoxes": 21
+          },
+          {
+            "text": "Comments (0)",
+            "widthPx": 61,
+            "heightPx": 700,
+            "lineBoxes": 8
+          },
+          {
+            "text": "Wednesday, 2 December 2026, 5:05 PM",
+            "widthPx": 64,
+            "heightPx": 700,
+            "lineBoxes": 12
+          },
+          {
+            "text": "",
+            "widthPx": 61,
+            "heightPx": 700,
+            "lineBoxes": 0
+          },
+          {
+            "text": "",
+            "widthPx": 60,
+            "heightPx": 700,
+            "lineBoxes": 1
+          },
+          {
+            "text": "75.00 / 100.00",
+            "widthPx": 60,
+            "heightPx": 700,
+            "lineBoxes": 5
+          }
+        ]
+      }
+    },
+    "mobile": {
+      "loginOk": true,
+      "loginUser": "lecturer",
+      "url": "http://127.0.0.1:8000/mod/assign/view.php?id=38&action=grading",
+      "baseline": {
+        "found": true,
+        "tableWidthPx": 350,
+        "tableScrollWidth": 1839,
+        "tableDisplay": "block",
+        "tableOverflowX": "auto",
+        "tableLayout": "auto",
+        "sumHeaderWidthPx": 1841,
+        "wrapperIsTableParent": true,
+        "wrapper": {
+          "className": "ulms-table-scroll",
+          "clientWidth": 350,
+          "scrollWidth": 350,
+          "scrolls": false
+        },
+        "maxHeaderHeightPx": 113,
+        "minHeaderWidthPx": 77,
+        "maxHeaderLineBoxes": 10,
+        "heads": [
+          {
+            "label": "SelectBulk actions selectionSelect all",
+            "widthPx": 77,
+            "heightPx": 113,
+            "lineBoxes": 7,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "First nameSort by First name Ascending /",
+            "widthPx": 171,
+            "heightPx": 113,
+            "lineBoxes": 10,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Email addressSort by Email address Ascen",
+            "widthPx": 168,
+            "heightPx": 113,
+            "lineBoxes": 4,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "StatusSort by Status Ascending",
+            "widthPx": 170,
+            "heightPx": 113,
+            "lineBoxes": 4,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "GradeSort by Grade Ascending",
+            "widthPx": 198,
+            "heightPx": 113,
+            "lineBoxes": 4,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Last modified (submission)Sort by Last m",
+            "widthPx": 125,
+            "heightPx": 113,
+            "lineBoxes": 8,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Online text",
+            "widthPx": 78,
+            "heightPx": 113,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "File submissions",
+            "widthPx": 280,
+            "heightPx": 113,
+            "lineBoxes": 2,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Submission comments",
+            "widthPx": 116,
+            "heightPx": 113,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Last modified (grade)Sort by Last modifi",
+            "widthPx": 117,
+            "heightPx": 113,
+            "lineBoxes": 8,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Feedback comments",
+            "widthPx": 108,
+            "heightPx": 113,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Feedback files",
+            "widthPx": 102,
+            "heightPx": 113,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Final grade",
+            "widthPx": 131,
+            "heightPx": 113,
+            "lineBoxes": 2,
+            "overflowWrap": "break-word"
+          }
+        ],
+        "cells": [
+          {
+            "text": "Select ULMS Student",
+            "widthPx": 77,
+            "heightPx": 113,
+            "lineBoxes": 3
+          },
+          {
+            "text": "USULMS Student",
+            "widthPx": 171,
+            "heightPx": 113,
+            "lineBoxes": 3
+          },
+          {
+            "text": "student@ulms.local",
+            "widthPx": 168,
+            "heightPx": 113,
+            "lineBoxes": 1
+          },
+          {
+            "text": "Submitted for grading Graded Submission actions",
+            "widthPx": 170,
+            "heightPx": 113,
+            "lineBoxes": 5
+          },
+          {
+            "text": "75.00 / 100.00 Grade actions",
+            "widthPx": 198,
+            "heightPx": 113,
+            "lineBoxes": 3
+          },
+          {
+            "text": "Wednesday, 2 December 2026, 5:04 PM",
+            "widthPx": 125,
+            "heightPx": 113,
+            "lineBoxes": 4
+          },
+          {
+            "text": "",
+            "widthPx": 78,
+            "heightPx": 113,
+            "lineBoxes": 3
+          },
+          {
+            "text": "assignment-upload.txt 2 December 2026, 5:04 PM",
+            "widthPx": 280,
+            "heightPx": 113,
+            "lineBoxes": 4
+          },
+          {
+            "text": "",
+            "widthPx": 18,
+            "heightPx": 44,
+            "lineBoxes": 1
+          },
+          {
+            "text": "assignment-upload.txt 2 December 2026, 5:04 PM",
+            "widthPx": 280,
+            "heightPx": 44,
+            "lineBoxes": 4
+          },
+          {
+            "text": "Comments (0)",
+            "widthPx": 116,
+            "heightPx": 113,
+            "lineBoxes": 5
+          },
+          {
+            "text": "Wednesday, 2 December 2026, 5:05 PM",
+            "widthPx": 117,
+            "heightPx": 113,
+            "lineBoxes": 4
+          },
+          {
+            "text": "",
+            "widthPx": 108,
+            "heightPx": 113,
+            "lineBoxes": 0
+          },
+          {
+            "text": "",
+            "widthPx": 102,
+            "heightPx": 113,
+            "lineBoxes": 1
+          },
+          {
+            "text": "75.00 / 100.00",
+            "widthPx": 131,
+            "heightPx": 113,
+            "lineBoxes": 1
+          }
+        ]
+      },
+      "injection": {
+        "injected": true,
+        "heads": [
+          "selectbulk actions selectionselect all",
+          "first namesort by first name ascending  / last namesort by last name ascending ",
+          "email addresssort by email address ascending ",
+          "statussort by status ascending ",
+          "gradesort by grade ascending ",
+          "last modified (submission)sort by last modified (submission) ascending ",
+          "online text",
+          "file submissions",
+          "submission comments",
+          "last modified (grade)sort by last modified (grade) ascending ",
+          "feedback comments",
+          "feedback files",
+          "final grade"
+        ],
+        "renamed": {
+          "first": 1,
+          "last": 1,
+          "email": 2,
+          "status": 3,
+          "online": 6,
+          "comment": 8
+        }
+      },
+      "withSyntheticData": {
+        "found": true,
+        "tableWidthPx": 350,
+        "tableScrollWidth": 1875,
+        "tableDisplay": "block",
+        "tableOverflowX": "auto",
+        "tableLayout": "auto",
+        "sumHeaderWidthPx": 1876,
+        "wrapperIsTableParent": true,
+        "wrapper": {
+          "className": "ulms-table-scroll",
+          "clientWidth": 350,
+          "scrollWidth": 350,
+          "scrolls": false
+        },
+        "maxHeaderHeightPx": 113,
+        "minHeaderWidthPx": 77,
+        "maxHeaderLineBoxes": 8,
+        "heads": [
+          {
+            "label": "SelectBulk actions selectionSelect all",
+            "widthPx": 77,
+            "heightPx": 113,
+            "lineBoxes": 7,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "First nameSort by First name Ascending /",
+            "widthPx": 260,
+            "heightPx": 113,
+            "lineBoxes": 8,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Email addressSort by Email address Ascen",
+            "widthPx": 280,
+            "heightPx": 113,
+            "lineBoxes": 4,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "StatusSort by Status Ascending",
+            "widthPx": 110,
+            "heightPx": 113,
+            "lineBoxes": 4,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "GradeSort by Grade Ascending",
+            "widthPx": 198,
+            "heightPx": 113,
+            "lineBoxes": 4,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Last modified (submission)Sort by Last m",
+            "widthPx": 125,
+            "heightPx": 113,
+            "lineBoxes": 8,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Online text",
+            "widthPx": 115,
+            "heightPx": 113,
+            "lineBoxes": 2,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "File submissions",
+            "widthPx": 137,
+            "heightPx": 113,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Submission comments",
+            "widthPx": 116,
+            "heightPx": 113,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Last modified (grade)Sort by Last modifi",
+            "widthPx": 117,
+            "heightPx": 113,
+            "lineBoxes": 8,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Feedback comments",
+            "widthPx": 108,
+            "heightPx": 113,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Feedback files",
+            "widthPx": 102,
+            "heightPx": 113,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Final grade",
+            "widthPx": 131,
+            "heightPx": 113,
+            "lineBoxes": 2,
+            "overflowWrap": "break-word"
+          }
+        ],
+        "cells": [
+          {
+            "text": "Select ULMS Student",
+            "widthPx": 77,
+            "heightPx": 310,
+            "lineBoxes": 3
+          },
+          {
+            "text": "Nwosu-Chukwuemeka-Okonkwo",
+            "widthPx": 260,
+            "heightPx": 310,
+            "lineBoxes": 2
+          },
+          {
+            "text": "bartholomew.alexanderson.nwosu.chukwuemeka@stude",
+            "widthPx": 280,
+            "heightPx": 310,
+            "lineBoxes": 3
+          },
+          {
+            "text": "No submission — extension granted to 2026-12-15 ",
+            "widthPx": 110,
+            "heightPx": 310,
+            "lineBoxes": 8
+          },
+          {
+            "text": "75.00 / 100.00 Grade actions",
+            "widthPx": 198,
+            "heightPx": 310,
+            "lineBoxes": 3
+          },
+          {
+            "text": "Wednesday, 31 December 2026, 11:59 PM",
+            "widthPx": 125,
+            "heightPx": 310,
+            "lineBoxes": 4
+          },
+          {
+            "text": "Lorem ipsum dolor sit amet, consectetur adipisci",
+            "widthPx": 115,
+            "heightPx": 310,
+            "lineBoxes": 28
+          },
+          {
+            "text": "Reviewed and released to the student portal; fee",
+            "widthPx": 137,
+            "heightPx": 310,
+            "lineBoxes": 45
+          },
+          {
+            "text": "Reviewed and released to the student portal; fee",
+            "widthPx": 18,
+            "heightPx": 110,
+            "lineBoxes": 40
+          },
+          {
+            "text": "Wednesday, 31 December 2026, 11:59 PM",
+            "widthPx": 85,
+            "heightPx": 110,
+            "lineBoxes": 6
+          },
+          {
+            "text": "Comments (0)",
+            "widthPx": 116,
+            "heightPx": 310,
+            "lineBoxes": 5
+          },
+          {
+            "text": "Wednesday, 2 December 2026, 5:05 PM",
+            "widthPx": 117,
+            "heightPx": 310,
+            "lineBoxes": 4
+          },
+          {
+            "text": "",
+            "widthPx": 108,
+            "heightPx": 310,
+            "lineBoxes": 0
+          },
+          {
+            "text": "",
+            "widthPx": 102,
+            "heightPx": 310,
+            "lineBoxes": 1
+          },
+          {
+            "text": "75.00 / 100.00",
+            "widthPx": 131,
+            "heightPx": 310,
+            "lineBoxes": 1
+          }
+        ]
+      },
+      "withSyntheticDataDefectReproduced": {
+        "found": true,
+        "tableWidthPx": 350,
+        "tableScrollWidth": 1004,
+        "tableDisplay": "block",
+        "tableOverflowX": "auto",
+        "tableLayout": "auto",
+        "sumHeaderWidthPx": 1002,
+        "wrapperIsTableParent": true,
+        "wrapper": {
+          "className": "ulms-table-scroll",
+          "clientWidth": 350,
+          "scrollWidth": 350,
+          "scrolls": false
+        },
+        "maxHeaderHeightPx": 289,
+        "minHeaderWidthPx": 45,
+        "maxHeaderLineBoxes": 28,
+        "heads": [
+          {
+            "label": "SelectBulk actions selectionSelect all",
+            "widthPx": 45,
+            "heightPx": 289,
+            "lineBoxes": 15,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "First nameSort by First name Ascending /",
+            "widthPx": 260,
+            "heightPx": 289,
+            "lineBoxes": 8,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Email addressSort by Email address Ascen",
+            "widthPx": 58,
+            "heightPx": 289,
+            "lineBoxes": 14,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "StatusSort by Status Ascending",
+            "widthPx": 58,
+            "heightPx": 289,
+            "lineBoxes": 6,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "GradeSort by Grade Ascending",
+            "widthPx": 109,
+            "heightPx": 289,
+            "lineBoxes": 4,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Last modified (submission)Sort by Last m",
+            "widthPx": 58,
+            "heightPx": 289,
+            "lineBoxes": 28,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Online text",
+            "widthPx": 58,
+            "heightPx": 289,
+            "lineBoxes": 5,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "File submissions",
+            "widthPx": 66,
+            "heightPx": 289,
+            "lineBoxes": 8,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Submission comments",
+            "widthPx": 58,
+            "heightPx": 289,
+            "lineBoxes": 11,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Last modified (grade)Sort by Last modifi",
+            "widthPx": 58,
+            "heightPx": 289,
+            "lineBoxes": 22,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Feedback comments",
+            "widthPx": 58,
+            "heightPx": 289,
+            "lineBoxes": 8,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Feedback files",
+            "widthPx": 58,
+            "heightPx": 289,
+            "lineBoxes": 6,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Final grade",
+            "widthPx": 58,
+            "heightPx": 289,
+            "lineBoxes": 5,
+            "overflowWrap": "anywhere"
+          }
+        ],
+        "cells": [
+          {
+            "text": "Select ULMS Student",
+            "widthPx": 45,
+            "heightPx": 925,
+            "lineBoxes": 3
+          },
+          {
+            "text": "Nwosu-Chukwuemeka-Okonkwo",
+            "widthPx": 260,
+            "heightPx": 925,
+            "lineBoxes": 2
+          },
+          {
+            "text": "bartholomew.alexanderson.nwosu.chukwuemeka@stude",
+            "widthPx": 58,
+            "heightPx": 925,
+            "lineBoxes": 29
+          },
+          {
+            "text": "No submission — extension granted to 2026-12-15 ",
+            "widthPx": 58,
+            "heightPx": 925,
+            "lineBoxes": 22
+          },
+          {
+            "text": "75.00 / 100.00 Grade actions",
+            "widthPx": 109,
+            "heightPx": 925,
+            "lineBoxes": 5
+          },
+          {
+            "text": "Wednesday, 31 December 2026, 11:59 PM",
+            "widthPx": 58,
+            "heightPx": 925,
+            "lineBoxes": 14
+          },
+          {
+            "text": "Lorem ipsum dolor sit amet, consectetur adipisci",
+            "widthPx": 58,
+            "heightPx": 925,
+            "lineBoxes": 91
+          },
+          {
+            "text": "Reviewed and released to the student portal; fee",
+            "widthPx": 66,
+            "heightPx": 925,
+            "lineBoxes": 68
+          },
+          {
+            "text": "Reviewed and released to the student portal; fee",
+            "widthPx": 18,
+            "heightPx": 615,
+            "lineBoxes": 40
+          },
+          {
+            "text": "Wednesday, 31 December 2026, 11:59 PM",
+            "widthPx": 14,
+            "heightPx": 615,
+            "lineBoxes": 29
+          },
+          {
+            "text": "Comments (0)",
+            "widthPx": 58,
+            "heightPx": 925,
+            "lineBoxes": 8
+          },
+          {
+            "text": "Wednesday, 2 December 2026, 5:05 PM",
+            "widthPx": 58,
+            "heightPx": 925,
+            "lineBoxes": 13
+          },
+          {
+            "text": "",
+            "widthPx": 58,
+            "heightPx": 925,
+            "lineBoxes": 0
+          },
+          {
+            "text": "",
+            "widthPx": 58,
+            "heightPx": 925,
+            "lineBoxes": 1
+          },
+          {
+            "text": "75.00 / 100.00",
+            "widthPx": 58,
+            "heightPx": 925,
+            "lineBoxes": 5
+          }
+        ]
+      }
+    },
+    "narrow": {
+      "loginOk": true,
+      "loginUser": "lecturer",
+      "url": "http://127.0.0.1:8000/mod/assign/view.php?id=38&action=grading",
+      "baseline": {
+        "found": true,
+        "tableWidthPx": 280,
+        "tableScrollWidth": 1837,
+        "tableDisplay": "block",
+        "tableOverflowX": "auto",
+        "tableLayout": "auto",
+        "sumHeaderWidthPx": 1837,
+        "wrapperIsTableParent": true,
+        "wrapper": {
+          "className": "ulms-table-scroll",
+          "clientWidth": 280,
+          "scrollWidth": 280,
+          "scrolls": false
+        },
+        "maxHeaderHeightPx": 113,
+        "minHeaderWidthPx": 77,
+        "maxHeaderLineBoxes": 10,
+        "heads": [
+          {
+            "label": "SelectBulk actions selectionSelect all",
+            "widthPx": 77,
+            "heightPx": 113,
+            "lineBoxes": 7,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "First nameSort by First name Ascending /",
+            "widthPx": 170,
+            "heightPx": 113,
+            "lineBoxes": 10,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Email addressSort by Email address Ascen",
+            "widthPx": 167,
+            "heightPx": 113,
+            "lineBoxes": 4,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "StatusSort by Status Ascending",
+            "widthPx": 170,
+            "heightPx": 113,
+            "lineBoxes": 4,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "GradeSort by Grade Ascending",
+            "widthPx": 198,
+            "heightPx": 113,
+            "lineBoxes": 4,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Last modified (submission)Sort by Last m",
+            "widthPx": 125,
+            "heightPx": 113,
+            "lineBoxes": 8,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Online text",
+            "widthPx": 78,
+            "heightPx": 113,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "File submissions",
+            "widthPx": 280,
+            "heightPx": 113,
+            "lineBoxes": 2,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Submission comments",
+            "widthPx": 116,
+            "heightPx": 113,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Last modified (grade)Sort by Last modifi",
+            "widthPx": 117,
+            "heightPx": 113,
+            "lineBoxes": 8,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Feedback comments",
+            "widthPx": 107,
+            "heightPx": 113,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Feedback files",
+            "widthPx": 102,
+            "heightPx": 113,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Final grade",
+            "widthPx": 130,
+            "heightPx": 113,
+            "lineBoxes": 2,
+            "overflowWrap": "break-word"
+          }
+        ],
+        "cells": [
+          {
+            "text": "Select ULMS Student",
+            "widthPx": 77,
+            "heightPx": 113,
+            "lineBoxes": 3
+          },
+          {
+            "text": "USULMS Student",
+            "widthPx": 170,
+            "heightPx": 113,
+            "lineBoxes": 3
+          },
+          {
+            "text": "student@ulms.local",
+            "widthPx": 167,
+            "heightPx": 113,
+            "lineBoxes": 1
+          },
+          {
+            "text": "Submitted for grading Graded Submission actions",
+            "widthPx": 170,
+            "heightPx": 113,
+            "lineBoxes": 5
+          },
+          {
+            "text": "75.00 / 100.00 Grade actions",
+            "widthPx": 198,
+            "heightPx": 113,
+            "lineBoxes": 3
+          },
+          {
+            "text": "Wednesday, 2 December 2026, 5:04 PM",
+            "widthPx": 125,
+            "heightPx": 113,
+            "lineBoxes": 4
+          },
+          {
+            "text": "",
+            "widthPx": 78,
+            "heightPx": 113,
+            "lineBoxes": 3
+          },
+          {
+            "text": "assignment-upload.txt 2 December 2026, 5:04 PM",
+            "widthPx": 280,
+            "heightPx": 113,
+            "lineBoxes": 4
+          },
+          {
+            "text": "",
+            "widthPx": 18,
+            "heightPx": 44,
+            "lineBoxes": 1
+          },
+          {
+            "text": "assignment-upload.txt 2 December 2026, 5:04 PM",
+            "widthPx": 280,
+            "heightPx": 44,
+            "lineBoxes": 4
+          },
+          {
+            "text": "Comments (0)",
+            "widthPx": 116,
+            "heightPx": 113,
+            "lineBoxes": 5
+          },
+          {
+            "text": "Wednesday, 2 December 2026, 5:05 PM",
+            "widthPx": 117,
+            "heightPx": 113,
+            "lineBoxes": 4
+          },
+          {
+            "text": "",
+            "widthPx": 107,
+            "heightPx": 113,
+            "lineBoxes": 0
+          },
+          {
+            "text": "",
+            "widthPx": 102,
+            "heightPx": 113,
+            "lineBoxes": 1
+          },
+          {
+            "text": "75.00 / 100.00",
+            "widthPx": 130,
+            "heightPx": 113,
+            "lineBoxes": 1
+          }
+        ]
+      },
+      "injection": {
+        "injected": true,
+        "heads": [
+          "selectbulk actions selectionselect all",
+          "first namesort by first name ascending  / last namesort by last name ascending ",
+          "email addresssort by email address ascending ",
+          "statussort by status ascending ",
+          "gradesort by grade ascending ",
+          "last modified (submission)sort by last modified (submission) ascending ",
+          "online text",
+          "file submissions",
+          "submission comments",
+          "last modified (grade)sort by last modified (grade) ascending ",
+          "feedback comments",
+          "feedback files",
+          "final grade"
+        ],
+        "renamed": {
+          "first": 1,
+          "last": 1,
+          "email": 2,
+          "status": 3,
+          "online": 6,
+          "comment": 8
+        }
+      },
+      "withSyntheticData": {
+        "found": true,
+        "tableWidthPx": 280,
+        "tableScrollWidth": 1872,
+        "tableDisplay": "block",
+        "tableOverflowX": "auto",
+        "tableLayout": "auto",
+        "sumHeaderWidthPx": 1873,
+        "wrapperIsTableParent": true,
+        "wrapper": {
+          "className": "ulms-table-scroll",
+          "clientWidth": 280,
+          "scrollWidth": 280,
+          "scrolls": false
+        },
+        "maxHeaderHeightPx": 113,
+        "minHeaderWidthPx": 77,
+        "maxHeaderLineBoxes": 8,
+        "heads": [
+          {
+            "label": "SelectBulk actions selectionSelect all",
+            "widthPx": 77,
+            "heightPx": 113,
+            "lineBoxes": 7,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "First nameSort by First name Ascending /",
+            "widthPx": 260,
+            "heightPx": 113,
+            "lineBoxes": 8,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Email addressSort by Email address Ascen",
+            "widthPx": 280,
+            "heightPx": 113,
+            "lineBoxes": 4,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "StatusSort by Status Ascending",
+            "widthPx": 110,
+            "heightPx": 113,
+            "lineBoxes": 4,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "GradeSort by Grade Ascending",
+            "widthPx": 198,
+            "heightPx": 113,
+            "lineBoxes": 4,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Last modified (submission)Sort by Last m",
+            "widthPx": 125,
+            "heightPx": 113,
+            "lineBoxes": 8,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Online text",
+            "widthPx": 114,
+            "heightPx": 113,
+            "lineBoxes": 2,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "File submissions",
+            "widthPx": 137,
+            "heightPx": 113,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Submission comments",
+            "widthPx": 116,
+            "heightPx": 113,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Last modified (grade)Sort by Last modifi",
+            "widthPx": 117,
+            "heightPx": 113,
+            "lineBoxes": 8,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Feedback comments",
+            "widthPx": 107,
+            "heightPx": 113,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Feedback files",
+            "widthPx": 102,
+            "heightPx": 113,
+            "lineBoxes": 3,
+            "overflowWrap": "break-word"
+          },
+          {
+            "label": "Final grade",
+            "widthPx": 130,
+            "heightPx": 113,
+            "lineBoxes": 2,
+            "overflowWrap": "break-word"
+          }
+        ],
+        "cells": [
+          {
+            "text": "Select ULMS Student",
+            "widthPx": 77,
+            "heightPx": 310,
+            "lineBoxes": 3
+          },
+          {
+            "text": "Nwosu-Chukwuemeka-Okonkwo",
+            "widthPx": 260,
+            "heightPx": 310,
+            "lineBoxes": 2
+          },
+          {
+            "text": "bartholomew.alexanderson.nwosu.chukwuemeka@stude",
+            "widthPx": 280,
+            "heightPx": 310,
+            "lineBoxes": 3
+          },
+          {
+            "text": "No submission — extension granted to 2026-12-15 ",
+            "widthPx": 110,
+            "heightPx": 310,
+            "lineBoxes": 8
+          },
+          {
+            "text": "75.00 / 100.00 Grade actions",
+            "widthPx": 198,
+            "heightPx": 310,
+            "lineBoxes": 3
+          },
+          {
+            "text": "Wednesday, 31 December 2026, 11:59 PM",
+            "widthPx": 125,
+            "heightPx": 310,
+            "lineBoxes": 4
+          },
+          {
+            "text": "Lorem ipsum dolor sit amet, consectetur adipisci",
+            "widthPx": 114,
+            "heightPx": 310,
+            "lineBoxes": 28
+          },
+          {
+            "text": "Reviewed and released to the student portal; fee",
+            "widthPx": 137,
+            "heightPx": 310,
+            "lineBoxes": 45
+          },
+          {
+            "text": "Reviewed and released to the student portal; fee",
+            "widthPx": 18,
+            "heightPx": 110,
+            "lineBoxes": 40
+          },
+          {
+            "text": "Wednesday, 31 December 2026, 11:59 PM",
+            "widthPx": 85,
+            "heightPx": 110,
+            "lineBoxes": 6
+          },
+          {
+            "text": "Comments (0)",
+            "widthPx": 116,
+            "heightPx": 310,
+            "lineBoxes": 5
+          },
+          {
+            "text": "Wednesday, 2 December 2026, 5:05 PM",
+            "widthPx": 117,
+            "heightPx": 310,
+            "lineBoxes": 4
+          },
+          {
+            "text": "",
+            "widthPx": 107,
+            "heightPx": 310,
+            "lineBoxes": 0
+          },
+          {
+            "text": "",
+            "widthPx": 102,
+            "heightPx": 310,
+            "lineBoxes": 1
+          },
+          {
+            "text": "75.00 / 100.00",
+            "widthPx": 130,
+            "heightPx": 310,
+            "lineBoxes": 1
+          }
+        ]
+      },
+      "withSyntheticDataDefectReproduced": {
+        "found": true,
+        "tableWidthPx": 280,
+        "tableScrollWidth": 1004,
+        "tableDisplay": "block",
+        "tableOverflowX": "auto",
+        "tableLayout": "auto",
+        "sumHeaderWidthPx": 1002,
+        "wrapperIsTableParent": true,
+        "wrapper": {
+          "className": "ulms-table-scroll",
+          "clientWidth": 280,
+          "scrollWidth": 280,
+          "scrolls": false
+        },
+        "maxHeaderHeightPx": 288,
+        "minHeaderWidthPx": 45,
+        "maxHeaderLineBoxes": 28,
+        "heads": [
+          {
+            "label": "SelectBulk actions selectionSelect all",
+            "widthPx": 45,
+            "heightPx": 288,
+            "lineBoxes": 15,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "First nameSort by First name Ascending /",
+            "widthPx": 260,
+            "heightPx": 288,
+            "lineBoxes": 8,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Email addressSort by Email address Ascen",
+            "widthPx": 58,
+            "heightPx": 288,
+            "lineBoxes": 14,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "StatusSort by Status Ascending",
+            "widthPx": 58,
+            "heightPx": 288,
+            "lineBoxes": 6,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "GradeSort by Grade Ascending",
+            "widthPx": 109,
+            "heightPx": 288,
+            "lineBoxes": 4,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Last modified (submission)Sort by Last m",
+            "widthPx": 58,
+            "heightPx": 288,
+            "lineBoxes": 28,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Online text",
+            "widthPx": 58,
+            "heightPx": 288,
+            "lineBoxes": 5,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "File submissions",
+            "widthPx": 66,
+            "heightPx": 288,
+            "lineBoxes": 8,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Submission comments",
+            "widthPx": 58,
+            "heightPx": 288,
+            "lineBoxes": 11,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Last modified (grade)Sort by Last modifi",
+            "widthPx": 58,
+            "heightPx": 288,
+            "lineBoxes": 22,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Feedback comments",
+            "widthPx": 58,
+            "heightPx": 288,
+            "lineBoxes": 8,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Feedback files",
+            "widthPx": 58,
+            "heightPx": 288,
+            "lineBoxes": 6,
+            "overflowWrap": "anywhere"
+          },
+          {
+            "label": "Final grade",
+            "widthPx": 58,
+            "heightPx": 288,
+            "lineBoxes": 5,
+            "overflowWrap": "anywhere"
+          }
+        ],
+        "cells": [
+          {
+            "text": "Select ULMS Student",
+            "widthPx": 45,
+            "heightPx": 923,
+            "lineBoxes": 3
+          },
+          {
+            "text": "Nwosu-Chukwuemeka-Okonkwo",
+            "widthPx": 260,
+            "heightPx": 923,
+            "lineBoxes": 2
+          },
+          {
+            "text": "bartholomew.alexanderson.nwosu.chukwuemeka@stude",
+            "widthPx": 58,
+            "heightPx": 923,
+            "lineBoxes": 29
+          },
+          {
+            "text": "No submission — extension granted to 2026-12-15 ",
+            "widthPx": 58,
+            "heightPx": 923,
+            "lineBoxes": 22
+          },
+          {
+            "text": "75.00 / 100.00 Grade actions",
+            "widthPx": 109,
+            "heightPx": 923,
+            "lineBoxes": 5
+          },
+          {
+            "text": "Wednesday, 31 December 2026, 11:59 PM",
+            "widthPx": 58,
+            "heightPx": 923,
+            "lineBoxes": 14
+          },
+          {
+            "text": "Lorem ipsum dolor sit amet, consectetur adipisci",
+            "widthPx": 58,
+            "heightPx": 923,
+            "lineBoxes": 91
+          },
+          {
+            "text": "Reviewed and released to the student portal; fee",
+            "widthPx": 66,
+            "heightPx": 923,
+            "lineBoxes": 68
+          },
+          {
+            "text": "Reviewed and released to the student portal; fee",
+            "widthPx": 18,
+            "heightPx": 613,
+            "lineBoxes": 40
+          },
+          {
+            "text": "Wednesday, 31 December 2026, 11:59 PM",
+            "widthPx": 14,
+            "heightPx": 613,
+            "lineBoxes": 29
+          },
+          {
+            "text": "Comments (0)",
+            "widthPx": 58,
+            "heightPx": 923,
+            "lineBoxes": 8
+          },
+          {
+            "text": "Wednesday, 2 December 2026, 5:05 PM",
+            "widthPx": 58,
+            "heightPx": 923,
+            "lineBoxes": 13
+          },
+          {
+            "text": "",
+            "widthPx": 58,
+            "heightPx": 923,
+            "lineBoxes": 0
+          },
+          {
+            "text": "",
+            "widthPx": 58,
+            "heightPx": 923,
+            "lineBoxes": 1
+          },
+          {
+            "text": "75.00 / 100.00",
+            "widthPx": 58,
+            "heightPx": 923,
+            "lineBoxes": 5
+          }
+        ]
+      }
+    }
+  }
+}

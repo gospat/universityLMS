@@ -334,8 +334,6 @@ class lecturer_portal_service {
             'hasbreadcrumbs' => true,
             'breadcrumbs' => $this->get_breadcrumbs_for_section($section, $course, $activityname),
             'backaction' => $this->get_back_action_for_section($section),
-            'hasnavitems' => true,
-            'navitems' => $this->get_navigation_items($section),
         ];
     }
 
@@ -492,7 +490,10 @@ class lecturer_portal_service {
             'navgroups' => $navgroups,
             'headercontext' => null,
             'summarycards' => [],
-            'quickaccess' => $quickaccess,
+            // §4: the sidebar is the principal navigation. Quick-access shortcuts
+            // are retained on the portal dashboard only; internal pages would
+            // otherwise repeat the same destinations a second time.
+            'quickaccess' => ($section === 'dashboard') ? $quickaccess : [],
         ];
     }
 
@@ -551,96 +552,6 @@ class lecturer_portal_service {
                 ];
             }, $gradingqueue),
         ];
-    }
-
-    /**
-     * Returns lecturer navigation items shared across portal pages.
-     *
-     * @param string $section
-     * @return array
-     */
-    public function get_navigation_items(string $section): array {
-        $routingservice = new \local_ulms_auth\local\service\landing_page_service();
-        $activesection = match ($section) {
-            'course', 'grading' => 'workspaces',
-            default => $section,
-        };
-
-        $items = [
-            'dashboard' => [
-                'label' => get_string('lecturernavdashboard', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_dashboard_url_for_current_user()->out(false),
-            ],
-            'workspaces' => [
-                'label' => get_string('lecturernavworkspaces', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('lecturer.courses')->out(false),
-            ],
-            'materials' => [
-                'label' => get_string('lecturernavmaterials', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('lecturer.materials')->out(false),
-            ],
-            'assignments' => [
-                'label' => get_string('lecturernavassignments', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('lecturer.assignments')->out(false),
-            ],
-            'quizzes' => [
-                'label' => get_string('lecturernavquizzes', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('lecturer.quizzes')->out(false),
-            ],
-            'exams' => [
-                'label' => get_string('lecturernavexams', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('lecturer.exams')->out(false),
-            ],
-            'students' => [
-                'label' => get_string('lecturernavstudents', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('lecturer.students')->out(false),
-            ],
-            'schedule' => [
-                'label' => get_string('lecturernavschedule', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('lecturer.schedule')->out(false),
-            ],
-            'live' => [
-                'label' => get_string('lecturernavlive', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('lecturer.live')->out(false),
-            ],
-            'attendance' => [
-                'label' => get_string('lecturernavattendance', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('lecturer.attendance')->out(false),
-            ],
-            'grades' => [
-                'label' => get_string('lecturernavgrades', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('lecturer.grades')->out(false),
-            ],
-            'announcements' => [
-                'label' => get_string('lecturernavannouncements', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('lecturer.announcements')->out(false),
-            ],
-            'catalog' => [
-                'label' => get_string('lecturernavcatalog', 'local_ulms_dashboard'),
-                'url' => (new \moodle_url('/course/index.php'))->out(false),
-            ],
-            'files' => [
-                'label' => get_string('lecturernavfiles', 'local_ulms_dashboard'),
-                'url' => (new \moodle_url('/user/files.php'))->out(false),
-            ],
-            'messages' => [
-                'label' => get_string('lecturernavmessages', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('lecturer.messages')->out(false),
-            ],
-            'profile' => [
-                'label' => get_string('lecturernavprofile', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('lecturer.profile')->out(false),
-            ],
-        ];
-
-        return array_map(
-            static function(array $item, string $key) use ($activesection): array {
-                $item['active'] = $key === $activesection;
-                return $item;
-            },
-            $items,
-            array_keys($items)
-        );
     }
 
     /**

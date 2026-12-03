@@ -605,13 +605,31 @@ class core_renderer extends \theme_boost\output\core_renderer {
                         closeSidebar(true);
                     }
                 };
+                // (A11Y) The sidebar is only genuinely hidden while the sm-viewport
+                // drawer is closed. In xl/md the sidebar is a visible rail (collapsed
+                // or expanded) and must stay exposed to assistive tech, so aria-hidden
+                // and inert are derived from the live viewport mode instead of being
+                // hard-coded on every close. In a hidden drawer both attributes are
+                // applied together: aria-hidden removes it from the a11y tree and
+                // inert removes its links from the tab order.
+                var syncSidebarAccessibility = function() {
+                    if (!portalShell || !sidebar) return;
+                    var hidden = (viewportMode() === 'sm') && !portalShell.classList.contains('is-sidebar-open');
+                    if (hidden) {
+                        sidebar.setAttribute('aria-hidden', 'true');
+                        sidebar.setAttribute('inert', '');
+                    } else {
+                        sidebar.removeAttribute('aria-hidden');
+                        sidebar.removeAttribute('inert');
+                    }
+                };
                 var closeSidebar = function(restoreFocus) {
                     if (!portalShell || !sidebar) return;
                     var wasOpen = portalShell.classList.contains('is-sidebar-open');
                     portalShell.classList.remove('is-sidebar-open');
                     if (document.body) document.body.classList.remove('is-sidebar-open', 'ulms-sidebar-open');
                     setAllTogglesExpanded(toggleExpandedForState());
-                    sidebar.setAttribute('aria-hidden', 'true');
+                    syncSidebarAccessibility();
                     if (wasOpen) {
                         (function removeInert() {
                             try {
@@ -635,7 +653,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
                     if (document.body) document.body.classList.add('is-sidebar-open', 'ulms-sidebar-open');
                     portalShell.classList.remove('is-sidebar-collapsed');
                     setAllTogglesExpanded(true);
-                    sidebar.setAttribute('aria-hidden', 'false');
+                    syncSidebarAccessibility();
                     (function applyInert() {
                         try {
                             var inertTargets = document.querySelectorAll('.ulms-shell-content');
@@ -667,6 +685,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
                         portalShell.classList.remove('is-sidebar-collapsed');
                     }
                     setAllTogglesExpanded(toggleExpandedForState());
+                    syncSidebarAccessibility();
                 };
                 var toggleFromUser = function(ev) {
                     ev.preventDefault();

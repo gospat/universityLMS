@@ -1,0 +1,404 @@
+{
+  "generated": "2026-12-02T17:12:29.535Z",
+  "base": "http://127.0.0.1:8000",
+  "engines": [
+    {
+      "engine": "firefox",
+      "version": "159.0",
+      "loginOk": true,
+      "viewports": {
+        "desktop": {
+          "rows": [
+            {
+              "page": "dashboard",
+              "url": "/student/",
+              "status": 200,
+              "loadMs": 2448,
+              "finalUrl": "http://127.0.0.1:8000/student/",
+              "bodyClass": "path-student pagelayout-ulmsdashboard ulms-dashboard-shell ulms-portal-suppress-native-drawers theme-ulms-university ulms-custom-page ulms-dashboard-page ulms-student-portal-page",
+              "themeApplied": true,
+              "ulmsTokenResolved": "12px",
+              "overflowPx": 0,
+              "domNodes": 1108,
+              "hasMainLandmark": false,
+              "regionMainTag": "A",
+              "h1": "Welcome back, ULMS Student",
+              "navbar": {
+                "display": "flex",
+                "fontSize": "15px",
+                "color": "rgb(23, 43, 64)"
+              }
+            },
+            {
+              "page": "courses",
+              "url": "/student/courses/",
+              "status": 200,
+              "loadMs": 1694,
+              "finalUrl": "http://127.0.0.1:8000/student/courses/",
+              "bodyClass": "path-student path-student-courses pagelayout-ulmsdashboard ulms-dashboard-shell ulms-portal-suppress-native-drawers theme-ulms-university ulms-custom-page ulms-dashboard-page ulms-student-portal-page",
+              "themeApplied": true,
+              "ulmsTokenResolved": "12px",
+              "overflowPx": 0,
+              "domNodes": 982,
+              "hasMainLandmark": false,
+              "regionMainTag": "A",
+              "h1": "My courses",
+              "navbar": {
+                "display": "flex",
+                "fontSize": "15px",
+                "color": "rgb(23, 43, 64)"
+              }
+            },
+            {
+              "page": "grades",
+              "url": "/student/grades/",
+              "status": 200,
+              "loadMs": 1558,
+              "finalUrl": "http://127.0.0.1:8000/student/grades/",
+              "bodyClass": "path-student path-student-grades pagelayout-ulmsdashboard ulms-dashboard-shell ulms-portal-suppress-native-drawers theme-ulms-university ulms-custom-page ulms-dashboard-page ulms-student-portal-page",
+              "themeApplied": true,
+              "ulmsTokenResolved": "12px",
+              "overflowPx": 0,
+              "domNodes": 1047,
+              "hasMainLandmark": false,
+              "regionMainTag": "A",
+              "h1": "Academic performance",
+              "navbar": {
+                "display": "flex",
+                "fontSize": "15px",
+                "color": "rgb(23, 43, 64)"
+              }
+            },
+            {
+              "page": "core-course",
+              "url": "/course/view.php?id=18",
+              "status": 200,
+              "loadMs": 2429,
+              "finalUrl": "http://127.0.0.1:8000/course/view.php?id=18",
+              "bodyClass": "path-course path-course-view pagelayout-course ulms-dashboard-shell ulms-portal-suppress-native-drawers theme-ulms-university ulms-student-portal-page",
+              "themeApplied": true,
+              "ulmsTokenResolved": "12px",
+              "overflowPx": 0,
+              "domNodes": 1085,
+              "hasMainLandmark": false,
+              "regionMainTag": "A",
+              "h1": "ULMS JS Verification Fixture",
+              "navbar": {
+                "display": "flex",
+                "fontSize": "15px",
+                "color": "rgb(23, 43, 64)"
+              }
+            }
+          ],
+          "consoleErrors": [],
+          "pageErrors": [
+            "Error: Script error for \"core/first\"\nhttps://requirejs.org/docs/errors.html#scripterror"
+          ]
+        },
+        "mobile": {
+          "rows": [
+            {
+              "page": "dashboard",
+              "url": "/student/",
+              "status": 200,
+              "loadMs": 2168,
+              "finalUrl": "http://127.0.0.1:8000/student/",
+              "bodyClass": "path-student pagelayout-ulmsdashboard ulms-dashboard-shell ulms-portal-suppress-native-drawers theme-ulms-university ulms-custom-page ulms-dashboard-page ulms-student-portal-page",
+              "themeApplied": true,
+              "ulmsTokenResolved": "12px",
+              "overflowPx": 0,
+              "domNodes": 1108,
+              "hasMainLandmark": false,
+              "regionMainTag": "A",
+              "h1": "Welcome back, ULMS Student",
+              "navbar": {
+                "display": "flex",
+                "fontSize": "14.6333px",
+                "color": "rgb(23, 43, 64)"
+              }
+            },
+            {
+              "page": "courses",
+              "url": "/student/courses/",
+              "status": 200,
+              "loadMs": 1587,
+              "finalUrl": "http://127.0.0.1:8000/student/courses/",
+              "bodyClass": "path-student path-student-courses pagelayout-ulmsdashboard ulms-dashboard-shell ulms-portal-suppress-native-drawers theme-ulms-university ulms-custom-page ulms-dashboard-page ulms-student-portal-page",
+              "themeApplied": true,
+              "ulmsTokenResolved": "12px",
+              "overflowPx": 0,
+              "domNodes": 982,
+              "hasMainLandmark": false,
+              "regionMainTag": "A",
+              "h1": "My courses",
+              "navbar": {
+                "display": "flex",
+                "fontSize": "14.6333px",
+                "color": "rgb(23, 43, 64)"
+              }
+            },
+            {
+              "page": "grades",
+              "url": "/student/grades/",
+              "status": 200,
+              "loadMs": 1576,
+              "finalUrl": "http://127.0.0.1:8000/student/grades/",
+              "bodyClass": "path-student path-student-grades pagelayout-ulmsdashboard ulms-dashboard-shell ulms-portal-suppress-native-drawers theme-ulms-university ulms-custom-page ulms-dashboard-page ulms-student-portal-page",
+              "themeApplied": true,
+              "ulmsTokenResolved": "12px",
+              "overflowPx": 0,
+              "domNodes": 1047,
+              "hasMainLandmark": false,
+              "regionMainTag": "A",
+              "h1": "Academic performance",
+              "navbar": {
+                "display": "flex",
+                "fontSize": "14.6333px",
+                "color": "rgb(23, 43, 64)"
+              }
+            },
+            {
+              "page": "core-course",
+              "url": "/course/view.php?id=18",
+              "status": 200,
+              "loadMs": 2162,
+              "finalUrl": "http://127.0.0.1:8000/course/view.php?id=18",
+              "bodyClass": "path-course path-course-view pagelayout-course ulms-dashboard-shell ulms-portal-suppress-native-drawers theme-ulms-university ulms-student-portal-page",
+              "themeApplied": true,
+              "ulmsTokenResolved": "12px",
+              "overflowPx": 0,
+              "domNodes": 1085,
+              "hasMainLandmark": false,
+              "regionMainTag": "A",
+              "h1": "ULMS JS Verification Fixture",
+              "navbar": {
+                "display": "flex",
+                "fontSize": "14.6333px",
+                "color": "rgb(23, 43, 64)"
+              }
+            }
+          ],
+          "consoleErrors": [],
+          "pageErrors": [
+            "Error: Script error for \"core/first\"\nhttps://requirejs.org/docs/errors.html#scripterror"
+          ]
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "loginOk": false,
+      "viewports": {
+        "desktop": {
+          "rows": [
+            {
+              "page": "dashboard",
+              "url": "/student/",
+              "status": 200,
+              "loadMs": 1460,
+              "finalUrl": "http://127.0.0.1:8000/sign-in/",
+              "bodyClass": "ulms-role-login-page ulms-role-landing-page path-sign path-sign-in pagelayout-login theme-ulms-university ulms-custom-page",
+              "themeApplied": true,
+              "ulmsTokenResolved": null,
+              "overflowPx": 0,
+              "domNodes": 147,
+              "hasMainLandmark": false,
+              "regionMainTag": "A",
+              "h1": "Sign in to University Learning Management System",
+              "navbar": null
+            },
+            {
+              "page": "courses",
+              "url": "/student/courses/",
+              "status": 200,
+              "loadMs": 1418,
+              "finalUrl": "http://127.0.0.1:8000/sign-in/",
+              "bodyClass": "ulms-role-login-page ulms-role-landing-page path-sign path-sign-in pagelayout-login theme-ulms-university ulms-custom-page",
+              "themeApplied": true,
+              "ulmsTokenResolved": null,
+              "overflowPx": 0,
+              "domNodes": 147,
+              "hasMainLandmark": false,
+              "regionMainTag": "A",
+              "h1": "Sign in to University Learning Management System",
+              "navbar": null
+            },
+            {
+              "page": "grades",
+              "url": "/student/grades/",
+              "status": 200,
+              "loadMs": 1413,
+              "finalUrl": "http://127.0.0.1:8000/sign-in/",
+              "bodyClass": "ulms-role-login-page ulms-role-landing-page path-sign path-sign-in pagelayout-login theme-ulms-university ulms-custom-page",
+              "themeApplied": true,
+              "ulmsTokenResolved": null,
+              "overflowPx": 0,
+              "domNodes": 147,
+              "hasMainLandmark": false,
+              "regionMainTag": "A",
+              "h1": "Sign in to University Learning Management System",
+              "navbar": null
+            },
+            {
+              "page": "core-course",
+              "url": "/course/view.php?id=18",
+              "status": 200,
+              "loadMs": 2131,
+              "finalUrl": "http://127.0.0.1:8000/sign-in/",
+              "bodyClass": "ulms-role-login-page ulms-role-landing-page path-sign path-sign-in pagelayout-login theme-ulms-university ulms-custom-page",
+              "themeApplied": true,
+              "ulmsTokenResolved": null,
+              "overflowPx": 0,
+              "domNodes": 147,
+              "hasMainLandmark": false,
+              "regionMainTag": "A",
+              "h1": "Sign in to University Learning Management System",
+              "navbar": null
+            }
+          ],
+          "consoleErrors": [
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail."
+          ],
+          "pageErrors": [
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')",
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')",
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')",
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')",
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')",
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')",
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')",
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')",
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')",
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')"
+          ]
+        },
+        "mobile": {
+          "rows": [
+            {
+              "page": "dashboard",
+              "url": "/student/",
+              "status": 200,
+              "loadMs": 1401,
+              "finalUrl": "http://127.0.0.1:8000/sign-in/",
+              "bodyClass": "ulms-role-login-page ulms-role-landing-page path-sign path-sign-in pagelayout-login theme-ulms-university ulms-custom-page",
+              "themeApplied": true,
+              "ulmsTokenResolved": null,
+              "overflowPx": 0,
+              "domNodes": 147,
+              "hasMainLandmark": false,
+              "regionMainTag": "A",
+              "h1": "Sign in to University Learning Management System",
+              "navbar": null
+            },
+            {
+              "page": "courses",
+              "url": "/student/courses/",
+              "status": 200,
+              "loadMs": 1421,
+              "finalUrl": "http://127.0.0.1:8000/sign-in/",
+              "bodyClass": "ulms-role-login-page ulms-role-landing-page path-sign path-sign-in pagelayout-login theme-ulms-university ulms-custom-page",
+              "themeApplied": true,
+              "ulmsTokenResolved": null,
+              "overflowPx": 0,
+              "domNodes": 147,
+              "hasMainLandmark": false,
+              "regionMainTag": "A",
+              "h1": "Sign in to University Learning Management System",
+              "navbar": null
+            },
+            {
+              "page": "grades",
+              "url": "/student/grades/",
+              "status": 200,
+              "loadMs": 1388,
+              "finalUrl": "http://127.0.0.1:8000/sign-in/",
+              "bodyClass": "ulms-role-login-page ulms-role-landing-page path-sign path-sign-in pagelayout-login theme-ulms-university ulms-custom-page",
+              "themeApplied": true,
+              "ulmsTokenResolved": null,
+              "overflowPx": 0,
+              "domNodes": 147,
+              "hasMainLandmark": false,
+              "regionMainTag": "A",
+              "h1": "Sign in to University Learning Management System",
+              "navbar": null
+            },
+            {
+              "page": "core-course",
+              "url": "/course/view.php?id=18",
+              "status": 200,
+              "loadMs": 1778,
+              "finalUrl": "http://127.0.0.1:8000/sign-in/",
+              "bodyClass": "ulms-role-login-page ulms-role-landing-page path-sign path-sign-in pagelayout-login theme-ulms-university ulms-custom-page",
+              "themeApplied": true,
+              "ulmsTokenResolved": null,
+              "overflowPx": 0,
+              "domNodes": 147,
+              "hasMainLandmark": false,
+              "regionMainTag": "A",
+              "h1": "Sign in to University Learning Management System",
+              "navbar": null
+            }
+          ],
+          "consoleErrors": [
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail.",
+            "Failed to load resource: A TLS error caused the secure connection to fail."
+          ],
+          "pageErrors": [
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')",
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')",
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')",
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')",
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')",
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')",
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')",
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')",
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')",
+            "TypeError: undefined is not an object (evaluating 'M.util.js_pending')"
+          ]
+        }
+      }
+    }
+  ],
+  "enginesAvailable": [
+    "firefox",
+    "webkit"
+  ]
+}

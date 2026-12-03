@@ -1,0 +1,1270 @@
+{
+  "generated": "2026-12-03T12:05:59.420Z",
+  "base": "http://127.0.0.1:8000",
+  "out": "ui-modernization-evidence/final-fixes/diag-before",
+  "tables": {
+    "found": true,
+    "id": "submissions",
+    "className": "flexible table table-striped table-hover generaltable generalbox",
+    "bodyClass": "format-topics path-mod path-mod-assign chrome dir-ltr lang-en yui-skin-sam yui3-skin-sam 127-0-0-1--8000 pagelayout-incourse course-18 context-155 cmid-38 cm-type-assign category-4 theme uses-drawers ulms-dashboard-shell ulms-portal-suppress-native-drawers theme-ulms-university ulms-lecturer-portal-page jsenabled hasstickyfooter",
+    "tableLayout": "auto",
+    "tableWidthPx": 1231,
+    "tableMinWidth": "100%",
+    "maxWidth": "100%",
+    "rootOverflowWrap": "normal",
+    "themeRootOverflowWrap": "anywhere",
+    "wrapper": {
+      "className": "ulms-table-scroll",
+      "overflowX": "auto",
+      "clientWidth": 1058,
+      "scrollWidth": 1231,
+      "scrolls": true
+    },
+    "heads": [
+      {
+        "label": "SelectBulk actions selectionSelect all",
+        "widthPx": 45,
+        "heightPx": 297,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "hyphens": "auto"
+      },
+      {
+        "label": "First nameSort by First name Ascending /",
+        "widthPx": 173,
+        "heightPx": 297,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Email addressSort by Email address Ascen",
+        "widthPx": 59,
+        "heightPx": 297,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "hyphens": "auto"
+      },
+      {
+        "label": "StatusSort by Status Ascending",
+        "widthPx": 97,
+        "heightPx": 297,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "hyphens": "auto"
+      },
+      {
+        "label": "GradeSort by Grade Ascending",
+        "widthPx": 93,
+        "heightPx": 297,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Last modified (submission)Sort by Last m",
+        "widthPx": 59,
+        "heightPx": 297,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Online text",
+        "widthPx": 59,
+        "heightPx": 297,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "hyphens": "auto"
+      },
+      {
+        "label": "File submissions",
+        "widthPx": 352,
+        "heightPx": 297,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Submission comments",
+        "widthPx": 59,
+        "heightPx": 297,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Last modified (grade)Sort by Last modifi",
+        "widthPx": 59,
+        "heightPx": 297,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Feedback comments",
+        "widthPx": 59,
+        "heightPx": 297,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Feedback files",
+        "widthPx": 59,
+        "heightPx": 297,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Final grade",
+        "widthPx": 59,
+        "heightPx": 297,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "hyphens": "auto"
+      }
+    ],
+    "bodyCells": [
+      {
+        "widthPx": 45,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": "Select ULMS Student"
+      },
+      {
+        "widthPx": 173,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": "USULMS Student"
+      },
+      {
+        "widthPx": 59,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": "student@ulms.local"
+      },
+      {
+        "widthPx": 97,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": "Submitted for grading Graded S"
+      },
+      {
+        "widthPx": 93,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": "75.00 / 100.00 Grade actions"
+      },
+      {
+        "widthPx": 59,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": "Wednesday, 2 December 2026, 5:"
+      },
+      {
+        "widthPx": 59,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": ""
+      },
+      {
+        "widthPx": 352,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": "assignment-upload.txt 2 Decemb"
+      }
+    ],
+    "rowCount": 11
+  },
+  "dashboards": {
+    "student": {
+      "loginOk": true,
+      "gridColumns": "134px 134px",
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "overflowWrap": "anywhere",
+          "widthPx": 61,
+          "heightPx": 35,
+          "hasSubtitle": true
+        },
+        {
+          "title": "Workspaces",
+          "overflowWrap": "anywhere",
+          "widthPx": 61,
+          "heightPx": 35,
+          "hasSubtitle": true
+        },
+        {
+          "title": "Class Schedule",
+          "overflowWrap": "anywhere",
+          "widthPx": 61,
+          "heightPx": 53,
+          "hasSubtitle": true
+        },
+        {
+          "title": "Live Sessions",
+          "overflowWrap": "anywhere",
+          "widthPx": 61,
+          "heightPx": 53,
+          "hasSubtitle": true
+        }
+      ],
+      "overflowPx": 0
+    },
+    "lecturer": {
+      "loginOk": true,
+      "gridColumns": "134px 134px",
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "overflowWrap": "anywhere",
+          "widthPx": 61,
+          "heightPx": 35,
+          "hasSubtitle": true
+        },
+        {
+          "title": "Workspaces",
+          "overflowWrap": "anywhere",
+          "widthPx": 61,
+          "heightPx": 35,
+          "hasSubtitle": true
+        },
+        {
+          "title": "Class Schedule",
+          "overflowWrap": "anywhere",
+          "widthPx": 61,
+          "heightPx": 53,
+          "hasSubtitle": true
+        },
+        {
+          "title": "Live Sessions",
+          "overflowWrap": "anywhere",
+          "widthPx": 61,
+          "heightPx": 53,
+          "hasSubtitle": true
+        }
+      ],
+      "overflowPx": 0
+    },
+    "admin": {
+      "loginOk": true,
+      "gridColumns": "134px 134px",
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "overflowWrap": "anywhere",
+          "widthPx": 61,
+          "heightPx": 35,
+          "hasSubtitle": true
+        },
+        {
+          "title": "Workspaces",
+          "overflowWrap": "anywhere",
+          "widthPx": 61,
+          "heightPx": 35,
+          "hasSubtitle": true
+        },
+        {
+          "title": "Class Schedule",
+          "overflowWrap": "anywhere",
+          "widthPx": 61,
+          "heightPx": 53,
+          "hasSubtitle": true
+        },
+        {
+          "title": "Live Sessions",
+          "overflowWrap": "anywhere",
+          "widthPx": 61,
+          "heightPx": 53,
+          "hasSubtitle": true
+        }
+      ],
+      "overflowPx": 0
+    },
+    "superadmin": {
+      "loginOk": true,
+      "gridColumns": "134px 134px",
+      "cardCount": 4,
+      "titles": [
+        {
+          "title": "Dashboard",
+          "overflowWrap": "anywhere",
+          "widthPx": 61,
+          "heightPx": 35,
+          "hasSubtitle": true
+        },
+        {
+          "title": "Workspaces",
+          "overflowWrap": "anywhere",
+          "widthPx": 61,
+          "heightPx": 35,
+          "hasSubtitle": true
+        },
+        {
+          "title": "Class Schedule",
+          "overflowWrap": "anywhere",
+          "widthPx": 61,
+          "heightPx": 53,
+          "hasSubtitle": true
+        },
+        {
+          "title": "Live Sessions",
+          "overflowWrap": "anywhere",
+          "widthPx": 61,
+          "heightPx": 53,
+          "hasSubtitle": true
+        }
+      ],
+      "overflowPx": 0
+    }
+  },
+  "lecturerLoginOk": true,
+  "gradingUrl": "http://127.0.0.1:8000/mod/assign/view.php?id=38&action=grading",
+  "related": {
+    "gradebook": {
+      "found": false
+    },
+    "participants": {
+      "found": true,
+      "id": "participants",
+      "className": "flexible table table-striped table-hover generaltable generalbox",
+      "bodyClass": "format-topics path-user path-course path-course-view chrome dir-ltr lang-en yui-skin-sam yui3-skin-sam 127-0-0-1--8000 pagelayout-incourse course-18 context-154 category-4 theme uses-drawers ulms-dashboard-shell ulms-portal-suppress-native-drawers theme-ulms-university ulms-lecturer-portal-page jsenabled",
+      "tableLayout": "auto",
+      "tableWidthPx": 1058,
+      "tableMinWidth": "0px",
+      "maxWidth": "100%",
+      "rootOverflowWrap": "normal",
+      "themeRootOverflowWrap": "anywhere",
+      "wrapper": {
+        "className": "",
+        "overflowX": "auto",
+        "clientWidth": 1058,
+        "scrollWidth": 1058,
+        "scrolls": false
+      },
+      "heads": [
+        {
+          "label": "Select all",
+          "widthPx": 37,
+          "heightPx": 98,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "First nameSort by First name Ascending /",
+          "widthPx": 197,
+          "heightPx": 98,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Email addressSort by Email address Ascen",
+          "widthPx": 188,
+          "heightPx": 98,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Roles",
+          "widthPx": 119,
+          "heightPx": 98,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Groups",
+          "widthPx": 104,
+          "heightPx": 98,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Last access to courseSort by Last access",
+          "widthPx": 212,
+          "heightPx": 98,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Status",
+          "widthPx": 200,
+          "heightPx": 98,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        }
+      ],
+      "bodyCells": [
+        {
+          "widthPx": 37,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "Select 'ULMS Lecturer'"
+        },
+        {
+          "widthPx": 197,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "ULULMS Lecturer"
+        },
+        {
+          "widthPx": 188,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "lecturer@ulms.local"
+        },
+        {
+          "widthPx": 119,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "Teacher"
+        },
+        {
+          "widthPx": 104,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "No groups"
+        },
+        {
+          "widthPx": 212,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "10 secs"
+        },
+        {
+          "widthPx": 200,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "Active"
+        }
+      ],
+      "rowCount": 20
+    },
+    "quizOverview": {
+      "found": true,
+      "id": "attempts",
+      "className": "flexible table table-striped table-hover generaltable generalbox grades",
+      "bodyClass": "format-topics  path-mod path-mod-quiz chrome dir-ltr lang-en yui-skin-sam yui3-skin-sam 127-0-0-1--8000 pagelayout-report course-18 context-156 cmid-39 cm-type-quiz category-4 theme uses-drawers ulms-dashboard-shell ulms-portal-suppress-native-drawers theme-ulms-university ulms-lecturer-portal-page jsenabled",
+      "tableLayout": "auto",
+      "tableWidthPx": 1058,
+      "tableMinWidth": "0px",
+      "maxWidth": "100%",
+      "rootOverflowWrap": "normal",
+      "themeRootOverflowWrap": "anywhere",
+      "wrapper": {
+        "className": "no-overflow",
+        "overflowX": "auto",
+        "clientWidth": 1058,
+        "scrollWidth": 1058,
+        "scrolls": false
+      },
+      "heads": [
+        {
+          "label": "Select all",
+          "widthPx": 22,
+          "heightPx": 54,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Sort by Ascending",
+          "widthPx": 48,
+          "heightPx": 54,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "First nameSort by First name Ascending /",
+          "widthPx": 112,
+          "heightPx": 54,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Email addressSort by Email address Ascen",
+          "widthPx": 140,
+          "heightPx": 54,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "StatusSort by Status Ascending",
+          "widthPx": 69,
+          "heightPx": 54,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "StartedSort by Started Ascending",
+          "widthPx": 177,
+          "heightPx": 54,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "CompletedSort by Completed Ascending",
+          "widthPx": 177,
+          "heightPx": 54,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "DurationSort by Duration Ascending",
+          "widthPx": 65,
+          "heightPx": 54,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Grade/2.00Sort by Grade/2.00 Ascending",
+          "widthPx": 87,
+          "heightPx": 54,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Q. 1/1.00Sort by Q. 1/1.00 Ascending",
+          "widthPx": 81,
+          "heightPx": 54,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Q. 2/1.00Sort by Q. 2/1.00 Ascending",
+          "widthPx": 81,
+          "heightPx": 54,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        }
+      ],
+      "bodyCells": [
+        {
+          "widthPx": 22,
+          "overflowWrap": "break-word",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "Select attempt"
+        },
+        {
+          "widthPx": 48,
+          "overflowWrap": "break-word",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "US"
+        },
+        {
+          "widthPx": 112,
+          "overflowWrap": "break-word",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "ULMS Student Review attempt"
+        },
+        {
+          "widthPx": 140,
+          "overflowWrap": "break-word",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "student@ulms.local"
+        },
+        {
+          "widthPx": 69,
+          "overflowWrap": "break-word",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "Finished"
+        },
+        {
+          "widthPx": 177,
+          "overflowWrap": "break-word",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "2 December 2026 5:04 PM"
+        },
+        {
+          "widthPx": 177,
+          "overflowWrap": "break-word",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "2 December 2026 5:04 PM"
+        },
+        {
+          "widthPx": 65,
+          "overflowWrap": "break-word",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "10 secs"
+        }
+      ],
+      "rowCount": 30
+    },
+    "questionbank": {
+      "found": true,
+      "id": "categoryquestions",
+      "className": "question-bank-table generaltable",
+      "bodyClass": "format-topics  path-question chrome dir-ltr lang-en yui-skin-sam yui3-skin-sam 127-0-0-1--8000 pagelayout-admin course-18 context-154 category-4 theme uses-drawers ulms-dashboard-shell ulms-portal-suppress-native-drawers theme-ulms-university ulms-lecturer-portal-page jsenabled",
+      "tableLayout": "fixed",
+      "tableWidthPx": 1817,
+      "tableMinWidth": "0px",
+      "maxWidth": "100%",
+      "rootOverflowWrap": "normal",
+      "themeRootOverflowWrap": "anywhere",
+      "wrapper": {
+        "className": "",
+        "overflowX": "auto",
+        "clientWidth": 1058,
+        "scrollWidth": 1817,
+        "scrolls": true
+      },
+      "heads": [
+        {
+          "label": "Select all",
+          "widthPx": 33,
+          "heightPx": 161,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Move Remove Resize T",
+          "widthPx": 45,
+          "heightPx": 161,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Question Move Remove Resize Question nam",
+          "widthPx": 250,
+          "heightPx": 161,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Actions Move Remove Resize",
+          "widthPx": 120,
+          "heightPx": 161,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Status Move Remove Resize",
+          "widthPx": 120,
+          "heightPx": 161,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Move Remove Resize Version",
+          "widthPx": 120,
+          "heightPx": 161,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Created by Move Remove Resize First name",
+          "widthPx": 120,
+          "heightPx": 161,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Comments Move Remove Resize",
+          "widthPx": 150,
+          "heightPx": 161,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Needs checking? Move Remove Resize",
+          "widthPx": 152,
+          "heightPx": 161,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Facility index Move Remove Resize",
+          "widthPx": 153,
+          "heightPx": 161,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Discriminative efficiency Move Remove Re",
+          "widthPx": 164,
+          "heightPx": 161,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Usage Move Remove Resize",
+          "widthPx": 122,
+          "heightPx": 161,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Last used Move Remove Resize",
+          "widthPx": 147,
+          "heightPx": 161,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        },
+        {
+          "label": "Modified by Move Remove Resize First nam",
+          "widthPx": 120,
+          "heightPx": 161,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "hyphens": "auto"
+        }
+      ],
+      "bodyCells": [
+        {
+          "widthPx": 33,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "Select"
+        },
+        {
+          "widthPx": 45,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": ""
+        },
+        {
+          "widthPx": 250,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "ULMS Q1"
+        },
+        {
+          "widthPx": 120,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "Edit"
+        },
+        {
+          "widthPx": 120,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "Ready Draft"
+        },
+        {
+          "widthPx": 120,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "v1"
+        },
+        {
+          "widthPx": 120,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "ULMS Admin 17 October 2026, 11"
+        },
+        {
+          "widthPx": 150,
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "whiteSpace": "normal",
+          "text": "0"
+        }
+      ],
+      "rowCount": 2
+    }
+  },
+  "grading_mobile": {
+    "found": true,
+    "id": "submissions",
+    "className": "flexible table table-striped table-hover generaltable generalbox",
+    "bodyClass": "format-topics path-mod path-mod-assign chrome dir-ltr lang-en yui-skin-sam yui3-skin-sam 127-0-0-1--8000 pagelayout-incourse course-18 context-155 cmid-38 cm-type-assign category-4 theme uses-drawers ulms-dashboard-shell ulms-portal-suppress-native-drawers theme-ulms-university ulms-lecturer-portal-page jsenabled hasstickyfooter",
+    "tableLayout": "auto",
+    "tableWidthPx": 350,
+    "tableMinWidth": "100%",
+    "maxWidth": "100%",
+    "rootOverflowWrap": "normal",
+    "themeRootOverflowWrap": "anywhere",
+    "wrapper": {
+      "className": "ulms-table-scroll",
+      "overflowX": "auto",
+      "clientWidth": 350,
+      "scrollWidth": 350,
+      "scrolls": false
+    },
+    "heads": [
+      {
+        "label": "SelectBulk actions selectionSelect all",
+        "widthPx": 77,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "First nameSort by First name Ascending /",
+        "widthPx": 193,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Email addressSort by Email address Ascen",
+        "widthPx": 168,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "StatusSort by Status Ascending",
+        "widthPx": 250,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "GradeSort by Grade Ascending",
+        "widthPx": 198,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Last modified (submission)Sort by Last m",
+        "widthPx": 280,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Online text",
+        "widthPx": 109,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "File submissions",
+        "widthPx": 280,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Submission comments",
+        "widthPx": 195,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Last modified (grade)Sort by Last modifi",
+        "widthPx": 280,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Feedback comments",
+        "widthPx": 181,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Feedback files",
+        "widthPx": 136,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Final grade",
+        "widthPx": 131,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      }
+    ],
+    "bodyCells": [
+      {
+        "widthPx": 77,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "text": "Select ULMS Student"
+      },
+      {
+        "widthPx": 193,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "text": "USULMS Student"
+      },
+      {
+        "widthPx": 168,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "text": "student@ulms.local"
+      },
+      {
+        "widthPx": 250,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "text": "Submitted for grading Graded S"
+      },
+      {
+        "widthPx": 198,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "text": "75.00 / 100.00 Grade actions"
+      },
+      {
+        "widthPx": 280,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "text": "Wednesday, 2 December 2026, 5:"
+      },
+      {
+        "widthPx": 109,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "text": ""
+      },
+      {
+        "widthPx": 280,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "text": "assignment-upload.txt 2 Decemb"
+      }
+    ],
+    "rowCount": 11
+  },
+  "grading_narrow": {
+    "found": true,
+    "id": "submissions",
+    "className": "flexible table table-striped table-hover generaltable generalbox",
+    "bodyClass": "format-topics path-mod path-mod-assign chrome dir-ltr lang-en yui-skin-sam yui3-skin-sam 127-0-0-1--8000 pagelayout-incourse course-18 context-155 cmid-38 cm-type-assign category-4 theme uses-drawers ulms-dashboard-shell ulms-portal-suppress-native-drawers theme-ulms-university ulms-lecturer-portal-page jsenabled hasstickyfooter",
+    "tableLayout": "auto",
+    "tableWidthPx": 280,
+    "tableMinWidth": "100%",
+    "maxWidth": "100%",
+    "rootOverflowWrap": "normal",
+    "themeRootOverflowWrap": "anywhere",
+    "wrapper": {
+      "className": "ulms-table-scroll",
+      "overflowX": "auto",
+      "clientWidth": 280,
+      "scrollWidth": 280,
+      "scrolls": false
+    },
+    "heads": [
+      {
+        "label": "SelectBulk actions selectionSelect all",
+        "widthPx": 77,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "First nameSort by First name Ascending /",
+        "widthPx": 193,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Email addressSort by Email address Ascen",
+        "widthPx": 167,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "StatusSort by Status Ascending",
+        "widthPx": 250,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "GradeSort by Grade Ascending",
+        "widthPx": 198,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Last modified (submission)Sort by Last m",
+        "widthPx": 280,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Online text",
+        "widthPx": 109,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "File submissions",
+        "widthPx": 280,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Submission comments",
+        "widthPx": 194,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Last modified (grade)Sort by Last modifi",
+        "widthPx": 280,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Feedback comments",
+        "widthPx": 180,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Feedback files",
+        "widthPx": 136,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      },
+      {
+        "label": "Final grade",
+        "widthPx": 130,
+        "heightPx": 69,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "hyphens": "auto"
+      }
+    ],
+    "bodyCells": [
+      {
+        "widthPx": 77,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "text": "Select ULMS Student"
+      },
+      {
+        "widthPx": 193,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "text": "USULMS Student"
+      },
+      {
+        "widthPx": 167,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "text": "student@ulms.local"
+      },
+      {
+        "widthPx": 250,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "text": "Submitted for grading Graded S"
+      },
+      {
+        "widthPx": 198,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "text": "75.00 / 100.00 Grade actions"
+      },
+      {
+        "widthPx": 280,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "text": "Wednesday, 2 December 2026, 5:"
+      },
+      {
+        "widthPx": 109,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "text": ""
+      },
+      {
+        "widthPx": 280,
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "nowrap",
+        "text": "assignment-upload.txt 2 Decemb"
+      }
+    ],
+    "rowCount": 11
+  }
+}

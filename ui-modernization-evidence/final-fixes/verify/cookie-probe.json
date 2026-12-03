@@ -1,0 +1,474 @@
+{"viewport":"narrow","w":320,"h":568,"step":"A-fresh-banner","externalReopen":null,"present":true,"visible":true,"scrollHeight":776,"clientHeight":452,"internalScroll":true,"rect":{"x":12,"y":106,"w":296,"h":454},"vw":320,"vh":568,"acceptall":{"exists":true,"text":"Accept all","rect":{"x":189,"y":823,"w":102,"h":44},"insideViewport":false,"visible":true},"reject":{"exists":true,"text":"Reject non-essential","rect":{"x":29,"y":769,"w":262,"h":44},"insideViewport":false,"visible":true},"save":{"exists":true,"text":"Save preferences","rect":{"x":29,"y":823,"w":150,"h":44},"insideViewport":false,"visible":true},"reopen":null,"reachableAfterInternalScroll":{"acceptall":{"exists":true,"rect":{"x":189,"y":499,"w":102,"h":44},"fullyInsideViewport":true,"hitTestable":true},"reject":{"exists":true,"rect":{"x":29,"y":445,"w":262,"h":44},"fullyInsideViewport":true,"hitTestable":true},"save":{"exists":true,"rect":{"x":29,"y":499,"w":150,"h":44},"fullyInsideViewport":true,"hitTestable":true}}}
+{"viewport":"narrow","w":320,"h":568,"step":"B-keyboard-acceptall","focusOrder":["A","ulms-cc-analytics","ulms-cc-marketing","ulms-cc-reject"],"kb":{"reached":true,"tabs":2},"consent":{"strict":true,"analytics":true,"marketing":true,"ts":1796300775,"v":1},"bannerAfter":{"visible":false,"present":true,"reopen":{"exists":true,"visible":true,"text":"Cookie preferences"}}}
+{"viewport":"narrow","w":320,"h":568,"step":"C-customised-persistence","afterSave":{"strict":true,"analytics":true,"marketing":false,"ts":1796300777,"v":1},"bannerAfterSave":{"visible":false,"reopen":{"exists":true,"visible":true,"text":"Cookie preferences"}},"afterRefresh":{"strict":true,"analytics":true,"marketing":false,"ts":1796300777,"v":1},"bannerAfterRefresh":{"visible":false},"reopenedBannerVisible":true,"reflected":{"analytics":true,"marketing":false,"strict":true,"strictDisabled":true}}
+{"viewport":"narrow","w":320,"h":568,"step":"D-escape-first-visit","consentBefore":null,"consentAfter":{"strict":true,"analytics":false,"marketing":false,"ts":1796300783,"v":1},"bannerAfter":{"visible":false,"present":true,"reopen":{"exists":true,"visible":true,"text":"Cookie preferences"}},"pageErrors":[]}
+{"viewport":"narrow","w":320,"h":568,"step":"E-escape-hidden-banner","consentBefore":{"strict":true,"analytics":true,"marketing":true,"ts":1796300785,"v":1},"consentAfter":{"strict":true,"analytics":true,"marketing":true,"ts":1796300785,"v":1},"changed":false}
+{"viewport":"narrow","w":320,"h":568,"step":"F-escape-after-reopen","storedBefore":{"strict":true,"analytics":true,"marketing":true,"ts":1796300789,"v":1},"bannerVisibleBeforeEsc":true,"consentAfterEsc":{"strict":true,"analytics":true,"marketing":true,"ts":1796300789,"v":1},"changed":false}
+{"viewport":"mobile","w":390,"h":844,"step":"A-fresh-banner","externalReopen":null,"present":true,"visible":true,"scrollHeight":713,"clientHeight":673,"internalScroll":true,"rect":{"x":12,"y":161,"w":366,"h":675},"vw":390,"vh":844,"acceptall":{"exists":true,"text":"Accept all","rect":{"x":29,"y":815,"w":332,"h":44},"insideViewport":false,"visible":true},"reject":{"exists":true,"text":"Reject non-essential","rect":{"x":29,"y":761,"w":172,"h":44},"insideViewport":true,"visible":true},"save":{"exists":true,"text":"Save preferences","rect":{"x":211,"y":761,"w":150,"h":44},"insideViewport":true,"visible":true},"reopen":null,"reachableAfterInternalScroll":{"acceptall":{"exists":true,"rect":{"x":29,"y":775,"w":332,"h":44},"fullyInsideViewport":true,"hitTestable":true},"reject":{"exists":true,"rect":{"x":29,"y":721,"w":172,"h":44},"fullyInsideViewport":true,"hitTestable":true},"save":{"exists":true,"rect":{"x":211,"y":721,"w":150,"h":44},"fullyInsideViewport":true,"hitTestable":true}}}
+{"viewport":"mobile","w":390,"h":844,"step":"B-keyboard-acceptall","focusOrder":["A","ulms-cc-analytics","ulms-cc-marketing","ulms-cc-reject"],"kb":{"reached":true,"tabs":2},"consent":{"strict":true,"analytics":true,"marketing":true,"ts":1796300805,"v":1},"bannerAfter":{"visible":false,"present":true,"reopen":{"exists":true,"visible":true,"text":"Cookie preferences"}}}
+{"viewport":"mobile","w":390,"h":844,"step":"C-customised-persistence","afterSave":{"strict":true,"analytics":true,"marketing":false,"ts":1796300808,"v":1},"bannerAfterSave":{"visible":false,"reopen":{"exists":true,"visible":true,"text":"Cookie preferences"}},"afterRefresh":{"strict":true,"analytics":true,"marketing":false,"ts":1796300808,"v":1},"bannerAfterRefresh":{"visible":false},"reopenedBannerVisible":true,"reflected":{"analytics":true,"marketing":false,"strict":true,"strictDisabled":true}}
+{"viewport":"mobile","w":390,"h":844,"step":"D-escape-first-visit","consentBefore":null,"consentAfter":{"strict":true,"analytics":false,"marketing":false,"ts":1796300812,"v":1},"bannerAfter":{"visible":false,"present":true,"reopen":{"exists":true,"visible":true,"text":"Cookie preferences"}},"pageErrors":[]}
+{"viewport":"mobile","w":390,"h":844,"step":"E-escape-hidden-banner","consentBefore":{"strict":true,"analytics":true,"marketing":true,"ts":1796300815,"v":1},"consentAfter":{"strict":true,"analytics":true,"marketing":true,"ts":1796300815,"v":1},"changed":false}
+{"viewport":"mobile","w":390,"h":844,"step":"F-escape-after-reopen","storedBefore":{"strict":true,"analytics":true,"marketing":true,"ts":1796300819,"v":1},"bannerVisibleBeforeEsc":true,"consentAfterEsc":{"strict":true,"analytics":true,"marketing":true,"ts":1796300819,"v":1},"changed":false}
+
+=== SUMMARY ===
+[
+  {
+    "viewport": "narrow",
+    "w": 320,
+    "h": 568,
+    "step": "A-fresh-banner",
+    "externalReopen": null,
+    "present": true,
+    "visible": true,
+    "scrollHeight": 776,
+    "clientHeight": 452,
+    "internalScroll": true,
+    "rect": {
+      "x": 12,
+      "y": 106,
+      "w": 296,
+      "h": 454
+    },
+    "vw": 320,
+    "vh": 568,
+    "acceptall": {
+      "exists": true,
+      "text": "Accept all",
+      "rect": {
+        "x": 189,
+        "y": 823,
+        "w": 102,
+        "h": 44
+      },
+      "insideViewport": false,
+      "visible": true
+    },
+    "reject": {
+      "exists": true,
+      "text": "Reject non-essential",
+      "rect": {
+        "x": 29,
+        "y": 769,
+        "w": 262,
+        "h": 44
+      },
+      "insideViewport": false,
+      "visible": true
+    },
+    "save": {
+      "exists": true,
+      "text": "Save preferences",
+      "rect": {
+        "x": 29,
+        "y": 823,
+        "w": 150,
+        "h": 44
+      },
+      "insideViewport": false,
+      "visible": true
+    },
+    "reopen": null,
+    "reachableAfterInternalScroll": {
+      "acceptall": {
+        "exists": true,
+        "rect": {
+          "x": 189,
+          "y": 499,
+          "w": 102,
+          "h": 44
+        },
+        "fullyInsideViewport": true,
+        "hitTestable": true
+      },
+      "reject": {
+        "exists": true,
+        "rect": {
+          "x": 29,
+          "y": 445,
+          "w": 262,
+          "h": 44
+        },
+        "fullyInsideViewport": true,
+        "hitTestable": true
+      },
+      "save": {
+        "exists": true,
+        "rect": {
+          "x": 29,
+          "y": 499,
+          "w": 150,
+          "h": 44
+        },
+        "fullyInsideViewport": true,
+        "hitTestable": true
+      }
+    }
+  },
+  {
+    "viewport": "narrow",
+    "w": 320,
+    "h": 568,
+    "step": "B-keyboard-acceptall",
+    "focusOrder": [
+      "A",
+      "ulms-cc-analytics",
+      "ulms-cc-marketing",
+      "ulms-cc-reject"
+    ],
+    "kb": {
+      "reached": true,
+      "tabs": 2
+    },
+    "consent": {
+      "strict": true,
+      "analytics": true,
+      "marketing": true,
+      "ts": 1796300775,
+      "v": 1
+    },
+    "bannerAfter": {
+      "visible": false,
+      "present": true,
+      "reopen": {
+        "exists": true,
+        "visible": true,
+        "text": "Cookie preferences"
+      }
+    }
+  },
+  {
+    "viewport": "narrow",
+    "w": 320,
+    "h": 568,
+    "step": "C-customised-persistence",
+    "afterSave": {
+      "strict": true,
+      "analytics": true,
+      "marketing": false,
+      "ts": 1796300777,
+      "v": 1
+    },
+    "bannerAfterSave": {
+      "visible": false,
+      "reopen": {
+        "exists": true,
+        "visible": true,
+        "text": "Cookie preferences"
+      }
+    },
+    "afterRefresh": {
+      "strict": true,
+      "analytics": true,
+      "marketing": false,
+      "ts": 1796300777,
+      "v": 1
+    },
+    "bannerAfterRefresh": {
+      "visible": false
+    },
+    "reopenedBannerVisible": true,
+    "reflected": {
+      "analytics": true,
+      "marketing": false,
+      "strict": true,
+      "strictDisabled": true
+    }
+  },
+  {
+    "viewport": "narrow",
+    "w": 320,
+    "h": 568,
+    "step": "D-escape-first-visit",
+    "consentBefore": null,
+    "consentAfter": {
+      "strict": true,
+      "analytics": false,
+      "marketing": false,
+      "ts": 1796300783,
+      "v": 1
+    },
+    "bannerAfter": {
+      "visible": false,
+      "present": true,
+      "reopen": {
+        "exists": true,
+        "visible": true,
+        "text": "Cookie preferences"
+      }
+    },
+    "pageErrors": []
+  },
+  {
+    "viewport": "narrow",
+    "w": 320,
+    "h": 568,
+    "step": "E-escape-hidden-banner",
+    "consentBefore": {
+      "strict": true,
+      "analytics": true,
+      "marketing": true,
+      "ts": 1796300785,
+      "v": 1
+    },
+    "consentAfter": {
+      "strict": true,
+      "analytics": true,
+      "marketing": true,
+      "ts": 1796300785,
+      "v": 1
+    },
+    "changed": false
+  },
+  {
+    "viewport": "narrow",
+    "w": 320,
+    "h": 568,
+    "step": "F-escape-after-reopen",
+    "storedBefore": {
+      "strict": true,
+      "analytics": true,
+      "marketing": true,
+      "ts": 1796300789,
+      "v": 1
+    },
+    "bannerVisibleBeforeEsc": true,
+    "consentAfterEsc": {
+      "strict": true,
+      "analytics": true,
+      "marketing": true,
+      "ts": 1796300789,
+      "v": 1
+    },
+    "changed": false
+  },
+  {
+    "viewport": "mobile",
+    "w": 390,
+    "h": 844,
+    "step": "A-fresh-banner",
+    "externalReopen": null,
+    "present": true,
+    "visible": true,
+    "scrollHeight": 713,
+    "clientHeight": 673,
+    "internalScroll": true,
+    "rect": {
+      "x": 12,
+      "y": 161,
+      "w": 366,
+      "h": 675
+    },
+    "vw": 390,
+    "vh": 844,
+    "acceptall": {
+      "exists": true,
+      "text": "Accept all",
+      "rect": {
+        "x": 29,
+        "y": 815,
+        "w": 332,
+        "h": 44
+      },
+      "insideViewport": false,
+      "visible": true
+    },
+    "reject": {
+      "exists": true,
+      "text": "Reject non-essential",
+      "rect": {
+        "x": 29,
+        "y": 761,
+        "w": 172,
+        "h": 44
+      },
+      "insideViewport": true,
+      "visible": true
+    },
+    "save": {
+      "exists": true,
+      "text": "Save preferences",
+      "rect": {
+        "x": 211,
+        "y": 761,
+        "w": 150,
+        "h": 44
+      },
+      "insideViewport": true,
+      "visible": true
+    },
+    "reopen": null,
+    "reachableAfterInternalScroll": {
+      "acceptall": {
+        "exists": true,
+        "rect": {
+          "x": 29,
+          "y": 775,
+          "w": 332,
+          "h": 44
+        },
+        "fullyInsideViewport": true,
+        "hitTestable": true
+      },
+      "reject": {
+        "exists": true,
+        "rect": {
+          "x": 29,
+          "y": 721,
+          "w": 172,
+          "h": 44
+        },
+        "fullyInsideViewport": true,
+        "hitTestable": true
+      },
+      "save": {
+        "exists": true,
+        "rect": {
+          "x": 211,
+          "y": 721,
+          "w": 150,
+          "h": 44
+        },
+        "fullyInsideViewport": true,
+        "hitTestable": true
+      }
+    }
+  },
+  {
+    "viewport": "mobile",
+    "w": 390,
+    "h": 844,
+    "step": "B-keyboard-acceptall",
+    "focusOrder": [
+      "A",
+      "ulms-cc-analytics",
+      "ulms-cc-marketing",
+      "ulms-cc-reject"
+    ],
+    "kb": {
+      "reached": true,
+      "tabs": 2
+    },
+    "consent": {
+      "strict": true,
+      "analytics": true,
+      "marketing": true,
+      "ts": 1796300805,
+      "v": 1
+    },
+    "bannerAfter": {
+      "visible": false,
+      "present": true,
+      "reopen": {
+        "exists": true,
+        "visible": true,
+        "text": "Cookie preferences"
+      }
+    }
+  },
+  {
+    "viewport": "mobile",
+    "w": 390,
+    "h": 844,
+    "step": "C-customised-persistence",
+    "afterSave": {
+      "strict": true,
+      "analytics": true,
+      "marketing": false,
+      "ts": 1796300808,
+      "v": 1
+    },
+    "bannerAfterSave": {
+      "visible": false,
+      "reopen": {
+        "exists": true,
+        "visible": true,
+        "text": "Cookie preferences"
+      }
+    },
+    "afterRefresh": {
+      "strict": true,
+      "analytics": true,
+      "marketing": false,
+      "ts": 1796300808,
+      "v": 1
+    },
+    "bannerAfterRefresh": {
+      "visible": false
+    },
+    "reopenedBannerVisible": true,
+    "reflected": {
+      "analytics": true,
+      "marketing": false,
+      "strict": true,
+      "strictDisabled": true
+    }
+  },
+  {
+    "viewport": "mobile",
+    "w": 390,
+    "h": 844,
+    "step": "D-escape-first-visit",
+    "consentBefore": null,
+    "consentAfter": {
+      "strict": true,
+      "analytics": false,
+      "marketing": false,
+      "ts": 1796300812,
+      "v": 1
+    },
+    "bannerAfter": {
+      "visible": false,
+      "present": true,
+      "reopen": {
+        "exists": true,
+        "visible": true,
+        "text": "Cookie preferences"
+      }
+    },
+    "pageErrors": []
+  },
+  {
+    "viewport": "mobile",
+    "w": 390,
+    "h": 844,
+    "step": "E-escape-hidden-banner",
+    "consentBefore": {
+      "strict": true,
+      "analytics": true,
+      "marketing": true,
+      "ts": 1796300815,
+      "v": 1
+    },
+    "consentAfter": {
+      "strict": true,
+      "analytics": true,
+      "marketing": true,
+      "ts": 1796300815,
+      "v": 1
+    },
+    "changed": false
+  },
+  {
+    "viewport": "mobile",
+    "w": 390,
+    "h": 844,
+    "step": "F-escape-after-reopen",
+    "storedBefore": {
+      "strict": true,
+      "analytics": true,
+      "marketing": true,
+      "ts": 1796300819,
+      "v": 1
+    },
+    "bannerVisibleBeforeEsc": true,
+    "consentAfterEsc": {
+      "strict": true,
+      "analytics": true,
+      "marketing": true,
+      "ts": 1796300819,
+      "v": 1
+    },
+    "changed": false
+  }
+]

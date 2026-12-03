@@ -282,7 +282,7 @@ echo html_writer::end_div();
 echo html_writer::end_div();
 echo html_writer::end_div();
 
-echo html_writer::start_div('ulms-panel');
+echo html_writer::start_div('ulms-section');
 echo html_writer::start_div('ulms-panel__header');
 echo html_writer::start_div();
 echo html_writer::tag('h2', get_string('levelsheading', 'local_ulms_dashboard', (object)['total' => $total]), ['class' => 'ulms-panel__title']);
@@ -325,10 +325,16 @@ echo html_writer::empty_tag('input', [
 ]);
 echo html_writer::end_div();
 echo html_writer::start_div('col-md-2 mb-2');
-echo html_writer::select($statusfilteroptions, 'status', $status, false, ['class' => 'custom-select w-100']);
+echo html_writer::select($statusfilteroptions, 'status', $status, false, [
+    'class' => 'custom-select w-100',
+    'aria-label' => get_string('status', 'local_ulms_academics'),
+]);
 echo html_writer::end_div();
 echo html_writer::start_div('col-md-2 mb-2');
-echo html_writer::select($perpageoptions, 'perpage', $perpage, false, ['class' => 'custom-select w-100']);
+echo html_writer::select($perpageoptions, 'perpage', $perpage, false, [
+    'class' => 'custom-select w-100',
+    'aria-label' => get_string('perpage', 'local_ulms_dashboard'),
+]);
 echo html_writer::end_div();
 echo html_writer::start_div('col-md-3 mb-2');
 echo html_writer::empty_tag('input', [

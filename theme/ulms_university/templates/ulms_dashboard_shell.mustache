@@ -95,7 +95,7 @@
                 {{/portalnav}}
                 <div id="page-content" class="pb-3 d-print-block ulms-shell-content">
                     <div id="region-main-box">
-                        <main id="region-main" aria-label="{{#str}}content{{/str}}">
+                        <div id="region-main" aria-label="{{#str}}content{{/str}}">
                             {{#headercontext}}
                             <section class="ulms-welcome-banner">
                                 <div class="ulms-welcome-banner__inner">
@@ -149,12 +149,10 @@
                                 <div class="ulms-quick-access__grid">
                                     {{#quickaccess}}
                                     <a class="ulms-qa-card" href="{{url}}">
-                                        <div class="ulms-qa-card__inner">
-                                            {{#icon}}<div class="ulms-qa-card__icon" aria-hidden="true">{{{icon}}}</div>{{/icon}}
-                                            <div class="ulms-qa-card__body">
-                                                {{#title}}<div class="ulms-qa-card__title">{{title}}</div>{{/title}}
-                                                {{#subtitle}}<div class="ulms-qa-card__subtitle">{{subtitle}}</div>{{/subtitle}}
-                                            </div>
+                                        {{#icon}}<div class="ulms-qa-card__icon" aria-hidden="true">{{{icon}}}</div>{{/icon}}
+                                        <div class="ulms-qa-card__body">
+                                            {{#title}}<div class="ulms-qa-card__title">{{title}}</div>{{/title}}
+                                            {{#subtitle}}<div class="ulms-qa-card__subtitle">{{subtitle}}</div>{{/subtitle}}
                                         </div>
                                     </a>
                                     {{/quickaccess}}
@@ -162,7 +160,7 @@
                             </section>
                             {{/quickaccess_count}}
                             {{{ output.main_content }}}
-                        </main>
+                        </div>
                     </div>
                 </div>
             </div>

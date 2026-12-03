@@ -203,8 +203,6 @@ class admin_portal_service {
             'showtitle' => true,
             'hasbreadcrumbs' => true,
             'breadcrumbs' => $this->get_breadcrumbs_for_section($section),
-            'hasnavitems' => true,
-            'navitems' => $this->get_navigation_items($section),
         ];
     }
 
@@ -363,90 +361,11 @@ class admin_portal_service {
             'navgroups' => $navgroups,
             'headercontext' => null,
             'summarycards' => [],
-            'quickaccess' => $quickaccess,
+            // §4: the sidebar is the principal navigation. Quick-access shortcuts
+            // are retained on the portal dashboard only; internal pages would
+            // otherwise repeat the same destinations a second time.
+            'quickaccess' => ($section === 'dashboard') ? $quickaccess : [],
         ];
-    }
-
-    /**
-     * Returns admin navigation items.
-     *
-     * @param string $section
-     * @return array
-     */
-    public function get_navigation_items(string $section): array {
-        $routingservice = $this->get_routing_service();
-
-        $safelabel = static function (string $identifier, string $fallback): string {
-            $v = @get_string($identifier, 'local_ulms_dashboard');
-            if (!is_string($v) || $v === '' || strpos($v, '[[') !== false) {
-                return $fallback;
-            }
-            return $v;
-        };
-
-        $items = [
-            'dashboard' => [
-                'label' => get_string('adminnavdashboard', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('management.dashboard')->out(false),
-            ],
-            'users' => [
-                'label' => get_string('adminnavusermanagement', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('management.users')->out(false),
-            ],
-            'provisioning' => [
-                'label' => get_string('adminnavprovisioning', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('management.provisioning')->out(false),
-            ],
-            'bulkupload' => [
-                'label' => get_string('adminnavbulkupload', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('management.bulkupload')->out(false),
-            ],
-            'analytics' => [
-                'label' => get_string('adminnavanalytics', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('management.analytics')->out(false),
-            ],
-            'academics' => [
-                'label' => get_string('adminnavacademics', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('management.academics')->out(false),
-            ],
-            'courses' => [
-                'label' => get_string('adminnavcourses', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('management.courses')->out(false),
-            ],
-            'schedule' => [
-                'label' => get_string('adminnavclassschedule', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('management.academicsschedule')->out(false),
-            ],
-            'attendanceaudit' => [
-                'label' => get_string('adminnavattendanceaudit', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('management.academicsattendanceaudit')->out(false),
-            ],
-            'lecturers' => [
-                'label' => $safelabel('adminnavlecturers', 'Lecturer allocations'),
-                'url' => $routingservice->get_url_for_route('management.lecturers')->out(false),
-            ],
-            'reports' => [
-                'label' => get_string('adminnavreports', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('management.reports')->out(false),
-            ],
-            'auditlogs' => [
-                'label' => get_string('adminnavauditlogs', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('management.auditlogs')->out(false),
-            ],
-            'settings' => [
-                'label' => get_string('adminnavsettings', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('management.settings')->out(false),
-            ],
-        ];
-
-        return array_map(
-            static function(array $item, string $key) use ($section): array {
-                $item['active'] = $key === $section;
-                return $item;
-            },
-            $items,
-            array_keys($items)
-        );
     }
 
     /**

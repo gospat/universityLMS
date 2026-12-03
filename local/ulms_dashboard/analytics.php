@@ -123,6 +123,7 @@ if (!empty($data['engagementchart'])) {
         echo html_writer::tag('div', '', [
             'class' => 'progress-bar',
             'role' => 'progressbar',
+            'aria-label' => format_string($item['label']),
             'style' => 'width: ' . max(0, min(100, (int)$item['percent'])) . '%;',
             'aria-valuenow' => (string)$item['percent'],
             'aria-valuemin' => '0',
@@ -205,6 +206,7 @@ foreach ([
             echo html_writer::tag('div', '', [
                 'class' => $section['barclass'],
                 'role' => 'progressbar',
+                'aria-label' => format_string($item['label']),
                 'style' => 'width: ' . max(0, min(100, (int)$item['percent'])) . '%;',
                 'aria-valuenow' => (string)$item['percent'],
                 'aria-valuemin' => '0',

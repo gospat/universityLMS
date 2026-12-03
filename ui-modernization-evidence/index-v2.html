@@ -1,0 +1,628 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ULMS UI Modernization — after-v2 evidence gallery</title>
+<style>
+  :root{--nav:#0f4c81;--ink:#0f172a;--mut:#64748b;--bd:#e2e8f0;--bg:#f8fafc}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(135deg,#0f4c81,#123c63);color:#fff;padding:28px 24px}
+  header h1{margin:0 0 6px;font-size:22px}
+  header p{margin:2px 0;color:#cbd5e1;font-size:13px}
+  main{padding:20px 24px 60px}
+  h2.portal{margin:34px 0 10px;font-size:18px;color:var(--nav);border-bottom:2px solid var(--bd);padding-bottom:6px}
+  .page{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px;margin:12px 0}
+  .page h3{margin:0 0 2px;font-size:15px}
+  .page .route{color:var(--mut);font-size:12px;margin-bottom:10px;font-family:ui-monospace,monospace}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .col h4{margin:0 0 6px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+  .col img{width:100%;height:auto;border:1px solid var(--bd);border-radius:8px;display:block;background:#fff}
+  .missing{color:#94a3b8;font-size:12px;padding:24px 0;text-align:center;border:1px dashed var(--bd);border-radius:8px}
+  .cookie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .cookie-grid figure{margin:0;background:#fff;border:1px solid var(--bd);border-radius:10px;padding:10px}
+  .cookie-grid figcaption{font-size:12px;color:var(--mut);margin-top:6px}
+  .cookie-grid img{width:100%;height:auto;border-radius:6px;display:block}
+  </style></head><body>
+<header><h1>ULMS UI Modernization — after-v2 evidence gallery</h1>
+<p>Commit: <code>0656c68f2c14be875ebff2a9d2cb116aec326b89</code> · Base: <code>http://127.0.0.1:8000</code></p>
+<p>Synthetic test accounts and seeded demo data only. Ordinary captures have the cookie consent panel dismissed via its real control.</p>
+</header><main>
+<h2 class="portal">student</h2>
+<section class="page">
+<h3>dashboard</h3>
+<div class="route">/student/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/student/dashboard-desktop.png" target="_blank"><img loading="lazy" src="before/student/dashboard-desktop.png" alt="dashboard before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/student/dashboard-desktop.png" target="_blank"><img loading="lazy" src="after-v2/student/dashboard-desktop.png" alt="dashboard after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/student/dashboard-mobile.png" target="_blank"><img loading="lazy" src="before/student/dashboard-mobile.png" alt="dashboard before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/student/dashboard-mobile.png" target="_blank"><img loading="lazy" src="after-v2/student/dashboard-mobile.png" alt="dashboard after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>courses</h3>
+<div class="route">/student/courses/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/student/courses-desktop.png" target="_blank"><img loading="lazy" src="before/student/courses-desktop.png" alt="courses before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/student/courses-desktop.png" target="_blank"><img loading="lazy" src="after-v2/student/courses-desktop.png" alt="courses after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/student/courses-mobile.png" target="_blank"><img loading="lazy" src="before/student/courses-mobile.png" alt="courses before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/student/courses-mobile.png" target="_blank"><img loading="lazy" src="after-v2/student/courses-mobile.png" alt="courses after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>catalog</h3>
+<div class="route">/student/catalog/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/student/catalog-desktop.png" target="_blank"><img loading="lazy" src="before/student/catalog-desktop.png" alt="catalog before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/student/catalog-desktop.png" target="_blank"><img loading="lazy" src="after-v2/student/catalog-desktop.png" alt="catalog after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/student/catalog-mobile.png" target="_blank"><img loading="lazy" src="before/student/catalog-mobile.png" alt="catalog before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/student/catalog-mobile.png" target="_blank"><img loading="lazy" src="after-v2/student/catalog-mobile.png" alt="catalog after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>assignments</h3>
+<div class="route">/student/assignments/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/student/assignments-desktop.png" target="_blank"><img loading="lazy" src="before/student/assignments-desktop.png" alt="assignments before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/student/assignments-desktop.png" target="_blank"><img loading="lazy" src="after-v2/student/assignments-desktop.png" alt="assignments after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/student/assignments-mobile.png" target="_blank"><img loading="lazy" src="before/student/assignments-mobile.png" alt="assignments before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/student/assignments-mobile.png" target="_blank"><img loading="lazy" src="after-v2/student/assignments-mobile.png" alt="assignments after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>quizzes</h3>
+<div class="route">/student/quizzes/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/student/quizzes-desktop.png" target="_blank"><img loading="lazy" src="before/student/quizzes-desktop.png" alt="quizzes before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/student/quizzes-desktop.png" target="_blank"><img loading="lazy" src="after-v2/student/quizzes-desktop.png" alt="quizzes after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/student/quizzes-mobile.png" target="_blank"><img loading="lazy" src="before/student/quizzes-mobile.png" alt="quizzes before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/student/quizzes-mobile.png" target="_blank"><img loading="lazy" src="after-v2/student/quizzes-mobile.png" alt="quizzes after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>exams</h3>
+<div class="route">/student/exams/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/student/exams-desktop.png" target="_blank"><img loading="lazy" src="before/student/exams-desktop.png" alt="exams before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/student/exams-desktop.png" target="_blank"><img loading="lazy" src="after-v2/student/exams-desktop.png" alt="exams after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/student/exams-mobile.png" target="_blank"><img loading="lazy" src="before/student/exams-mobile.png" alt="exams before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/student/exams-mobile.png" target="_blank"><img loading="lazy" src="after-v2/student/exams-mobile.png" alt="exams after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>grades</h3>
+<div class="route">/student/grades/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/student/grades-desktop.png" target="_blank"><img loading="lazy" src="before/student/grades-desktop.png" alt="grades before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/student/grades-desktop.png" target="_blank"><img loading="lazy" src="after-v2/student/grades-desktop.png" alt="grades after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/student/grades-mobile.png" target="_blank"><img loading="lazy" src="before/student/grades-mobile.png" alt="grades before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/student/grades-mobile.png" target="_blank"><img loading="lazy" src="after-v2/student/grades-mobile.png" alt="grades after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>progress</h3>
+<div class="route">/student/progress/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/student/progress-desktop.png" target="_blank"><img loading="lazy" src="before/student/progress-desktop.png" alt="progress before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/student/progress-desktop.png" target="_blank"><img loading="lazy" src="after-v2/student/progress-desktop.png" alt="progress after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/student/progress-mobile.png" target="_blank"><img loading="lazy" src="before/student/progress-mobile.png" alt="progress before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/student/progress-mobile.png" target="_blank"><img loading="lazy" src="after-v2/student/progress-mobile.png" alt="progress after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>timetable</h3>
+<div class="route">/student/timetable/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/student/timetable-desktop.png" target="_blank"><img loading="lazy" src="before/student/timetable-desktop.png" alt="timetable before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/student/timetable-desktop.png" target="_blank"><img loading="lazy" src="after-v2/student/timetable-desktop.png" alt="timetable after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/student/timetable-mobile.png" target="_blank"><img loading="lazy" src="before/student/timetable-mobile.png" alt="timetable before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/student/timetable-mobile.png" target="_blank"><img loading="lazy" src="after-v2/student/timetable-mobile.png" alt="timetable after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>attendance</h3>
+<div class="route">/student/attendance/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/student/attendance-desktop.png" target="_blank"><img loading="lazy" src="before/student/attendance-desktop.png" alt="attendance before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/student/attendance-desktop.png" target="_blank"><img loading="lazy" src="after-v2/student/attendance-desktop.png" alt="attendance after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/student/attendance-mobile.png" target="_blank"><img loading="lazy" src="before/student/attendance-mobile.png" alt="attendance before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/student/attendance-mobile.png" target="_blank"><img loading="lazy" src="after-v2/student/attendance-mobile.png" alt="attendance after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>announcements</h3>
+<div class="route">/student/announcements/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/student/announcements-desktop.png" target="_blank"><img loading="lazy" src="before/student/announcements-desktop.png" alt="announcements before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/student/announcements-desktop.png" target="_blank"><img loading="lazy" src="after-v2/student/announcements-desktop.png" alt="announcements after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/student/announcements-mobile.png" target="_blank"><img loading="lazy" src="before/student/announcements-mobile.png" alt="announcements before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/student/announcements-mobile.png" target="_blank"><img loading="lazy" src="after-v2/student/announcements-mobile.png" alt="announcements after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>messages</h3>
+<div class="route">/student/messages/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/student/messages-desktop.png" target="_blank"><img loading="lazy" src="before/student/messages-desktop.png" alt="messages before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/student/messages-desktop.png" target="_blank"><img loading="lazy" src="after-v2/student/messages-desktop.png" alt="messages after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/student/messages-mobile.png" target="_blank"><img loading="lazy" src="before/student/messages-mobile.png" alt="messages before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/student/messages-mobile.png" target="_blank"><img loading="lazy" src="after-v2/student/messages-mobile.png" alt="messages after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>profile</h3>
+<div class="route">/student/profile/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/student/profile-desktop.png" target="_blank"><img loading="lazy" src="before/student/profile-desktop.png" alt="profile before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/student/profile-desktop.png" target="_blank"><img loading="lazy" src="after-v2/student/profile-desktop.png" alt="profile after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/student/profile-mobile.png" target="_blank"><img loading="lazy" src="before/student/profile-mobile.png" alt="profile before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/student/profile-mobile.png" target="_blank"><img loading="lazy" src="after-v2/student/profile-mobile.png" alt="profile after mobile"></a></div>
+</div></section>
+<h2 class="portal">lecturer</h2>
+<section class="page">
+<h3>dashboard</h3>
+<div class="route">/lecturer/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/lecturer/dashboard-desktop.png" target="_blank"><img loading="lazy" src="before/lecturer/dashboard-desktop.png" alt="dashboard before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/lecturer/dashboard-desktop.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/dashboard-desktop.png" alt="dashboard after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/lecturer/dashboard-mobile.png" target="_blank"><img loading="lazy" src="before/lecturer/dashboard-mobile.png" alt="dashboard before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/lecturer/dashboard-mobile.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/dashboard-mobile.png" alt="dashboard after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>courses</h3>
+<div class="route">/lecturer/courses/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/lecturer/courses-desktop.png" target="_blank"><img loading="lazy" src="before/lecturer/courses-desktop.png" alt="courses before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/lecturer/courses-desktop.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/courses-desktop.png" alt="courses after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/lecturer/courses-mobile.png" target="_blank"><img loading="lazy" src="before/lecturer/courses-mobile.png" alt="courses before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/lecturer/courses-mobile.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/courses-mobile.png" alt="courses after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>materials</h3>
+<div class="route">/lecturer/materials/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/lecturer/materials-desktop.png" target="_blank"><img loading="lazy" src="before/lecturer/materials-desktop.png" alt="materials before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/lecturer/materials-desktop.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/materials-desktop.png" alt="materials after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/lecturer/materials-mobile.png" target="_blank"><img loading="lazy" src="before/lecturer/materials-mobile.png" alt="materials before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/lecturer/materials-mobile.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/materials-mobile.png" alt="materials after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>assignments</h3>
+<div class="route">/lecturer/assignments/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/lecturer/assignments-desktop.png" target="_blank"><img loading="lazy" src="before/lecturer/assignments-desktop.png" alt="assignments before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/lecturer/assignments-desktop.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/assignments-desktop.png" alt="assignments after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/lecturer/assignments-mobile.png" target="_blank"><img loading="lazy" src="before/lecturer/assignments-mobile.png" alt="assignments before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/lecturer/assignments-mobile.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/assignments-mobile.png" alt="assignments after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>quizzes</h3>
+<div class="route">/lecturer/quizzes/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/lecturer/quizzes-desktop.png" target="_blank"><img loading="lazy" src="before/lecturer/quizzes-desktop.png" alt="quizzes before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/lecturer/quizzes-desktop.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/quizzes-desktop.png" alt="quizzes after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/lecturer/quizzes-mobile.png" target="_blank"><img loading="lazy" src="before/lecturer/quizzes-mobile.png" alt="quizzes before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/lecturer/quizzes-mobile.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/quizzes-mobile.png" alt="quizzes after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>exams</h3>
+<div class="route">/lecturer/exams/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/lecturer/exams-desktop.png" target="_blank"><img loading="lazy" src="before/lecturer/exams-desktop.png" alt="exams before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/lecturer/exams-desktop.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/exams-desktop.png" alt="exams after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/lecturer/exams-mobile.png" target="_blank"><img loading="lazy" src="before/lecturer/exams-mobile.png" alt="exams before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/lecturer/exams-mobile.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/exams-mobile.png" alt="exams after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>grades</h3>
+<div class="route">/lecturer/grades/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/lecturer/grades-desktop.png" target="_blank"><img loading="lazy" src="before/lecturer/grades-desktop.png" alt="grades before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/lecturer/grades-desktop.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/grades-desktop.png" alt="grades after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/lecturer/grades-mobile.png" target="_blank"><img loading="lazy" src="before/lecturer/grades-mobile.png" alt="grades before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/lecturer/grades-mobile.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/grades-mobile.png" alt="grades after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>students</h3>
+<div class="route">/lecturer/students/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/lecturer/students-desktop.png" target="_blank"><img loading="lazy" src="before/lecturer/students-desktop.png" alt="students before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/lecturer/students-desktop.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/students-desktop.png" alt="students after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/lecturer/students-mobile.png" target="_blank"><img loading="lazy" src="before/lecturer/students-mobile.png" alt="students before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/lecturer/students-mobile.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/students-mobile.png" alt="students after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>attendance</h3>
+<div class="route">/lecturer/attendance/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/lecturer/attendance-desktop.png" target="_blank"><img loading="lazy" src="before/lecturer/attendance-desktop.png" alt="attendance before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/lecturer/attendance-desktop.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/attendance-desktop.png" alt="attendance after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/lecturer/attendance-mobile.png" target="_blank"><img loading="lazy" src="before/lecturer/attendance-mobile.png" alt="attendance before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/lecturer/attendance-mobile.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/attendance-mobile.png" alt="attendance after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>schedule</h3>
+<div class="route">/lecturer/schedule/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/lecturer/schedule-desktop.png" target="_blank"><img loading="lazy" src="before/lecturer/schedule-desktop.png" alt="schedule before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/lecturer/schedule-desktop.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/schedule-desktop.png" alt="schedule after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/lecturer/schedule-mobile.png" target="_blank"><img loading="lazy" src="before/lecturer/schedule-mobile.png" alt="schedule before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/lecturer/schedule-mobile.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/schedule-mobile.png" alt="schedule after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>live</h3>
+<div class="route">/lecturer/live/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/lecturer/live-desktop.png" target="_blank"><img loading="lazy" src="before/lecturer/live-desktop.png" alt="live before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/lecturer/live-desktop.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/live-desktop.png" alt="live after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/lecturer/live-mobile.png" target="_blank"><img loading="lazy" src="before/lecturer/live-mobile.png" alt="live before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/lecturer/live-mobile.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/live-mobile.png" alt="live after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>announcements</h3>
+<div class="route">/lecturer/announcements/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/lecturer/announcements-desktop.png" target="_blank"><img loading="lazy" src="before/lecturer/announcements-desktop.png" alt="announcements before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/lecturer/announcements-desktop.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/announcements-desktop.png" alt="announcements after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/lecturer/announcements-mobile.png" target="_blank"><img loading="lazy" src="before/lecturer/announcements-mobile.png" alt="announcements before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/lecturer/announcements-mobile.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/announcements-mobile.png" alt="announcements after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>messages</h3>
+<div class="route">/lecturer/messages/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/lecturer/messages-desktop.png" target="_blank"><img loading="lazy" src="before/lecturer/messages-desktop.png" alt="messages before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/lecturer/messages-desktop.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/messages-desktop.png" alt="messages after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/lecturer/messages-mobile.png" target="_blank"><img loading="lazy" src="before/lecturer/messages-mobile.png" alt="messages before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/lecturer/messages-mobile.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/messages-mobile.png" alt="messages after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>profile</h3>
+<div class="route">/lecturer/profile/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/lecturer/profile-desktop.png" target="_blank"><img loading="lazy" src="before/lecturer/profile-desktop.png" alt="profile before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/lecturer/profile-desktop.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/profile-desktop.png" alt="profile after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/lecturer/profile-mobile.png" target="_blank"><img loading="lazy" src="before/lecturer/profile-mobile.png" alt="profile before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/lecturer/profile-mobile.png" target="_blank"><img loading="lazy" src="after-v2/lecturer/profile-mobile.png" alt="profile after mobile"></a></div>
+</div></section>
+<h2 class="portal">admin</h2>
+<section class="page">
+<h3>dashboard</h3>
+<div class="route">/management/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/admin/dashboard-desktop.png" target="_blank"><img loading="lazy" src="before/admin/dashboard-desktop.png" alt="dashboard before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/admin/dashboard-desktop.png" target="_blank"><img loading="lazy" src="after-v2/admin/dashboard-desktop.png" alt="dashboard after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/admin/dashboard-mobile.png" target="_blank"><img loading="lazy" src="before/admin/dashboard-mobile.png" alt="dashboard before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/admin/dashboard-mobile.png" target="_blank"><img loading="lazy" src="after-v2/admin/dashboard-mobile.png" alt="dashboard after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>users</h3>
+<div class="route">/management/users/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/admin/users-desktop.png" target="_blank"><img loading="lazy" src="before/admin/users-desktop.png" alt="users before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/admin/users-desktop.png" target="_blank"><img loading="lazy" src="after-v2/admin/users-desktop.png" alt="users after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/admin/users-mobile.png" target="_blank"><img loading="lazy" src="before/admin/users-mobile.png" alt="users before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/admin/users-mobile.png" target="_blank"><img loading="lazy" src="after-v2/admin/users-mobile.png" alt="users after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>users-create</h3>
+<div class="route">/management/users/create/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/admin/users-create-desktop.png" target="_blank"><img loading="lazy" src="before/admin/users-create-desktop.png" alt="users-create before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/admin/users-create-desktop.png" target="_blank"><img loading="lazy" src="after-v2/admin/users-create-desktop.png" alt="users-create after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/admin/users-create-mobile.png" target="_blank"><img loading="lazy" src="before/admin/users-create-mobile.png" alt="users-create before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/admin/users-create-mobile.png" target="_blank"><img loading="lazy" src="after-v2/admin/users-create-mobile.png" alt="users-create after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>users-provisioning</h3>
+<div class="route">/management/users/provisioning/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/admin/users-provisioning-desktop.png" target="_blank"><img loading="lazy" src="before/admin/users-provisioning-desktop.png" alt="users-provisioning before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/admin/users-provisioning-desktop.png" target="_blank"><img loading="lazy" src="after-v2/admin/users-provisioning-desktop.png" alt="users-provisioning after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/admin/users-provisioning-mobile.png" target="_blank"><img loading="lazy" src="before/admin/users-provisioning-mobile.png" alt="users-provisioning before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/admin/users-provisioning-mobile.png" target="_blank"><img loading="lazy" src="after-v2/admin/users-provisioning-mobile.png" alt="users-provisioning after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>users-bulk-upload</h3>
+<div class="route">/management/users/bulk-upload/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/admin/users-bulk-upload-desktop.png" target="_blank"><img loading="lazy" src="before/admin/users-bulk-upload-desktop.png" alt="users-bulk-upload before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/admin/users-bulk-upload-desktop.png" target="_blank"><img loading="lazy" src="after-v2/admin/users-bulk-upload-desktop.png" alt="users-bulk-upload after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/admin/users-bulk-upload-mobile.png" target="_blank"><img loading="lazy" src="before/admin/users-bulk-upload-mobile.png" alt="users-bulk-upload before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/admin/users-bulk-upload-mobile.png" target="_blank"><img loading="lazy" src="after-v2/admin/users-bulk-upload-mobile.png" alt="users-bulk-upload after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>academics</h3>
+<div class="route">/management/academics/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/admin/academics-desktop.png" target="_blank"><img loading="lazy" src="before/admin/academics-desktop.png" alt="academics before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/admin/academics-desktop.png" target="_blank"><img loading="lazy" src="after-v2/admin/academics-desktop.png" alt="academics after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/admin/academics-mobile.png" target="_blank"><img loading="lazy" src="before/admin/academics-mobile.png" alt="academics before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/admin/academics-mobile.png" target="_blank"><img loading="lazy" src="after-v2/admin/academics-mobile.png" alt="academics after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>academics-manage</h3>
+<div class="route">/management/academics/manage/?entity=faculties</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/admin/academics-manage-desktop.png" target="_blank"><img loading="lazy" src="before/admin/academics-manage-desktop.png" alt="academics-manage before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/admin/academics-manage-desktop.png" target="_blank"><img loading="lazy" src="after-v2/admin/academics-manage-desktop.png" alt="academics-manage after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/admin/academics-manage-mobile.png" target="_blank"><img loading="lazy" src="before/admin/academics-manage-mobile.png" alt="academics-manage before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/admin/academics-manage-mobile.png" target="_blank"><img loading="lazy" src="after-v2/admin/academics-manage-mobile.png" alt="academics-manage after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>academics-levels</h3>
+<div class="route">/management/academics/levels/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/admin/academics-levels-desktop.png" target="_blank"><img loading="lazy" src="before/admin/academics-levels-desktop.png" alt="academics-levels before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/admin/academics-levels-desktop.png" target="_blank"><img loading="lazy" src="after-v2/admin/academics-levels-desktop.png" alt="academics-levels after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/admin/academics-levels-mobile.png" target="_blank"><img loading="lazy" src="before/admin/academics-levels-mobile.png" alt="academics-levels before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/admin/academics-levels-mobile.png" target="_blank"><img loading="lazy" src="after-v2/admin/academics-levels-mobile.png" alt="academics-levels after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>academics-import</h3>
+<div class="route">/management/academics/import/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/admin/academics-import-desktop.png" target="_blank"><img loading="lazy" src="before/admin/academics-import-desktop.png" alt="academics-import before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/admin/academics-import-desktop.png" target="_blank"><img loading="lazy" src="after-v2/admin/academics-import-desktop.png" alt="academics-import after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/admin/academics-import-mobile.png" target="_blank"><img loading="lazy" src="before/admin/academics-import-mobile.png" alt="academics-import before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/admin/academics-import-mobile.png" target="_blank"><img loading="lazy" src="after-v2/admin/academics-import-mobile.png" alt="academics-import after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>academics-course-mappings</h3>
+<div class="route">/management/academics/course-mappings/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/admin/academics-course-mappings-desktop.png" target="_blank"><img loading="lazy" src="before/admin/academics-course-mappings-desktop.png" alt="academics-course-mappings before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/admin/academics-course-mappings-desktop.png" target="_blank"><img loading="lazy" src="after-v2/admin/academics-course-mappings-desktop.png" alt="academics-course-mappings after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/admin/academics-course-mappings-mobile.png" target="_blank"><img loading="lazy" src="before/admin/academics-course-mappings-mobile.png" alt="academics-course-mappings before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/admin/academics-course-mappings-mobile.png" target="_blank"><img loading="lazy" src="after-v2/admin/academics-course-mappings-mobile.png" alt="academics-course-mappings after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>academics-reports</h3>
+<div class="route">/management/academics/reports/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/admin/academics-reports-desktop.png" target="_blank"><img loading="lazy" src="before/admin/academics-reports-desktop.png" alt="academics-reports before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/admin/academics-reports-desktop.png" target="_blank"><img loading="lazy" src="after-v2/admin/academics-reports-desktop.png" alt="academics-reports after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/admin/academics-reports-mobile.png" target="_blank"><img loading="lazy" src="before/admin/academics-reports-mobile.png" alt="academics-reports before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/admin/academics-reports-mobile.png" target="_blank"><img loading="lazy" src="after-v2/admin/academics-reports-mobile.png" alt="academics-reports after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>academics-schedule</h3>
+<div class="route">/management/academics/schedule/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/admin/academics-schedule-desktop.png" target="_blank"><img loading="lazy" src="before/admin/academics-schedule-desktop.png" alt="academics-schedule before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/admin/academics-schedule-desktop.png" target="_blank"><img loading="lazy" src="after-v2/admin/academics-schedule-desktop.png" alt="academics-schedule after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/admin/academics-schedule-mobile.png" target="_blank"><img loading="lazy" src="before/admin/academics-schedule-mobile.png" alt="academics-schedule before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/admin/academics-schedule-mobile.png" target="_blank"><img loading="lazy" src="after-v2/admin/academics-schedule-mobile.png" alt="academics-schedule after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>academics-attendance-audit</h3>
+<div class="route">/management/academics/attendance-audit/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/admin/academics-attendance-audit-desktop.png" target="_blank"><img loading="lazy" src="before/admin/academics-attendance-audit-desktop.png" alt="academics-attendance-audit before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/admin/academics-attendance-audit-desktop.png" target="_blank"><img loading="lazy" src="after-v2/admin/academics-attendance-audit-desktop.png" alt="academics-attendance-audit after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/admin/academics-attendance-audit-mobile.png" target="_blank"><img loading="lazy" src="before/admin/academics-attendance-audit-mobile.png" alt="academics-attendance-audit before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/admin/academics-attendance-audit-mobile.png" target="_blank"><img loading="lazy" src="after-v2/admin/academics-attendance-audit-mobile.png" alt="academics-attendance-audit after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>academics-lecturer-allocations</h3>
+<div class="route">/management/academics/lecturer-allocations/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/admin/academics-lecturer-allocations-desktop.png" target="_blank"><img loading="lazy" src="before/admin/academics-lecturer-allocations-desktop.png" alt="academics-lecturer-allocations before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/admin/academics-lecturer-allocations-desktop.png" target="_blank"><img loading="lazy" src="after-v2/admin/academics-lecturer-allocations-desktop.png" alt="academics-lecturer-allocations after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/admin/academics-lecturer-allocations-mobile.png" target="_blank"><img loading="lazy" src="before/admin/academics-lecturer-allocations-mobile.png" alt="academics-lecturer-allocations before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/admin/academics-lecturer-allocations-mobile.png" target="_blank"><img loading="lazy" src="after-v2/admin/academics-lecturer-allocations-mobile.png" alt="academics-lecturer-allocations after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>courses</h3>
+<div class="route">/management/courses/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/admin/courses-desktop.png" target="_blank"><img loading="lazy" src="before/admin/courses-desktop.png" alt="courses before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/admin/courses-desktop.png" target="_blank"><img loading="lazy" src="after-v2/admin/courses-desktop.png" alt="courses after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/admin/courses-mobile.png" target="_blank"><img loading="lazy" src="before/admin/courses-mobile.png" alt="courses before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/admin/courses-mobile.png" target="_blank"><img loading="lazy" src="after-v2/admin/courses-mobile.png" alt="courses after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>reports</h3>
+<div class="route">/management/reports/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/admin/reports-desktop.png" target="_blank"><img loading="lazy" src="before/admin/reports-desktop.png" alt="reports before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/admin/reports-desktop.png" target="_blank"><img loading="lazy" src="after-v2/admin/reports-desktop.png" alt="reports after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/admin/reports-mobile.png" target="_blank"><img loading="lazy" src="before/admin/reports-mobile.png" alt="reports before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/admin/reports-mobile.png" target="_blank"><img loading="lazy" src="after-v2/admin/reports-mobile.png" alt="reports after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>audit-logs</h3>
+<div class="route">/management/audit-logs/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/admin/audit-logs-desktop.png" target="_blank"><img loading="lazy" src="before/admin/audit-logs-desktop.png" alt="audit-logs before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/admin/audit-logs-desktop.png" target="_blank"><img loading="lazy" src="after-v2/admin/audit-logs-desktop.png" alt="audit-logs after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/admin/audit-logs-mobile.png" target="_blank"><img loading="lazy" src="before/admin/audit-logs-mobile.png" alt="audit-logs before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/admin/audit-logs-mobile.png" target="_blank"><img loading="lazy" src="after-v2/admin/audit-logs-mobile.png" alt="audit-logs after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>settings</h3>
+<div class="route">/management/settings/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/admin/settings-desktop.png" target="_blank"><img loading="lazy" src="before/admin/settings-desktop.png" alt="settings before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/admin/settings-desktop.png" target="_blank"><img loading="lazy" src="after-v2/admin/settings-desktop.png" alt="settings after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/admin/settings-mobile.png" target="_blank"><img loading="lazy" src="before/admin/settings-mobile.png" alt="settings before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/admin/settings-mobile.png" target="_blank"><img loading="lazy" src="after-v2/admin/settings-mobile.png" alt="settings after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>analytics</h3>
+<div class="route">/management/analytics/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/admin/analytics-desktop.png" target="_blank"><img loading="lazy" src="before/admin/analytics-desktop.png" alt="analytics before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/admin/analytics-desktop.png" target="_blank"><img loading="lazy" src="after-v2/admin/analytics-desktop.png" alt="analytics after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/admin/analytics-mobile.png" target="_blank"><img loading="lazy" src="before/admin/analytics-mobile.png" alt="analytics before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/admin/analytics-mobile.png" target="_blank"><img loading="lazy" src="after-v2/admin/analytics-mobile.png" alt="analytics after mobile"></a></div>
+</div></section>
+<h2 class="portal">superadmin</h2>
+<section class="page">
+<h3>dashboard</h3>
+<div class="route">/super-admin/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/superadmin/dashboard-desktop.png" target="_blank"><img loading="lazy" src="before/superadmin/dashboard-desktop.png" alt="dashboard before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/superadmin/dashboard-desktop.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/dashboard-desktop.png" alt="dashboard after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/superadmin/dashboard-mobile.png" target="_blank"><img loading="lazy" src="before/superadmin/dashboard-mobile.png" alt="dashboard before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/superadmin/dashboard-mobile.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/dashboard-mobile.png" alt="dashboard after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>users</h3>
+<div class="route">/super-admin/users/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/superadmin/users-desktop.png" target="_blank"><img loading="lazy" src="before/superadmin/users-desktop.png" alt="users before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/superadmin/users-desktop.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/users-desktop.png" alt="users after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/superadmin/users-mobile.png" target="_blank"><img loading="lazy" src="before/superadmin/users-mobile.png" alt="users before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/superadmin/users-mobile.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/users-mobile.png" alt="users after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>administrators</h3>
+<div class="route">/super-admin/administrators/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/superadmin/administrators-desktop.png" target="_blank"><img loading="lazy" src="before/superadmin/administrators-desktop.png" alt="administrators before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/superadmin/administrators-desktop.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/administrators-desktop.png" alt="administrators after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/superadmin/administrators-mobile.png" target="_blank"><img loading="lazy" src="before/superadmin/administrators-mobile.png" alt="administrators before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/superadmin/administrators-mobile.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/administrators-mobile.png" alt="administrators after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>institution</h3>
+<div class="route">/super-admin/institution/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/superadmin/institution-desktop.png" target="_blank"><img loading="lazy" src="before/superadmin/institution-desktop.png" alt="institution before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/superadmin/institution-desktop.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/institution-desktop.png" alt="institution after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/superadmin/institution-mobile.png" target="_blank"><img loading="lazy" src="before/superadmin/institution-mobile.png" alt="institution before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/superadmin/institution-mobile.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/institution-mobile.png" alt="institution after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>integrations</h3>
+<div class="route">/super-admin/integrations/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/superadmin/integrations-desktop.png" target="_blank"><img loading="lazy" src="before/superadmin/integrations-desktop.png" alt="integrations before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/superadmin/integrations-desktop.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/integrations-desktop.png" alt="integrations after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/superadmin/integrations-mobile.png" target="_blank"><img loading="lazy" src="before/superadmin/integrations-mobile.png" alt="integrations before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/superadmin/integrations-mobile.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/integrations-mobile.png" alt="integrations after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>security</h3>
+<div class="route">/super-admin/security/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/superadmin/security-desktop.png" target="_blank"><img loading="lazy" src="before/superadmin/security-desktop.png" alt="security before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/superadmin/security-desktop.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/security-desktop.png" alt="security after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/superadmin/security-mobile.png" target="_blank"><img loading="lazy" src="before/superadmin/security-mobile.png" alt="security before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/superadmin/security-mobile.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/security-mobile.png" alt="security after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>settings</h3>
+<div class="route">/super-admin/settings/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/superadmin/settings-desktop.png" target="_blank"><img loading="lazy" src="before/superadmin/settings-desktop.png" alt="settings before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/superadmin/settings-desktop.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/settings-desktop.png" alt="settings after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/superadmin/settings-mobile.png" target="_blank"><img loading="lazy" src="before/superadmin/settings-mobile.png" alt="settings before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/superadmin/settings-mobile.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/settings-mobile.png" alt="settings after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>system</h3>
+<div class="route">/super-admin/system/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/superadmin/system-desktop.png" target="_blank"><img loading="lazy" src="before/superadmin/system-desktop.png" alt="system before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/superadmin/system-desktop.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/system-desktop.png" alt="system after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/superadmin/system-mobile.png" target="_blank"><img loading="lazy" src="before/superadmin/system-mobile.png" alt="system before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/superadmin/system-mobile.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/system-mobile.png" alt="system after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>reports</h3>
+<div class="route">/super-admin/reports/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/superadmin/reports-desktop.png" target="_blank"><img loading="lazy" src="before/superadmin/reports-desktop.png" alt="reports before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/superadmin/reports-desktop.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/reports-desktop.png" alt="reports after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/superadmin/reports-mobile.png" target="_blank"><img loading="lazy" src="before/superadmin/reports-mobile.png" alt="reports before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/superadmin/reports-mobile.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/reports-mobile.png" alt="reports after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>audit-logs</h3>
+<div class="route">/super-admin/audit-logs/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/superadmin/audit-logs-desktop.png" target="_blank"><img loading="lazy" src="before/superadmin/audit-logs-desktop.png" alt="audit-logs before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/superadmin/audit-logs-desktop.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/audit-logs-desktop.png" alt="audit-logs after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/superadmin/audit-logs-mobile.png" target="_blank"><img loading="lazy" src="before/superadmin/audit-logs-mobile.png" alt="audit-logs before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/superadmin/audit-logs-mobile.png" target="_blank"><img loading="lazy" src="after-v2/superadmin/audit-logs-mobile.png" alt="audit-logs after mobile"></a></div>
+</div></section>
+<h2 class="portal">public</h2>
+<section class="page">
+<h3>landing</h3>
+<div class="route">/sign-in/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/public/landing-desktop.png" target="_blank"><img loading="lazy" src="before/public/landing-desktop.png" alt="landing before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/public/landing-desktop.png" target="_blank"><img loading="lazy" src="after-v2/public/landing-desktop.png" alt="landing after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/public/landing-mobile.png" target="_blank"><img loading="lazy" src="before/public/landing-mobile.png" alt="landing before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/public/landing-mobile.png" target="_blank"><img loading="lazy" src="after-v2/public/landing-mobile.png" alt="landing after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>student-login</h3>
+<div class="route">/student/login/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/public/student-login-desktop.png" target="_blank"><img loading="lazy" src="before/public/student-login-desktop.png" alt="student-login before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/public/student-login-desktop.png" target="_blank"><img loading="lazy" src="after-v2/public/student-login-desktop.png" alt="student-login after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/public/student-login-mobile.png" target="_blank"><img loading="lazy" src="before/public/student-login-mobile.png" alt="student-login before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/public/student-login-mobile.png" target="_blank"><img loading="lazy" src="after-v2/public/student-login-mobile.png" alt="student-login after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>lecturer-login</h3>
+<div class="route">/lecturer/login/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/public/lecturer-login-desktop.png" target="_blank"><img loading="lazy" src="before/public/lecturer-login-desktop.png" alt="lecturer-login before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/public/lecturer-login-desktop.png" target="_blank"><img loading="lazy" src="after-v2/public/lecturer-login-desktop.png" alt="lecturer-login after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/public/lecturer-login-mobile.png" target="_blank"><img loading="lazy" src="before/public/lecturer-login-mobile.png" alt="lecturer-login before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/public/lecturer-login-mobile.png" target="_blank"><img loading="lazy" src="after-v2/public/lecturer-login-mobile.png" alt="lecturer-login after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>admin-login</h3>
+<div class="route">/management/login/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/public/admin-login-desktop.png" target="_blank"><img loading="lazy" src="before/public/admin-login-desktop.png" alt="admin-login before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/public/admin-login-desktop.png" target="_blank"><img loading="lazy" src="after-v2/public/admin-login-desktop.png" alt="admin-login after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/public/admin-login-mobile.png" target="_blank"><img loading="lazy" src="before/public/admin-login-mobile.png" alt="admin-login before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/public/admin-login-mobile.png" target="_blank"><img loading="lazy" src="after-v2/public/admin-login-mobile.png" alt="admin-login after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>superadmin-login</h3>
+<div class="route">/super-admin/login/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/public/superadmin-login-desktop.png" target="_blank"><img loading="lazy" src="before/public/superadmin-login-desktop.png" alt="superadmin-login before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/public/superadmin-login-desktop.png" target="_blank"><img loading="lazy" src="after-v2/public/superadmin-login-desktop.png" alt="superadmin-login after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/public/superadmin-login-mobile.png" target="_blank"><img loading="lazy" src="before/public/superadmin-login-mobile.png" alt="superadmin-login before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/public/superadmin-login-mobile.png" target="_blank"><img loading="lazy" src="after-v2/public/superadmin-login-mobile.png" alt="superadmin-login after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>password-reset</h3>
+<div class="route">/reset-password/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/public/password-reset-desktop.png" target="_blank"><img loading="lazy" src="before/public/password-reset-desktop.png" alt="password-reset before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/public/password-reset-desktop.png" target="_blank"><img loading="lazy" src="after-v2/public/password-reset-desktop.png" alt="password-reset after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/public/password-reset-mobile.png" target="_blank"><img loading="lazy" src="before/public/password-reset-mobile.png" alt="password-reset before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/public/password-reset-mobile.png" target="_blank"><img loading="lazy" src="after-v2/public/password-reset-mobile.png" alt="password-reset after mobile"></a></div>
+</div></section>
+<section class="page">
+<h3>activate</h3>
+<div class="route">/sign-in/activate/</div>
+<div class="grid">
+<div class="col"><h4>Before — desktop</h4><a href="before/public/activate-desktop.png" target="_blank"><img loading="lazy" src="before/public/activate-desktop.png" alt="activate before desktop"></a></div>
+<div class="col"><h4>After-v2 — desktop</h4><a href="after-v2/public/activate-desktop.png" target="_blank"><img loading="lazy" src="after-v2/public/activate-desktop.png" alt="activate after desktop"></a></div>
+<div class="col"><h4>Before — mobile</h4><a href="before/public/activate-mobile.png" target="_blank"><img loading="lazy" src="before/public/activate-mobile.png" alt="activate before mobile"></a></div>
+<div class="col"><h4>After-v2 — mobile</h4><a href="after-v2/public/activate-mobile.png" target="_blank"><img loading="lazy" src="after-v2/public/activate-mobile.png" alt="activate after mobile"></a></div>
+</div></section>
+<h2 class="portal">cookie consent panel</h2>
+<section class="page"><div class="cookie-grid">
+<figure><a href="after-v2/cookie/signin-cookie-accepted-desktop.png" target="_blank"><img loading="lazy" src="after-v2/cookie/signin-cookie-accepted-desktop.png" alt="signin-cookie-accepted-desktop.png"></a><figcaption>signin-cookie-accepted-desktop.png</figcaption></figure>
+<figure><a href="after-v2/cookie/signin-cookie-accepted-mobile.png" target="_blank"><img loading="lazy" src="after-v2/cookie/signin-cookie-accepted-mobile.png" alt="signin-cookie-accepted-mobile.png"></a><figcaption>signin-cookie-accepted-mobile.png</figcaption></figure>
+<figure><a href="after-v2/cookie/signin-cookie-accepted-narrow.png" target="_blank"><img loading="lazy" src="after-v2/cookie/signin-cookie-accepted-narrow.png" alt="signin-cookie-accepted-narrow.png"></a><figcaption>signin-cookie-accepted-narrow.png</figcaption></figure>
+<figure><a href="after-v2/cookie/signin-cookie-default-desktop.png" target="_blank"><img loading="lazy" src="after-v2/cookie/signin-cookie-default-desktop.png" alt="signin-cookie-default-desktop.png"></a><figcaption>signin-cookie-default-desktop.png</figcaption></figure>
+<figure><a href="after-v2/cookie/signin-cookie-default-mobile.png" target="_blank"><img loading="lazy" src="after-v2/cookie/signin-cookie-default-mobile.png" alt="signin-cookie-default-mobile.png"></a><figcaption>signin-cookie-default-mobile.png</figcaption></figure>
+<figure><a href="after-v2/cookie/signin-cookie-default-narrow.png" target="_blank"><img loading="lazy" src="after-v2/cookie/signin-cookie-default-narrow.png" alt="signin-cookie-default-narrow.png"></a><figcaption>signin-cookie-default-narrow.png</figcaption></figure>
+<figure><a href="after-v2/cookie/signin-cookie-rejected-desktop.png" target="_blank"><img loading="lazy" src="after-v2/cookie/signin-cookie-rejected-desktop.png" alt="signin-cookie-rejected-desktop.png"></a><figcaption>signin-cookie-rejected-desktop.png</figcaption></figure>
+<figure><a href="after-v2/cookie/signin-cookie-rejected-mobile.png" target="_blank"><img loading="lazy" src="after-v2/cookie/signin-cookie-rejected-mobile.png" alt="signin-cookie-rejected-mobile.png"></a><figcaption>signin-cookie-rejected-mobile.png</figcaption></figure>
+<figure><a href="after-v2/cookie/signin-cookie-rejected-narrow.png" target="_blank"><img loading="lazy" src="after-v2/cookie/signin-cookie-rejected-narrow.png" alt="signin-cookie-rejected-narrow.png"></a><figcaption>signin-cookie-rejected-narrow.png</figcaption></figure>
+<figure><a href="after-v2/cookie/signin-cookie-reopened-desktop.png" target="_blank"><img loading="lazy" src="after-v2/cookie/signin-cookie-reopened-desktop.png" alt="signin-cookie-reopened-desktop.png"></a><figcaption>signin-cookie-reopened-desktop.png</figcaption></figure>
+<figure><a href="after-v2/cookie/signin-cookie-reopened-mobile.png" target="_blank"><img loading="lazy" src="after-v2/cookie/signin-cookie-reopened-mobile.png" alt="signin-cookie-reopened-mobile.png"></a><figcaption>signin-cookie-reopened-mobile.png</figcaption></figure>
+<figure><a href="after-v2/cookie/signin-cookie-reopened-narrow.png" target="_blank"><img loading="lazy" src="after-v2/cookie/signin-cookie-reopened-narrow.png" alt="signin-cookie-reopened-narrow.png"></a><figcaption>signin-cookie-reopened-narrow.png</figcaption></figure>
+<figure><a href="after-v2/cookie/student-cookie-accepted-desktop.png" target="_blank"><img loading="lazy" src="after-v2/cookie/student-cookie-accepted-desktop.png" alt="student-cookie-accepted-desktop.png"></a><figcaption>student-cookie-accepted-desktop.png</figcaption></figure>
+<figure><a href="after-v2/cookie/student-cookie-accepted-mobile.png" target="_blank"><img loading="lazy" src="after-v2/cookie/student-cookie-accepted-mobile.png" alt="student-cookie-accepted-mobile.png"></a><figcaption>student-cookie-accepted-mobile.png</figcaption></figure>
+<figure><a href="after-v2/cookie/student-cookie-accepted-narrow.png" target="_blank"><img loading="lazy" src="after-v2/cookie/student-cookie-accepted-narrow.png" alt="student-cookie-accepted-narrow.png"></a><figcaption>student-cookie-accepted-narrow.png</figcaption></figure>
+<figure><a href="after-v2/cookie/student-cookie-default-desktop.png" target="_blank"><img loading="lazy" src="after-v2/cookie/student-cookie-default-desktop.png" alt="student-cookie-default-desktop.png"></a><figcaption>student-cookie-default-desktop.png</figcaption></figure>
+<figure><a href="after-v2/cookie/student-cookie-default-mobile.png" target="_blank"><img loading="lazy" src="after-v2/cookie/student-cookie-default-mobile.png" alt="student-cookie-default-mobile.png"></a><figcaption>student-cookie-default-mobile.png</figcaption></figure>
+<figure><a href="after-v2/cookie/student-cookie-default-narrow.png" target="_blank"><img loading="lazy" src="after-v2/cookie/student-cookie-default-narrow.png" alt="student-cookie-default-narrow.png"></a><figcaption>student-cookie-default-narrow.png</figcaption></figure>
+<figure><a href="after-v2/cookie/student-cookie-rejected-desktop.png" target="_blank"><img loading="lazy" src="after-v2/cookie/student-cookie-rejected-desktop.png" alt="student-cookie-rejected-desktop.png"></a><figcaption>student-cookie-rejected-desktop.png</figcaption></figure>
+<figure><a href="after-v2/cookie/student-cookie-rejected-mobile.png" target="_blank"><img loading="lazy" src="after-v2/cookie/student-cookie-rejected-mobile.png" alt="student-cookie-rejected-mobile.png"></a><figcaption>student-cookie-rejected-mobile.png</figcaption></figure>
+<figure><a href="after-v2/cookie/student-cookie-rejected-narrow.png" target="_blank"><img loading="lazy" src="after-v2/cookie/student-cookie-rejected-narrow.png" alt="student-cookie-rejected-narrow.png"></a><figcaption>student-cookie-rejected-narrow.png</figcaption></figure>
+<figure><a href="after-v2/cookie/student-cookie-reopened-desktop.png" target="_blank"><img loading="lazy" src="after-v2/cookie/student-cookie-reopened-desktop.png" alt="student-cookie-reopened-desktop.png"></a><figcaption>student-cookie-reopened-desktop.png</figcaption></figure>
+<figure><a href="after-v2/cookie/student-cookie-reopened-mobile.png" target="_blank"><img loading="lazy" src="after-v2/cookie/student-cookie-reopened-mobile.png" alt="student-cookie-reopened-mobile.png"></a><figcaption>student-cookie-reopened-mobile.png</figcaption></figure>
+<figure><a href="after-v2/cookie/student-cookie-reopened-narrow.png" target="_blank"><img loading="lazy" src="after-v2/cookie/student-cookie-reopened-narrow.png" alt="student-cookie-reopened-narrow.png"></a><figcaption>student-cookie-reopened-narrow.png</figcaption></figure>
+</div></section>
+</main></body></html>

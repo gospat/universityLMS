@@ -1,0 +1,510 @@
+{
+  "commit": "0656c68f2c14be875ebff2a9d2cb116aec326b89",
+  "base": "http://127.0.0.1:8000",
+  "records": [
+    {
+      "target": "signin",
+      "state": "cookie-default",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bannerPresent": true,
+      "bannerVisible": true,
+      "rect": {
+        "x": 360,
+        "y": 404,
+        "width": 720,
+        "height": 480,
+        "right": 1080,
+        "bottom": 884
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflowPx": 0
+    },
+    {
+      "target": "signin",
+      "state": "cookie-accepted",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bannerPresent": true,
+      "bannerVisible": false,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflowPx": 0
+    },
+    {
+      "target": "signin",
+      "state": "cookie-reopened",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bannerPresent": true,
+      "bannerVisible": true,
+      "rect": {
+        "x": 360,
+        "y": 404,
+        "width": 720,
+        "height": 480,
+        "right": 1080,
+        "bottom": 884
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflowPx": 0
+    },
+    {
+      "target": "signin",
+      "state": "cookie-rejected",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bannerPresent": true,
+      "bannerVisible": false,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflowPx": 0
+    },
+    {
+      "target": "signin",
+      "state": "cookie-default",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "bannerPresent": true,
+      "bannerVisible": true,
+      "rect": {
+        "x": 12,
+        "y": 161,
+        "width": 366,
+        "height": 675,
+        "right": 378,
+        "bottom": 836
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflowPx": 0
+    },
+    {
+      "target": "signin",
+      "state": "cookie-accepted",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "bannerPresent": true,
+      "bannerVisible": false,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflowPx": 0
+    },
+    {
+      "target": "signin",
+      "state": "cookie-reopened",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "bannerPresent": true,
+      "bannerVisible": true,
+      "rect": {
+        "x": 12,
+        "y": 161,
+        "width": 366,
+        "height": 675,
+        "right": 378,
+        "bottom": 836
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflowPx": 0
+    },
+    {
+      "target": "signin",
+      "state": "cookie-rejected",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "bannerPresent": true,
+      "bannerVisible": false,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflowPx": 0
+    },
+    {
+      "target": "signin",
+      "state": "cookie-default",
+      "viewport": "narrow",
+      "width": 320,
+      "height": 568,
+      "bannerPresent": true,
+      "bannerVisible": true,
+      "rect": {
+        "x": 12,
+        "y": 106,
+        "width": 296,
+        "height": 454,
+        "right": 308,
+        "bottom": 560
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflowPx": 0
+    },
+    {
+      "target": "signin",
+      "state": "cookie-accepted",
+      "viewport": "narrow",
+      "width": 320,
+      "height": 568,
+      "bannerPresent": true,
+      "bannerVisible": false,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflowPx": 0
+    },
+    {
+      "target": "signin",
+      "state": "cookie-reopened",
+      "viewport": "narrow",
+      "width": 320,
+      "height": 568,
+      "bannerPresent": true,
+      "bannerVisible": true,
+      "rect": {
+        "x": 12,
+        "y": 106,
+        "width": 296,
+        "height": 454,
+        "right": 308,
+        "bottom": 560
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflowPx": 0
+    },
+    {
+      "target": "signin",
+      "state": "cookie-rejected",
+      "viewport": "narrow",
+      "width": 320,
+      "height": 568,
+      "bannerPresent": true,
+      "bannerVisible": false,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflowPx": 0
+    },
+    {
+      "target": "student",
+      "state": "cookie-default",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bannerPresent": true,
+      "bannerVisible": true,
+      "rect": {
+        "x": 360,
+        "y": 404,
+        "width": 720,
+        "height": 480,
+        "right": 1080,
+        "bottom": 884
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflowPx": 0
+    },
+    {
+      "target": "student",
+      "state": "cookie-accepted",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bannerPresent": true,
+      "bannerVisible": false,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflowPx": 0
+    },
+    {
+      "target": "student",
+      "state": "cookie-reopened",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bannerPresent": true,
+      "bannerVisible": true,
+      "rect": {
+        "x": 360,
+        "y": 404,
+        "width": 720,
+        "height": 480,
+        "right": 1080,
+        "bottom": 884
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflowPx": 0
+    },
+    {
+      "target": "student",
+      "state": "cookie-rejected",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bannerPresent": true,
+      "bannerVisible": false,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflowPx": 0
+    },
+    {
+      "target": "student",
+      "state": "cookie-default",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "bannerPresent": true,
+      "bannerVisible": true,
+      "rect": {
+        "x": 12,
+        "y": 161,
+        "width": 366,
+        "height": 675,
+        "right": 378,
+        "bottom": 836
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflowPx": 0
+    },
+    {
+      "target": "student",
+      "state": "cookie-accepted",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "bannerPresent": true,
+      "bannerVisible": false,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflowPx": 0
+    },
+    {
+      "target": "student",
+      "state": "cookie-reopened",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "bannerPresent": true,
+      "bannerVisible": true,
+      "rect": {
+        "x": 12,
+        "y": 161,
+        "width": 366,
+        "height": 675,
+        "right": 378,
+        "bottom": 836
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflowPx": 0
+    },
+    {
+      "target": "student",
+      "state": "cookie-rejected",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "bannerPresent": true,
+      "bannerVisible": false,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflowPx": 0
+    },
+    {
+      "target": "student",
+      "state": "cookie-default",
+      "viewport": "narrow",
+      "width": 320,
+      "height": 568,
+      "bannerPresent": true,
+      "bannerVisible": true,
+      "rect": {
+        "x": 12,
+        "y": 106,
+        "width": 296,
+        "height": 454,
+        "right": 308,
+        "bottom": 560
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflowPx": 0
+    },
+    {
+      "target": "student",
+      "state": "cookie-accepted",
+      "viewport": "narrow",
+      "width": 320,
+      "height": 568,
+      "bannerPresent": true,
+      "bannerVisible": false,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflowPx": 0
+    },
+    {
+      "target": "student",
+      "state": "cookie-reopened",
+      "viewport": "narrow",
+      "width": 320,
+      "height": 568,
+      "bannerPresent": true,
+      "bannerVisible": true,
+      "rect": {
+        "x": 12,
+        "y": 106,
+        "width": 296,
+        "height": 454,
+        "right": 308,
+        "bottom": 560
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflowPx": 0
+    },
+    {
+      "target": "student",
+      "state": "cookie-rejected",
+      "viewport": "narrow",
+      "width": 320,
+      "height": 568,
+      "bannerPresent": true,
+      "bannerVisible": false,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "fullyInsideViewport": true,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflowPx": 0
+    }
+  ]
+}

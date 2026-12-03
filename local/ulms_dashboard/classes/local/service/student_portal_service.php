@@ -271,8 +271,6 @@ class student_portal_service {
             'hasbreadcrumbs' => true,
             'breadcrumbs' => $this->get_breadcrumbs_for_section($section, $course),
             'backaction' => $this->get_back_action_for_section($section),
-            'hasnavitems' => true,
-            'navitems' => $this->get_navigation_items($section),
         ];
     }
 
@@ -437,7 +435,10 @@ class student_portal_service {
             'navgroups' => $navgroups,
             'headercontext' => null,
             'summarycards' => [],
-            'quickaccess' => $quickaccess,
+            // §4: the sidebar is the principal navigation. Quick-access shortcuts
+            // are retained on the portal dashboard only; internal pages would
+            // otherwise repeat the same destinations a second time.
+            'quickaccess' => ($section === 'dashboard') ? $quickaccess : [],
         ];
     }
 
@@ -545,86 +546,6 @@ class student_portal_service {
             'hascourses' => !empty($gradecourses),
             'courses' => $gradecourses,
         ];
-    }
-
-    /**
-     * Returns the navigation tabs shared across student pages.
-     *
-     * @param string $section
-     * @return array
-     */
-    public function get_navigation_items(string $section): array {
-        $routingservice = new \local_ulms_auth\local\service\landing_page_service();
-        $activesection = match ($section) {
-            'course' => 'courses',
-            'coursegrades' => 'grades',
-            'preferences', 'privatefiles' => 'profile',
-            default => $section,
-        };
-
-        $items = [
-            'dashboard' => [
-                'label' => get_string('studentnavdashboard', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_dashboard_url_for_current_user()->out(false),
-            ],
-            'courses' => [
-                'label' => get_string('studentnavcourses', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('student.courses')->out(false),
-            ],
-            'grades' => [
-                'label' => get_string('studentnavgrades', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('student.grades')->out(false),
-            ],
-            'catalog' => [
-                'label' => get_string('studentnavcatalog', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('student.catalog')->out(false),
-            ],
-            'assignments' => [
-                'label' => get_string('studentnavassignments', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('student.assignments')->out(false),
-            ],
-            'quizzes' => [
-                'label' => get_string('studentnavquizzes', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('student.quizzes')->out(false),
-            ],
-            'exams' => [
-                'label' => get_string('studentnavexams', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('student.exams')->out(false),
-            ],
-            'progress' => [
-                'label' => get_string('studentnavprogress', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('student.progress')->out(false),
-            ],
-            'timetable' => [
-                'label' => get_string('studentnavtimetable', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('student.timetable')->out(false),
-            ],
-            'attendance' => [
-                'label' => get_string('studentnavattendance', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('student.attendance')->out(false),
-            ],
-            'announcements' => [
-                'label' => get_string('studentnavannouncements', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('student.announcements')->out(false),
-            ],
-            'messages' => [
-                'label' => get_string('studentnavmessages', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('student.messages')->out(false),
-            ],
-            'profile' => [
-                'label' => get_string('studentnavprofile', 'local_ulms_dashboard'),
-                'url' => $routingservice->get_url_for_route('student.profile')->out(false),
-            ],
-        ];
-
-        return array_map(
-            static function(array $item, string $key) use ($activesection): array {
-                $item['active'] = $key === $activesection;
-                return $item;
-            },
-            $items,
-            array_keys($items)
-        );
     }
 
     /**
