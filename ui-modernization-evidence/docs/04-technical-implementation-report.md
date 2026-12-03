@@ -22,8 +22,9 @@ Spec §12, §15, §16, §21(4). Scope: branch `feature/ulms-design-system-modern
 |---|---|
 | `scss/preset/default.scss` | Imports the partials at the top; removes the `form > fieldset` grid hijack; adds the §5 surface-reset for dashboard columns; canonicalises card radii; retracts duplicate component layers. |
 | `lib.php` | Injects `$font-family-sans-serif` / `$font-family-base` (Inter) into pre-SCSS so every Boost component inherits Inter. |
-| `version.php` | `$plugin->version` `2026062200` → `2026113001` (cache-bust, §rev-bump pattern). |
-| `templates/ulms_dashboard_shell.mustache` | Removed the redundant `.ulms-qa-card__inner` wrapper (extra container in quick-access cards, defect #3). |
+| `version.php` | `$plugin->version` `2026062200` (main) → **`2026120200`** (final RC; cache-bust, §rev-bump pattern). |
+| `templates/ulms_dashboard_shell.mustache` | Removed the redundant `.ulms-qa-card__inner` wrapper (extra container in quick-access cards, defect #3); **Phase Two**: `region-main` landmark changed from `<main>` to `<div aria-label>` (landmark fix). |
+| `templates/{standard_shell,drawers_shell,login}.mustache` | **Phase Two**: the `region-main` element changed from `<main id="region-main">` to `<div id="region-main" aria-label>` so exactly one `role="main"` landmark exists per page (no Moodle core patch). |
 
 ### 1.3 Modified local-plugin files
 
@@ -36,6 +37,10 @@ Spec §12, §15, §16, §21(4). Scope: branch `feature/ulms-design-system-modern
 | `local/ulms_dashboard/academics_levels.php`, `user_provisioning.php` | Item-grid panels → `.ulms-section`. |
 | `local/ulms_academics/index.php`, `import.php`, `course_mappings.php` | Item-grid panels → `.ulms-section`. |
 | `local/ulms_auth/index.php` | Portal-landing panel (body = card grid) → `.ulms-section`. |
+| `local/ulms_dashboard/*` (Phase Two) | Container-width/alt-text/heading-level corrections from the visual review (§3–§18). |
+| `local/ulms_academics/*` (Phase Two) | Table/empty-state/heading corrections from the visual review. |
+| `local/ulms_privacy/{legal,lib}.php` (Phase Two) | Cookie-consent panel containment and consent-persistence corrections (§3). |
+| `lib/classes/output/core_renderer.php` (Phase Two) | Shared page-header contract for the portal surfaces. |
 
 ---
 
@@ -80,9 +85,14 @@ Environment: `ui.lecturer`, course 6. Every URL returned **HTTP 200**, `overflow
 
 | Component | Reason |
 |---|---|
-| Kortext content picker | LTI type configured, but **0 LTI course modules**; launches leave the LMS. |
-| File-picker dialogue, drag-and-drop upload, quiz submission | Native Moodle components not reliably automatable headless; verified manually as unaffected. |
+| Kortext content picker | LTI type configured, but **0 LTI course modules**; launches leave the LMS. Documented separately (see `05-testing-report.md` §4.4). |
 | Messaging drawer | Natively suppressed on the ULMS shell by design. |
+| Drag-and-drop upload gesture | The file **picker** and a file-based submission are now verified end-to-end (`05-testing-report.md` §4.5); only the native drag-and-drop gesture itself is not automatable headlessly. |
+
+> The Phase One caveat that the file-picker dialogue, assignment submission and quiz
+> attempt "could not be automated headlessly" was **superseded** by the Phase Two
+> interactive run — see `05-testing-report.md` §4.5 and
+> `after-v2/native-workflows/exam-check-report.json`.
 
 ### 2.5 Security headers (unchanged — §16)
 
@@ -107,7 +117,7 @@ These implementation-level decisions were made to execute the approved direction
 1. **`.ulms-qa-card__inner` wrapper removed** (`ulms_dashboard_shell.mustache`). The wrapper was a redundant container (defect #3); removing it is a template/markup change.
 2. **`render_panel()` single-surface heuristic.** A panel whose `style ∈ {cards, list, coursegroups}` or that has `tiles` renders as `.ulms-section` unless an explicit `'surface' => true|false` is supplied.
 3. **Non-navigational meta → `ulms-chip`.** In `local/ulms_dashboard/lib.php`, quick-access links with no destination (academic period, course count, progress) render as non-interactive `ulms-chip` rather than button-like `ulms-nav-pill` (defect #9/§5). Only real `<a>` destinations keep `ulms-nav-pill`.
-4. **Theme version bump** `2026062200` → `2026113001` to cache-bust the recompiled CSS.
+4. **Theme version bump** `2026062200` → **`2026120200`** to cache-bust the recompiled CSS.
 5. **`ulms-panel` → `ulms-section`** conversions listed in §1.3 (direct application of the approved §5 single-surface direction).
 
 Already approved by the user before this phase: the SCSS partial strategy, self-hosted Inter, the spec palette mapped onto existing tokens, and the environment/screenshot approach.
@@ -120,4 +130,33 @@ Already approved by the user before this phase: the SCSS partial strategy, self-
 - Duplicated "layer" styles retracted at the source rather than overridden again.
 - Tokens/partials provide reusable, single-source values.
 - Asset compilation preserved: `default.scss` remains the compile entry point; the theme font uses Moodle's standard cache-busting font handler (`[[font:theme|…]]`).
-- Before/after page-performance comparison is pending (see the testing report).
+
+### 5.1 Before/after measurements (representative)
+
+These are **representative** measurements on the local dev instance, not production
+benchmarks.
+
+**Stylesheet source size** (`theme/ulms_university/scss/preset/default.scss`):
+
+| | Bytes |
+|---|--:|
+| Baseline `28253677f` (main) | 324,432 |
+| Release candidate | 332,516 |
+| Delta | **+8,084 (+2.5 %)** |
+
+The increase is the Phase One design-system/token work plus the Phase Two landmark
+retarget and mobile quick-access grid; no frontend framework or runtime dependency was
+added.
+
+**Firefox 159.0 page `loadMs`** (Playwright, desktop 1440 / mobile 390):
+
+| Route | Desktop | Mobile |
+|---|--:|--:|
+| `/student/` dashboard | 2448 | 2168 |
+| `/student/courses/` | 1694 | 1587 |
+| `/student/grades/` | 1558 | 1576 |
+| `/course/view.php?id=18` | 2429 | 2162 |
+
+Full detail and the cross-browser/responsive matrix are in the testing report §4.8 and
+`after-v2/cross-browser/cross-browser-v2.json`. A full production performance-timing run
+was not required by the spec and is out of scope for this pass.

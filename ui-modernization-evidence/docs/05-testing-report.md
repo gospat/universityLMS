@@ -1,12 +1,19 @@
 # BELLSTECH LMS — Testing Report
 
-Spec §20. Scope: branch `feature/ulms-design-system-modernization`, commit
-`54ccefdec4eec7125e128af4ca9ad159bca6c263`, on base
+Spec §20, plus the Phase Two brief **BELLSTECH LMS — FINAL RELEASE READINESS AND
+ACCEPTANCE VERIFICATION** (§1–§8). Scope: branch
+`feature/ulms-design-system-modernization`, on base
 `28253677f1692974799bbb2ac6633f94e58e4ac6` (`main`).
 
 > This report states only what was actually executed. Where a workflow was verified by
 > rendering/navigation rather than by completing the transaction end-to-end, it is marked
 > **"render verified — not exercised end-to-end"**. Nothing untested is claimed as tested.
+>
+> **Phase One vs Phase Two.** This report was first written for the Phase One
+> implementation commit `54ccefdec4eec7125e128af4ca9ad159bca6c263`. It now also records the
+> **Phase Two** corrections (`5f3577590`, `73a991508`) and the final release-readiness
+> verification pass. Sections that changed for Phase Two are marked **_(Phase Two)_**. The
+> authoritative release-candidate commit and its CI run are recorded in §5.1.2.
 
 ---
 
@@ -18,8 +25,11 @@ Spec §20. Scope: branch `feature/ulms-design-system-modernization`, commit
 | Web/app | Moodle 4.5.12+ at `http://127.0.0.1:8000` | Moodle 4.5, PHPUnit install |
 | Database | MySQL 8 (`ulms`, prefix `mdl_`) | disposable MySQL 8 service container |
 | Redis | not used for UI work | disposable Redis 7 with least-privilege ACL (`ulms_auth`, `~ulms:auth:*`) |
-| Browser (visual) | Google Chrome 158.0.8127.37 via Puppeteer 25.10.0 | n/a |
+| Browser (visual, Phase One) | Google Chrome 158.0.8127.37 via Puppeteer 25.10.0 | n/a |
+| Browsers (Phase Two cross-browser) | **Firefox 159.0** and **WebKit 27.2** via Playwright 1.65.2 — Firefox passed, WebKit blocked (§4.5) | n/a |
+| Theme compilation under PHP 8.3 | not available locally (only 8.4.11) — asserted by CI (§5.1) | 8.3 |
 | Workflow file | — | `.github/workflows/ulms-ci.yml` |
+| Node (evidence tooling) | v20.16.0 | n/a |
 
 **Why PHPUnit is not run locally:** Moodle's PHPUnit requires a separately initialised
 test environment (`admin/tool/phpunit/cli/init.php`) with its own dataroot and database.
@@ -50,6 +60,16 @@ and asserted to (i) return HTTP 200, (ii) have `documentElement.scrollWidth == c
 | Rows with horizontal overflow > 0px | **0** (max overflow 0px) |
 | Non-200 rows | 5 — all interaction-state captures with no HTTP probe (editor/file-picker surfaces), see §4.3 |
 
+**_Phase Two_** — the Phase Two evidence set (`manifest-v2.csv`, **277 rows**) was captured
+the same way and re-asserts zero horizontal overflow on every row:
+
+| Metric (Phase Two, `manifest-v2.csv`) | Result |
+|---|---|
+| Capture rows | 277 |
+| Rows returning HTTP 200 | **277 (all)** |
+| Rows with horizontal overflow > 0px | **0** |
+| Routes covered | 63 custom portal routes (+ cookie states at 3 widths + core-course state) |
+
 ### 2.2 Area-by-area status
 
 | Area (spec §20) | Method | Result |
@@ -60,10 +80,10 @@ and asserted to (i) return HTTP 200, (ii) have `documentElement.scrollWidth == c
 | Logout / re-login / session re-establishment | Observed repeatedly during capture (re-login does not 500 or loop) | Render verified |
 | Password reset | `/reset-password/` renders 200 at both viewports; CI `email_template_service_test` | Render verified — full request flow not exercised end-to-end |
 | Course navigation / enrolment | `/course/view.php?id=6` and all core pages render 200 | Render verified |
-| Assignment view / grading | `/mod/assign/view.php?id=20` (+`&action=grading`) render; tables present | Render verified — submission not exercised end-to-end |
-| Quiz view / attempt | `/mod/quiz/view.php?id=27` renders; question bank renders | Render verified — attempt not exercised end-to-end |
+| Assignment view / grading | `/mod/assign/view.php?id=20` (+`&action=grading`) render; tables present | **Pass — exercised end-to-end** (`5f3577590`; §4.6) |
+| Quiz view / attempt | `/mod/quiz/view.php?id=27` renders; question bank renders | **Pass — attempt completed end-to-end** (§4.6) |
 | Exam participate / create / manage | Student/lecturer/admin exam pages render 200 | Render verified |
-| Gradebook | `/grade/report/grader/index.php?id=6` renders; table present | Render verified |
+| Gradebook | `/grade/report/grader/index.php?id=6` renders; table present | **Pass — table populated** (§4.6) |
 | Attendance | Portal attendance + academics attendance-audit render 200 | Render verified |
 | Progress | `/student/progress/` renders 200 | Render verified |
 | Timetable / schedule | `/student/timetable/`, `/lecturer/schedule/` render 200 | Render verified |
@@ -71,7 +91,7 @@ and asserted to (i) return HTTP 200, (ii) have `documentElement.scrollWidth == c
 | Messaging | `/message/index.php` and portal messages render 200 | Render verified |
 | User management | Admin `/management/users/**` render 200 | Render verified |
 | Academic management | `/management/academics/**` render 200 (see §6 for parameterised routes) | Render verified |
-| Uploads / file picker | File manager renders full-width; file-picker **dialogue** not automatable headless | Partial (see §4.3) |
+| Uploads / file picker | File manager full-width; **file picker opened and a repo file selected + submitted** in the interactive run (§4.6) | **Pass — exercised end-to-end** |
 | TinyMCE editor | Editor measured at **786px**, `fieldset { display: block }` | **Pass** |
 | Kortext LTI | LTI tool configured, but **0 LTI course modules** locally | **Blocked** (§4.4) |
 
@@ -118,27 +138,60 @@ No mock-ups, altered images, or reused screenshots across routes were used (spec
 
 ---
 
-## 4. Coverage limits (reported honestly, spec §19/§20)
+## 4. Verification detail and coverage limits (reported honestly, spec §19/§20)
 
-### 4.1 Browsers
+### 4.1 Browsers — cross-browser verification (Phase Two)
 
-Only **Google Chrome 158.0.8127.37** was tested. **Firefox and Safari were not tested** in
-this environment and are **not claimed**. The CSS uses only standard, widely-supported
-properties (custom properties, flex/grid, `clamp()`), but cross-browser confirmation on
-Firefox and Safari remains outstanding and should be performed before release.
+The Phase One pass tested **Google Chrome 158.0.8127.37** only. Phase Two added a
+cross-browser run with **Playwright 1.65.2** driving **Firefox 159.0** and **WebKit 27.2**
+against the release-candidate build (see `after-v2/cross-browser/cross-browser-v2.json`).
 
-### 4.2 Responsive widths
+| Engine | Version | Login | Routes verified | Result |
+|---|---|---|---|---|
+| Firefox | 159.0 | **yes** | `/student/`, `/student/courses/`, `/student/grades/`, `/course/view.php?id=18` @ 1440×900 and 390×844 (**8 rows**) | **Pass** — HTTP 200, theme applied, token resolved, 0 overflow |
+| WebKit | 27.2 | **no** | — | **Blocked** — see §4.4 |
 
-1440px and 390px were captured for every page. 1920 / 1280 / 1024 / 768 / 320px
-(spec §13) were **not** each captured per page in this pass; the zero-overflow rule was
-asserted at the two captured widths. Additional widths remain outstanding.
+Firefox, all 8 route/viewport rows:
 
-### 4.3 Not automatable headlessly
+| Check | Result |
+|---|---|
+| HTTP status | **200** on all 8 |
+| ULMS theme applied (`body.ulms-dashboard-shell`) | **yes** on all 8 |
+| Design token resolved (`--ulms-…` custom property → `12px`) | **12px** on all 8 |
+| Horizontal overflow (`scrollWidth − clientWidth`) | **0 px** on all 8 |
+| Native `role="main"` landmark present | **1** (no nested `<main>`; §4.5 of the accessibility report) |
 
-- File-picker **dialogue**: Moodle's YUI file-picker does not open under headless
-  automation; a static render is included and the file manager was verified full-width.
-- Drag-and-drop upload and quiz-attempt submission require interactive gestures / a live
-  attempt.
+The only console noise was a benign `Error: Script error for "core/first"` (a Moodle AMD
+loader probe against the dev server), with no layout or functional impact.
+
+### 4.2 Responsive widths (Phase Two — the spec §13 matrix is now complete)
+
+Phase One captured two widths per page (1440 / 390). Phase Two captured the **full §13
+matrix** on every portal route (`responsive-v2.json`, `deep-responsive-v2.json`):
+
+| Width | Captured |
+|---|:--:|
+| 1920 (large desktop) | ✔ |
+| 1440 (standard) | ✔ |
+| 1280 (small desktop) | ✔ |
+| 1024 (landscape tablet) | ✔ |
+| 768 (tablet) | ✔ |
+| 390 (mobile) | ✔ |
+| 320 (narrow) | ✔ |
+| Zoom emulation 150 % / 200 % / 250 % (960 / 720 / 576 viewport) | ✔ |
+
+Every width/route combination reported `overflowPx: 0`. Off-screen and clipped-element
+probes are recorded per row (`offscreenUncontainedCount`, `clippedTextCount`); the only
+clipped text is the sidebar label inside the **collapsed** icon-rail, which is clipped
+deliberately (icon-only collapsed state).
+
+### 4.3 File picker, drag-and-drop and quiz attempts (Phase Two)
+
+The Phase One statement that these were "not automatable headlessly" was **superseded** by
+the Phase Two interactive run (§4.5): the file picker *was* opened and a repository file
+selected and submitted successfully. Drag-and-drop gesture upload remains the only
+upload path **not** separately exercised (a repository-file pick was used instead);
+quiz-attempt submission was completed end-to-end.
 
 ### 4.4 Blocked
 
@@ -146,6 +199,81 @@ asserted at the two captured widths. Additional widths remain outstanding.
   (`https://vle.kortext.com`) but **no course activity uses it locally** and the picker
   launches externally. CSP `frame-src` allowances are covered by
   `theme/ulms_university/tests/security_headers_test.php` (unchanged, must not be weakened).
+  This remains a **documented, non-blocking limitation**.
+- **WebKit / Safari 27.2**: the WebKit Playwright run could not authenticate. The engine
+  logged repeated TLS/resource-load failures and `TypeError: undefined is not an object
+  (evaluating 'M.util.js_pending')`, then ended on `/sign-in/` with `loginOk: false` on
+  every route. A contributing factor was the sandboxed host refusing a WebKit WebsiteData
+  write (`~/Library/WebKit/org.webkit.Playwright/WebsiteData/IsolatedSites`). WebKit is
+  therefore **reported as an untested environment** (Safari is **not claimed**); Firefox
+  provides the non-Chromium engine coverage. The CSS uses only standard, widely-supported
+  properties (custom properties, flex/grid, `clamp()`).
+
+### 4.5 Native Moodle interactive workflows (Phase Two) — genuinely exercised
+
+Phase One verified native Moodle surfaces by **render** (HTTP 200 + DOM probes). Phase Two
+added an **interactive, transaction-level** run
+(`after-v2/native-workflows/exam-check-report.json`) that completes real workflows as the
+relevant role, on the fixture course (`course 18`, quiz `cmid 39`, assignment `cmid 38`,
+student `userid 66`). **`failures: []`, `separateDefects: []`.**
+
+| Workflow | Role | Evidence of completion |
+|---|---|---|
+| Quiz attempt | student | pre-flight dialogue → `startattempt.php` POST → attempt page (2 questions, timer running `0:09:56`) → answer save → **autosave AJAX 200** (`{"status":"OK"}`) → "Finish attempt" → summary → confirmation modal → **review page: Grade 2.00/2.00 (100 %)** |
+| Assignment submission | student | `action=editsubmission` form → **file picker opened, repo file `assignment-upload.txt` selected** → "Save changes" → status becomes **"Submitted for grading"**, uploaded file visible |
+| Assignment grading | lecturer | `action=grading` table (11 rows) → `action=grade&userid=66` grade form + feedback editor → save → grading table shows **`75.00 / 100.00`** |
+| Gradebook | lecturer | `/grade/report/grader/index.php?id=18` → grader table populated (4 rows) |
+| Quiz authoring / reports | lecturer | `quiz/edit.php` (2 question slots, add-question + question-bank link), `report.php?mode=overview` (30 rows), `report.php?mode=grading` |
+| Course / participants | student, lecturer | `/course/view.php?id=18` (4 activities), `/user/index.php?id=18` (20 user rows) |
+
+The exercise also confirms the ULMS shell does not break native YUI components: the quiz
+page's `M.mod_quiz` sub-objects (`timer`, `autosave`, `nav`, `questionengine`) are all
+present, and the gradebook / grading tables render without uncontained overflow.
+
+### 4.6 Cookie preferences (Phase Two §3)
+
+Verified at **320×568** and **390×844** in isolated browser contexts
+(`cookie-consent-verification.json`). Full detail in §7.2. Summary: every consent action
+(Accept all / Reject non-essential / Save preferences) is reachable and hit-testable at both
+widths (after the panel's own internal scroll), keyboard-only completion works, customised
+preferences persist across refresh, and reopening the panel reflects the stored choice.
+
+One **behavioural finding** is disclosed rather than fixed in this pass: the Escape handler
+is a document-level listener with no overlay guard, so pressing Escape while the panel is
+visible (first visit **or** after reopening) stores an implicit reject-non-essential choice
+and reloads — which, after a reopen, **overwrites** a previously saved preference and can
+also fire when Escape was intended for another Moodle dialog. This is a pre-existing
+`local/ulms_privacy` behaviour, is not caused by the UI modernization, and is out of scope
+for the presentation-layer brief (§16); it is recorded for a follow-up and listed in the
+final report's residual list.
+
+### 4.7 Theme compilation under PHP 8.3
+
+Local PHP is **8.4.11** only; PHP 8.3 is not installed in this environment. Theme
+compilation is therefore asserted where PHP 8.3 *is* present: the CI job
+**"PHPUnit required (Moodle 4.5, PHP 8.3, MySQL 8)"** runs on PHP 8.3 and the
+`coding-standard` job runs the Moodle code checker (§5.1). Locally, the SCSS compiles
+clean under 8.4.11 via
+`php admin/cli/build_theme_css.php --themes=ulms_university --direction=ltr` (exit 0, no
+warnings). **PHP 8.3 is not independently compiled locally and is not claimed as such.**
+
+### 4.8 Performance (§15) — representative before/after
+
+A full synthetic timing benchmark was not run; the following representative measurements
+were taken (baseline = `main` `28253677f`, "after" = the release candidate):
+
+| Measure | Before | After | Notes |
+|---|--:|--:|---|
+| Compiled/`default.scss` bytes | 324,432 | **332,516** | +8,084 bytes (+2.5 %) — the Phase Two mobile-grid + landmark-selector rules |
+| Firefox `loadMs` — student dashboard | — | 2,448 (desktop) / 2,168 (mobile) | cold load against the local PHP dev server |
+| Firefox `loadMs` — `courses` | — | 1,694 / 1,587 | |
+| Firefox `loadMs` — `grades` | — | 1,558 / 1,576 | |
+| Firefox `loadMs` — core course | — | 2,429 / 2,162 | |
+
+No new front-end framework, bundle or blocking asset was introduced; the only added weight
+is the CSS rules above and the previously-added 48 KB self-hosted Inter font. Timing was
+measured on a single-process PHP development server (not a production stack), so these
+figures are **representative, not production benchmarks**.
 
 ---
 
@@ -269,14 +397,47 @@ defects.
 
 ---
 
-## 7. Accessibility (spec §14) — partial
+## 7. Accessibility
 
-Verified automatically in the DOM probe: **0 images missing `alt`**, heading hierarchy
-inspected, and the shell drawer has Esc-to-close plus focus management (guarded by
-`theme/ulms_university/tests/sidebar_aria_state_test.php`). **Not** independently
-verified in this pass: a full axe/WCAG 2.2 AA contrast and keyboard audit, screen-reader
-walkthrough, and zoom/reduced-motion checks. Per spec §14, a scanner alone is not claimed
-as full compliance, and none is claimed here. This remains outstanding.
+### 7.1 Automated WCAG scanner (Phase Two)
+
+An **axe-core 4.10.2** scan (`a11y-summary.json`, `a11y-v2.json`) was run against **126
+route/viewport combinations** with the tag set
+`wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa, best-practice`:
+
+| Metric | Result |
+|---|---|
+| Route/viewports scanned | 126 |
+| **Serious or critical route-viewports** | **0** |
+| Total violation instances | **126** |
+| Distinct rules | **1** |
+| That rule | `region` — *"All page content should be contained by landmarks"* (**moderate / best-practice**) on `div#page-content` |
+| Small target total | 185 |
+| Unnamed form controls | **0** |
+| Focus probe | 755 samples, **748 with a visible focus signal** |
+
+The nested/duplicate `<main>` landmark defect found in the Phase Two review was **fixed** in
+the theme (see §2.5 of the accessibility report) — the two main-landmark rules
+(`landmark-no-duplicate-main`, `landmark-unique`) are **gone**, dropping the distinct-rule
+count from 2 to 1. The sole remaining rule is `moderate / best-practice` (not a WCAG A/AA
+failure) and is a **documented limitation**: axe expects every node to sit inside a
+landmark, and the one unwrapped node is the ULMS shell wrapper `<div id="page-content">`,
+which is intentionally *not* given a landmark role (making it one would re-nest
+`role="main"`, and unwrapping it would require a Moodle core change, which §22 forbids).
+Focus and target measurements are as reported above.
+
+> A scanner is **not** claimed as full WCAG 2.2 AA compliance (spec §14). A manual
+> screen-reader walkthrough and reduced-motion check were **not** performed and are not
+> claimed. The verified automated checks are: 0 serious/critical findings, 0 unnamed
+> controls, landmark structure correct, and 748/755 visible focus signals.
+
+### 7.2 Cookie-consent accessibility (Phase Two §3)
+
+Verified at 320 px and 390 px (`cookie-consent-verification.json`): all three consent
+actions are reachable and hit-testable, the panel scrolls internally, and the flow can be
+completed with the keyboard alone (Tab → Enter on "Accept all"). Customised preferences
+persist after refresh and are reflected when the panel is reopened. The one disclosed
+Escape-key behaviour is recorded in §4.6 and the final report's residual list.
 
 ---
 
@@ -290,6 +451,11 @@ as full compliance, and none is claimed here. This remains outstanding.
 | Required suite (Phase Two) | 409 tests, 2,586 assertions, 0 failures, 0 errors, 0 skipped |
 | Regression vs baseline | none — baseline corpus unchanged; +34 tests / +149 assertions added |
 | Local PHP lint | 12/12 pass |
-| Theme build | clean, no warnings |
-| Visual captures | 305 after-rows, 0 overflow |
-| Outstanding | Firefox/Safari, extra viewports, full WCAG audit, Kortext picker, interactive file picker/DnD/quiz attempt |
+| Theme build (PHP 8.4.11) | clean, no warnings |
+| Visual captures (Phase One) | 305 after-rows, 0 overflow |
+| Visual captures (Phase Two) | `manifest-v2.csv` 277 rows, all HTTP 200, 0 overflow |
+| Responsive matrix (Phase Two) | spec §13 widths (1920→320) + 150/200/250 % zoom, 0 overflow |
+| Cross-browser (Phase Two) | Firefox 159.0 **pass** (8/8); WebKit 27.2 **blocked** (documented) |
+| Native workflows (Phase Two) | quiz attempt, assignment submit + grade, gradebook — **0 failures** |
+| axe scan (Phase Two) | 126 route-viewports, **0 serious/critical**, 1 moderate/best-practice rule |
+| Outstanding (documented, non-blocking) | Kortext LTI picker; WebKit environment; manual screen-reader walkthrough; reduced-motion check; drag-and-drop gesture upload |

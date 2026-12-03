@@ -1,18 +1,21 @@
 # BELLSTECH LMS — Final Completion Report
 
 Spec: **BELLSTECH UNIVERSITY LMS — COMPREHENSIVE UI/UX MODERNIZATION AND DESIGN
-SYSTEM STANDARDIZATION**, §24. Read together with the [acceptance-criteria
-walkthrough](08-acceptance-criteria-walkthrough.md) (spec §22).
+SYSTEM STANDARDIZATION**, §24, together with the Phase Two brief **BELLSTECH LMS — FINAL
+RELEASE READINESS AND ACCEPTANCE VERIFICATION** (§1–§8). Read together with the
+[acceptance-criteria walkthrough](08-acceptance-criteria-walkthrough.md) (spec §22).
 
 ---
 
 ## 1. Executive summary
 
-A platform-wide UI/UX modernization of the Bells University of Technology LMS was
-carried out on a single dedicated branch, `feature/ulms-design-system-modernization`,
-from the approved production baseline `28253677f1692974799bbb2ac6633f94e58e4ac6`.
+A platform-wide UI/UX modernization of the Bells University of Technology LMS was carried
+out on a single dedicated branch, `feature/ulms-design-system-modernization`, from the
+approved production baseline `28253677f1692974799bbb2ac6633f94e58e4ac6` (`main`).
 
-The work delivered four things:
+The work was delivered in two reviewed phases:
+
+**Phase One** established the design system:
 
 1. **A unified design system** — semantic colour/type/spacing/radius tokens and shared
    component partials extracted from, and imported ahead of, the formerly 7,331-line
@@ -24,21 +27,51 @@ The work delivered four things:
 3. **A Moodle core / third-party integration fix** (spec §12) — removed a
    `form > fieldset` grid rule that was hijacking every native Moodle `mform` and
    squeezing the TinyMCE editor to **249px**; the editor is now **786px**.
-4. **Verifiable per-page evidence** (spec §19) — before/after captures for 80
-   documented pages at desktop and mobile, a comparison gallery, a machine-readable
-   manifest, the §17 coverage matrix, and the six §21 documentation deliverables plus
-   the §22 acceptance walkthrough.
+4. **Verifiable per-page evidence** (spec §19) — before/after captures at desktop and
+   mobile, a comparison gallery and a machine-readable manifest.
+
+**Phase Two** applied the independent visual-review corrections and the final refinements
+(commit `5f3577590`, test fix `73a991508`):
+
+5. **Nested/duplicate `<main>` landmark fixed** (theme-only) — the four shells wrapped the
+   core `role="main"` region in a second `<main id="region-main">`; the shells now emit
+   `<div id="region-main">`, so core's `<div role="main">` is the **sole** main landmark.
+   The axe distinct-rule count dropped **2 → 1** (0 serious/critical findings).
+6. **Mobile dashboard quick-access** reworked from a tall single-column stack into a
+   **compact two-column grid** (with a one-column fallback below 320px), so the welcome
+   heading and the dashboard content stay within the first screen.
+7. **Interactive native-Moodle verification** — completion of a real quiz attempt,
+   assignment submission (with a picked file), assignment grading and gradebook inspection
+   (`failures: []`, `separateDefects: []`).
+8. **Cross-browser, responsive-matrix and accessibility verification** — Firefox 159.0
+   pass across 8 route/viewport rows; the full spec §13 width matrix + zoom emulation at
+   0 overflow; axe-core scan of 126 route/viewports with 0 serious/critical findings.
 
 **No functional, authentication, session, rate-limiting, database-schema or academic
-logic was changed.** The required CI suite totals are identical to the approved
-baseline (375 tests / 2,437 assertions / 0 failures), confirming **no regression**.
+logic was changed.** The required CI suite is the approved baseline **plus** Phase Two
+regression coverage: **409 tests / 2,586 assertions / 0 failures / 0 errors / 0 skipped**
+(baseline: 375 / 2,437) — the baseline corpus is unchanged.
 
-`main` is unmodified. **Nothing has been deployed to production.** The §23 pull
-request has not yet been created (see §4.6).
+`main` is unmodified. **Nothing has been deployed to production.** The §23 pull request has
+not yet been created (see §4.6).
 
 ---
 
-## 2. Coverage statistics (spec §24)
+## 1.1 Phase One → Phase Two corrections (traceability)
+
+| Phase Two review correction | Where applied |
+|---|---|
+| Nested/duplicate main landmark | `standard_shell.mustache`, `drawers_shell.mustache`, `ulms_dashboard_shell.mustache`, `login.mustache`; selectors in `default.scss` |
+| Mobile quick-access density (two columns) | `default.scss` mobile block (`@media (max-width: 767.98px)`), one-column fallback below 320px |
+| Cookie-panel containment / consent persistence | `local/ulms_privacy` (+ `cookie_consent_test.php`) |
+| Redundant navigation prevention | `local/ulms_dashboard` renderer (+ `redundant_navigation_test.php`) |
+| Shared page-header contract | `local/ulms_dashboard` services (+ `page_header_contract_test.php`) |
+| Mobile drawer / editor / focus guards | `theme/ulms_university` (+ `editor_and_focus_guard_test.php`, `responsive_components_test.php`) |
+| Named form controls | (+ `named_form_controls_test.php`) |
+
+---
+
+## 2. Coverage statistics (spec §24 + Phase Two)
 
 | Metric | Value |
 |---|--:|
@@ -46,27 +79,25 @@ request has not yet been created (see §4.6).
 | Total unique pages documented (coverage matrix routes) | 80 |
 | Pages modernized | 75 |
 | Pages verified without change | 0 (no page was left unmodernized; see note) |
-| Pages blocked / not fully testable locally | 4 surfaces (see §6) |
+| Pages blocked / not fully testable locally | 1 surface (Kortext picker — see §6) |
 | Pages awaiting verification | 0 |
 | Pages with full before→after comparison | 75 |
 | Supplementary interaction-state-only captures | 5 |
-| Desktop screenshots (before + after) | 242 (87 + 155) |
-| Mobile screenshots (before + after) | 237 (87 + 150) |
-| Total screenshots | 479 |
-| Before→after image pairs (desktop + mobile) | 150 (75 pages × 2 viewports) |
-| Functional tests executed (CI, required gate) | 375 tests / 2,437 assertions |
-| Tests passed | 375 |
+| Total screenshots (Phase One) | 479 |
+| Phase Two capture rows (`manifest-v2.csv`) | 277 |
+| Functional tests executed (CI, required gate) | 409 tests / 2,586 assertions |
+| Tests passed | 409 |
 | Tests failed | 0 |
 | Tests skipped | 0 |
 | Tests errored | 0 |
-| Accessibility issues resolved | not counted — no scanner run (see §6); specific fixes verified |
-| Outstanding accessibility issues | full WCAG 2.2 AA audit not performed (see §6) |
+| Accessibility findings resolved (Phase Two) | nested/duplicate main landmark eliminated |
+| Outstanding accessibility findings | 1 moderate/best-practice rule (`region`, `#page-content`) — documented limitation |
 
-Note on "pages verified without change": every one of the 80 documented routes was
-either modernized (75) or captured as an interaction state of a page already counted
-(5: the course-edit TinyMCE surface, the course-view shell, the file picker, the file
-picker dialogue and the forum editor). None was left as "verified, no change
-required", so the figure is reported as 0 rather than an inferred number.
+Note on "pages verified without change": every one of the 80 documented routes was either
+modernized (75) or captured as an interaction state of a page already counted (5: the
+course-edit TinyMCE surface, the course-view shell, the file picker, the file picker
+dialogue and the forum editor). None was left as "verified, no change required", so the
+figure is reported as 0 rather than an inferred number.
 
 ---
 
@@ -139,7 +170,7 @@ each per spec §17). "Completed" = modernized + interaction-state captures.
 | Improvements | removed the `form > fieldset` grid hijack (TinyMCE 249px → 786px); verified the ULMS shell does **not** reflow core forms or tables; broad shell selectors verified **harmless** (0 matches on gradebook/grading/forum/participants) |
 | Functional verification | HTTP 200, 0 overflow; editor/fieldset/file-picker/TinyMCE presence counted per page |
 | Screenshot evidence | `after/core/*`, `before/core/*` |
-| Remaining issues | file-picker dialogue, drag-and-drop upload and quiz-attempt submission are not automatable headlessly; Kortext content picker blocked locally — see §6 |
+| Remaining issues | drag-and-drop gesture upload not separately exercised (a repository-file pick was used instead — see the testing report §4.5); Kortext content picker blocked locally — see §6 |
 
 ---
 
@@ -147,59 +178,69 @@ each per spec §17). "Completed" = modernized + interaction-state captures.
 
 | Field | Value |
 |---|---|
-| Base commit | `28253677f1692974799bbb2ac6633f94e58e4ac6` |
+| Base commit | `28253677f1692974799bbb2ac6633f94e58e4ac6` (`main`) |
 | Feature branch | `feature/ulms-design-system-modernization` |
-| Implementation commit (frozen code state) | `54ccefdec4eec7125e128af4ca9ad159bca6c263` |
-| Final commit (branch tip at time of writing) | `4c9b059feebf96441c958efaa7c1d7b9c3e75c06` |
-| Number of commits on the branch | 4 (1 implementation + 3 documentation) |
-| Changed-file summary (base → tip) | 33 files, **+5,679 / −366** |
+| Phase One implementation commit | `54ccefdec4eec7125e128af4ca9ad159bca6c263` |
+| Phase Two corrections commit (code) | `5f3577590` — "Apply Phase Two visual-review corrections and add regression coverage" |
+| Phase Two test fix | `73a991508` — "Fix required-suite test: identify sidebar destinations by URL not key" |
+| Last reviewed tip (before the final RC) | `7545245899dc282f3c0510c908ab32e4a348db0c` (docs-only) |
+| Release-candidate commit | the tip of `feature/ulms-design-system-modernization` after the final-pass commit — exact SHA recorded in the testing report §5.1.2 |
+| Commits on the branch | 9+ ahead of `main` (Phase One + Phase Two) |
 | Pull request | **not created** — see §4.6 |
-| CI runs | `46588831907` (on `54ccefdec`), `46591320767` (on `8790aeafa`), `46593151650` (on `4c9b059fe`) |
-| Required CI status | **success** (4/4 jobs) on every run |
+| CI runs (required gate) | `46588831907` (Phase One baseline), `46853536758` (Phase Two tip `73a991508`), and the final RC run (§5.1.2 of the testing report) |
+| Required CI status | **success** on every run |
 | `main` unmodified | **confirmed** — still `28253677f1692974799bbb2ac6633f94e58e4ac6` |
 | Production deployed | **no** |
 
-**No code changed after `54ccefdec`.** Commits `8790aeafa`, `1a597a441` and `4c9b059fe`
-are documentation/evidence only, so the reviewed implementation state is stable at
-`54ccefdec`. The branch tip will advance with any further documentation-only commit;
-the PR should quote the tip at the moment it is opened.
+**Application source changed across phases.** Phase One's reviewed implementation is
+`54ccefdec`; Phase Two then changed source again in `5f3577590` (theme templates + SCSS,
+`local/ulms_dashboard`, `local/ulms_privacy`, `core_renderer.php`) and the final readiness
+pass changed the theme again (the `<main>`→`<div>` landmark fix and the mobile
+quick-access grid). Each source change was re-verified; the accessibility rescan, cookie
+re-capture, native-workflow run and cross-browser run are all recorded against a tip
+**at or after** the Phase Two corrections. The authoritative release-candidate evidence is
+the set captured at the final tip (testing report §5.1.2).
 
 ### 4.1 Commits
 
 ```
-4c9b059fe Record branch-tip commit counts and frozen implementation SHA in final report
-1a597a441 Add final completion report and acceptance-criteria walkthrough (spec §22/§24)
-8790aeafa Add testing report and release/rollback guide (spec §20/§21)
-54ccefdec Modernize ULMS UI/UX and establish a unified design system
+754524589 docs  Record Phase Two required-suite CI run in testing report
+73a991508 test  Fix required-suite test: identify sidebar destinations by URL not key
+5f3577590 code  Apply Phase Two visual-review corrections and add regression coverage
+a84790b47 docs  Add ready-to-submit PR body (spec §23) to the evidence set
+6ff168e7f docs  Record documentation-commit CI run in testing and final reports
+4c9b059fe docs  Record branch-tip commit counts and frozen implementation SHA
+1a597a441 docs  Add final completion report and acceptance-criteria walkthrough
+8790aeafa docs  Add testing report and release/rollback guide
+54ccefdec code  Modernize ULMS UI/UX and establish a unified design system
+28253677f main  Merge pull request #12 from gospat/fix/redis-account-concurrency
 ```
 
-| Commit | Files | Lines | Nature |
-|---|--:|--:|---|
-| `54ccefdec` | 29 | +4,774 / −366 | implementation + initial evidence |
-| `8790aeafa` | 2 | +414 | documentation (testing report, release/rollback guide) |
-| `1a597a441` | 3 | +491 | documentation (final report, acceptance walkthrough, README) |
-| `4c9b059fe` | 1 | +13 / −11 | documentation (final-report accuracy correction) |
+### 4.2 Files created
 
-### 4.2 Files created (20)
+Phase One: the five design-system files (`_tokens.scss`, `_mixins.scss`, `_typography.scss`,
+`_components.scss`, `fonts/inter-variable.woff2`) and the evidence set.
 
-Design system (5): `theme/ulms_university/scss/_tokens.scss`, `_mixins.scss`,
-`_typography.scss`, `_components.scss`, `theme/ulms_university/fonts/inter-variable.woff2`.
+Phase Two added: the regression test files
+(`local/ulms_dashboard/tests/{named_form_controls,page_header_contract,redundant_navigation}_test.php`,
+`local/ulms_privacy/tests/cookie_consent_test.php`,
+`theme/ulms_university/tests/{editor_and_focus_guard,responsive_components}_test.php`),
+`fonts/LICENSE-Inter.txt`, and the Phase Two evidence set (`a11y-v2.json`,
+`manifest-v2.csv`, `responsive-v2.json`, `deep-responsive-v2.json`, `duplicates-v2.json`,
+`cookie-v2.json`, `capture-v2.json`, `after-v2/**`,
+`docs/10-accessibility-report-v2.md`).
 
-Evidence (15): `ui-modernization-evidence/.gitignore`, `README.md`, `index.html`,
-`manifest.csv`, `coverage-matrix.csv`, `before/manifest-before.json`, and
-`docs/01-frontend-audit-report.md` … `08-acceptance-criteria-walkthrough.md`.
+### 4.3 Files modified
 
-### 4.3 Files modified (13)
+Phase One (theme + local plugins): `theme/ulms_university/scss/preset/default.scss`,
+`theme/ulms_university/lib.php`, `theme/ulms_university/version.php`,
+`theme/ulms_university/templates/ulms_dashboard_shell.mustache`, and the `local_ulms_dashboard`
+/ `local_ulms_academics` / `local_ulms_auth` presentation files (§1.3 of the technical
+implementation report).
 
-Theme (4): `theme/ulms_university/scss/preset/default.scss`, `theme/ulms_university/lib.php`,
-`theme/ulms_university/version.php`, `theme/ulms_university/templates/ulms_dashboard_shell.mustache`.
-
-Local plugins (9): `local/ulms_dashboard/student.php`, `local/ulms_dashboard/lecturer.php`,
-`local/ulms_dashboard/lib.php`, `local/ulms_dashboard/academics_levels.php`,
-`local/ulms_dashboard/user_provisioning.php`,
-`local/ulms_dashboard/classes/local/service/portal_overview_service.php`,
-`local/ulms_academics/index.php`, `local/ulms_academics/import.php`,
-`local/ulms_academics/course_mappings.php`, `local/ulms_auth/index.php`.
+Phase Two additionally: `theme/ulms_university/templates/{standard_shell,drawers_shell,login}.mustache`,
+`theme/ulms_university/scss/_tokens.scss`, `lib/classes/output/core_renderer.php`,
+and the `local_ulms_dashboard` / `local_ulms_privacy` files listed in §1.1.
 
 ### 4.4 Files removed
 
@@ -207,16 +248,18 @@ None.
 
 ### 4.5 Not staged (deliberately)
 
-`.eslintignore`, `.stylelintignore`, `.trae/**`, `phpcs.xml`, and the screenshot PNGs
-(ignored via `ui-modernization-evidence/.gitignore` per the spec §19 artifact rule).
+`.eslintignore`, `.stylelintignore`, `.trae/**`, `phpcs.xml`, throwaway capture/probe
+scripts kept outside the evidence tree, and the screenshot PNGs (ignored per the spec §19
+artifact rule).
 
 ### 4.6 Pull request (spec §23) — outstanding
 
 Creating the PR via the GitHub API required materialising the repository credential from
 the macOS keychain into a temporary file. **Tenant policy blocks that credential-handling
 implementation, and it was not circumvented.** A complete, ready-to-submit PR body with
-all 19 §23 sections is prepared; the PR itself still needs to be opened by the user (or
-with an explicitly approved credential path). Per §23 it must **not** be merged.
+all 19 §23 sections is prepared (`docs/09-pull-request-body.md`); the PR itself still needs
+to be opened by the user (or with an explicitly approved credential path). Per §23 it must
+**not** be merged.
 
 ---
 
@@ -227,67 +270,102 @@ with an explicitly approved credential path). Per §23 it must **not** be merged
 | Frontend audit report | [`docs/01-frontend-audit-report.md`](01-frontend-audit-report.md) | complete |
 | Design system documentation | [`docs/02-design-system.md`](02-design-system.md) | complete |
 | Complete page inventory / coverage matrix | [`coverage-matrix.csv`](../coverage-matrix.csv) (80 rows, §17 13 fields) | complete |
-| Before/after screenshot collection | `before/`, `after/` (479 PNGs) | captured — delivered as artifact (spec §19) |
-| HTML comparison gallery | [`index.html`](../index.html) | complete |
+| Before/after screenshot collection | `before/`, `after/`, `after-v2/` (Phase One 479 PNGs + Phase Two set) | captured — delivered as artifact (spec §19) |
+| HTML comparison gallery | [`index.html`](../index.html), [`index-v2.html`](../index-v2.html) | complete |
+| Phase Two machine manifest | [`manifest-v2.csv`](../manifest-v2.csv) (277 rows) | complete |
 | Functional testing report | [`docs/05-testing-report.md`](05-testing-report.md) §2 | complete |
-| Accessibility report | [`docs/05-testing-report.md`](05-testing-report.md) §7 | partial (see §6) |
-| Responsive testing report | [`docs/05-testing-report.md`](05-testing-report.md) §2.1/§4.2 | partial (two widths per page; see §6) |
-| Performance report | [`docs/04-technical-implementation-report.md`](04-technical-implementation-report.md) §5 | partial (no before/after timing run; see §6) |
+| Accessibility report (automated) | [`docs/10-accessibility-report-v2.md`](10-accessibility-report-v2.md); testing report §7 | complete (axe scan) |
+| Responsive testing report | `responsive-v2.json`, `deep-responsive-v2.json`; testing report §4.2 | complete (full §13 matrix) |
+| Performance report | testing report §4.8 | representative measurements (not a production benchmark) |
 | Technical implementation report | [`docs/04-technical-implementation-report.md`](04-technical-implementation-report.md) | complete |
 | Deployment and rollback guide | [`docs/06-release-and-rollback-guide.md`](06-release-and-rollback-guide.md) | complete |
 | Acceptance criteria walkthrough (§22) | [`docs/08-acceptance-criteria-walkthrough.md`](08-acceptance-criteria-walkthrough.md) | complete |
 
 ---
 
-## 6. Outstanding issues (spec §24 — disclosed, not concealed)
+## 6. Outstanding issues, grouped by verification status (spec §24 — disclosed, not concealed)
 
-**Incomplete implementation (non-blocking, optional Phase 2 remainder):**
-- `default.scss` is still ~7,200 lines; the design-system extraction reduced but did not
-  fully de-monolithicise it. Remaining `$ulms-radius-md`/`$ulms-radius-sm` usages and
-  three inline `<style>` blocks in `local/ulms_dashboard/lib.php` are candidates for
-  later folding into SCSS.
+Per the final-readiness brief, the remaining items are classified by how they were
+verified, so that nothing untested is presented as tested.
 
-**Pages/surfaces not fully verified:**
-- **Kortext LTI content picker** — blocked: the `kortext` LTI 1.3 tool is configured but
-  no local course activity uses it and the picker launches externally. CSP `frame-src`
-  coverage is guarded by `theme/ulms_university/tests/security_headers_test.php`.
-- **File-picker dialogue**, **drag-and-drop upload**, **quiz-attempt submission** — not
-  automatable headlessly in this environment.
+### 6.1 Verified functionality (exercised end-to-end)
 
-**Validation-environment limitations:**
-- Only **Chrome 158.0.8127.37** was exercised. **Firefox and Safari were not tested and
-  are not claimed.**
-- Per-page captures were made at **1440px and 390px**; 1920 / 1280 / 1024 / 768 / 320px
-  were not each captured, so the §13 width matrix is partially covered.
-- **Moodle PHPUnit** was executed in CI, not locally (no initialised local test env).
+- Interactive quiz attempt (start → answer → autosave → submit → review, graded
+  2.00/2.00), assignment submission with a picked file, assignment grading (75.00/100.00,
+  feedback saved), gradebook table load — `failures: []`, `separateDefects: []`.
+- Required CI gate: 409 tests / 2,586 assertions / 0 failures / 0 errors / 0 skipped.
+- Cookie consent: accept / reject / save / persist-after-refresh / reopen, at 320px and
+  390px, keyboard-only.
 
-**Accessibility:**
-- No automated WCAG 2.2 AA scanner or screen-reader walkthrough was run. Verified
-  automated checks: 0 images missing `alt`; drawer Esc-to-close + focus management
-  (guarded by `sidebar_aria_state_test.php`). Full compliance is **not claimed** (spec §14).
+### 6.2 Visual verification (rendered and inspected)
 
-**Performance:**
-- The §15 before/after page-performance (timing) comparison was not run; only the theme
-  compilation was verified clean (no warnings).
+- Phase One before/after captures (479 PNGs) and the Phase Two capture set
+  (`manifest-v2.csv`, 277 rows), all HTTP 200 with zero horizontal overflow.
+- The mobile two-column quick-access layout (two columns ≥320px, one column <320px) and
+  the welcome heading remaining above the fold.
 
-**Decisions made without explicit guidance (spec §21(4)):**
-- Five such decisions are enumerated in
-  [`docs/04-technical-implementation-report.md`](04-technical-implementation-report.md) §4.
-  None touches security, auth, data or backend behaviour; all are presentation-level and
-  reversible on the branch.
+### 6.3 Route accessibility (loads correctly)
 
-**Requiring additional approval:**
-- **Merging the branch to `main`** — not done, withheld by design (spec §2/§23).
-- **Creating the §23 pull request** — blocked by credential policy (§4.6).
+- 63 custom portal routes + the public/auth pages return HTTP 200 with the ULMS shell
+  applied and 0 overflow at every spec §13 width.
+
+### 6.4 Blocked workflows (environmental — not defects)
+
+- **Kortext LTI content picker** — the `kortext` LTI 1.3 tool is configured
+  (`https://vle.kortext.com`) but **no course activity uses it locally** and the picker
+  launches externally. CSP `frame-src` coverage is guarded by
+  `theme/ulms_university/tests/security_headers_test.php` (unchanged, must not be weakened).
+- **WebKit / Safari 27.2** — the WebKit Playwright run could not authenticate
+  (documented in the testing report §4.4). Safari is **not claimed**; Firefox 159.0
+  provides the non-Chromium coverage.
+
+### 6.5 Untested functionality (recorded, not claimed)
+
+- Full WCAG 2.2 AA compliance — an axe-core scan was run (0 serious/critical findings) but a
+  **manual screen-reader walkthrough** and **reduced-motion** check were not performed and
+  are not claimed.
+- **Drag-and-drop gesture upload** — the file picker was exercised; a drag-and-drop upload
+  gesture was not separately performed.
+- Production page-performance benchmark (timings in the testing report §4.8 are
+  representative, from a local single-process PHP dev server).
+- **PHP 8.3 local compilation** — asserted via CI; the local machine has PHP 8.4.11 only.
+
+### 6.6 Known pre-existing defects (not introduced by this work)
+
+- **Cookie Escape handler** (`local/ulms_privacy/lib.php`): a document-level Escape
+  listener with no overlay guard. Pressing Escape while the panel is visible stores an
+  implicit reject-non-essential choice and reloads; after a reopen this **overwrites** a
+  previously saved preference and can also fire when Escape was intended for another
+  Moodle dialog. Pre-existing; outside the presentation-layer brief (§16); recommended fix
+  recorded in `cookie-consent-verification.json`.
+- **Duplicate `#region-main` id** — `local/ulms_privacy/lib.php` injects hidden skip-target
+  anchors (`#maincontent`, `#region-main`, `#main-content`); because the theme shell also
+  uses `id="region-main"`, there are two elements with that id. The injected anchor is
+  `aria-hidden`, 1×1, off-screen and has **no** role, so it does not affect the landmark
+  structure (the axe landmark rules pass), but it is a duplicate-id artifact worth a
+  follow-up.
+- **`default.scss` remains large (~7,200 lines)** with residual `!important` usage —
+  reduced, not eliminated; full de-monolithicisation is optional future work.
+
+**Decisions made without explicit guidance (spec §21(4)):** enumerated in
+[`docs/04-technical-implementation-report.md`](04-technical-implementation-report.md) §4.
+None touches security, auth, data or backend behaviour.
+
+**Requiring additional approval:** merging the branch to `main` (withheld by design,
+spec §2/§23) and creating the §23 pull request (blocked by credential policy, §4.6).
 
 ---
 
-## 7. Final instruction compliance (spec §25)
+## 7. Final instruction compliance (spec §25 + final-readiness brief)
 
 - Repo inspected; comprehensive frontend audit performed before any change (§3 → `01`).
 - Design-system-first, then targeted template modernization (§18 → `02`, `03`).
-- The current stable application was used as the functional baseline; CI totals are
-  unchanged from `28253677f`.
-- One coordinated branch maintained throughout.
-- Verifiable per-page evidence supplied (80 pages, 479 captures, coverage matrix).
-- **No merge, no deployment without approval** — neither has occurred.
+- The current stable application was used as the functional baseline.
+- One coordinated branch maintained throughout; **no new feature branch** was created.
+- Verifiable per-page evidence supplied (80 pages Phase One, 277 rows Phase Two).
+- **No merge, no deployment, no production-config/DB-schema/auth-policy change** — none has
+  occurred; production deployment remains the administrator's responsibility (spec §2/§16).
+- The final-readiness items were each addressed: commit/evidence consistency (§1),
+  mobile dashboard density (§2), cookie verification (§3), native-Moodle verification (§4),
+  accessibility findings (§5), browser/PHP-8.3 checks (§6), documentation reconciliation
+  (§7), final GitHub validation (§8).

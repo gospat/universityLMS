@@ -1,8 +1,10 @@
 # BELLSTECH LMS — Release and Rollback Guide
 
-Spec §21(6). Scope: the change set on branch `feature/ulms-design-system-modernization`
-(commit `54ccefdec`, plus the documentation commit that follows it) on base
-`28253677f1692974799bbb2ac6633f94e58e4ac6` (`main`).
+Spec §21(6). Scope: the full change set on branch `feature/ulms-design-system-modernization`
+— the Phase One implementation (`54ccefdec`), the Phase Two visual-review corrections
+(`5f3577590`), the Phase Two test fix (`73a991508`), the documentation commits, and the
+final release-candidate commit (exact SHA recorded in `05-testing-report.md` §5.1.2) —
+on base `28253677f1692974799bbb2ac6633f94e58e4ac6` (`main`).
 
 > **No production deployment has been performed, and none is performed by this work.**
 > Deployment to production is the responsibility of the production administrator
@@ -16,9 +18,9 @@ Spec §21(6). Scope: the change set on branch `feature/ulms-design-system-modern
 | Property | Value |
 |---|---|
 | Layer | Presentation only — theme + portal dashboards/landing |
-| Components touched | `theme_ulms_university` (version bump), `local_ulms_dashboard`, `local_ulms_academics`, `local_ulms_auth` |
+| Components touched | `theme_ulms_university` (version bump + shell templates + SCSS), `local_ulms_dashboard`, `local_ulms_academics`, `local_ulms_auth`, `local_ulms_privacy` |
 | Database schema | **Unchanged** — no install/upgrade XML, no new tables or columns |
-| Moodle core patches | **None added or modified** |
+| Moodle core patches | **None added or modified** (the Phase Two landmark correction is made in the theme templates, not in core) |
 | Auth / rate-limit / session / password policy | **Unchanged** (§11, §16) |
 | New static assets | Design-system SCSS partials; self-hosted Inter (`fonts/inter-variable.woff2`, 48 KB) |
 | New repository content | `ui-modernization-evidence/` (gallery, manifest, coverage matrix, reports — PNGs excluded) |
@@ -38,19 +40,25 @@ if DB/plugin-version changes make it unsafe").
 
 ### 2.1 Theme plugin version bump
 
-`theme/ulms_university/version.php` was changed:
+`theme/ulms_university/version.php` was changed across the branch — the Phase One
+implementation raised it from the `main` baseline, and each subsequent correction pass
+raised it again (the project's `YYYYMMDDNN` cache-bust pattern). The **final**
+release-candidate value is:
 
 ```
--$plugin->version = 2026062200;
-+$plugin->version = 2026113001;
+-$plugin->version = 2026062200;   // main baseline
++$plugin->version = 2026120200;   // final release candidate
 ```
+
+(Intermediate values on the way: `2026113001` in Phase One, `2026120102` before the
+final-readiness pass.)
 
 Moodle stores the installed component version in the `mdl_config_plugins` table and runs
 an upgrade whenever the version on disk is **higher** than the stored value. After a
-deploy of `2026113001`, the stored value becomes `2026113001`.
+deploy of `2026120200`, the stored value becomes `2026120200`.
 
 If you later roll the **code** back to `2026062200` (via `git checkout main` /
-`git revert`), the stored version (`2026113001`) is now **ahead** of the code. Moodle
+`git revert`), the stored version (`2026120200`) is now **ahead** of the code. Moodle
 therefore does **not** treat the rollback as an upgrade, and — depending on how it is
 reached — the theme can be left in an inconsistent state and caches will not be
 rebuilt. A safe rollback must therefore either roll *forward* with a higher version, or
@@ -111,11 +119,11 @@ Two safe options. Choose based on whether the production application must return
 ### Option A — Forward-version rollback (preferred)
 
 Restore the previous code on a **new** commit and give the theme a version **higher**
-than `2026113001`:
+than `2026120200`:
 
 1. Revert the change set (`git revert` the deploy commit, or restore the previous tree).
 2. In `theme/ulms_university/version.php`, set `$plugin->version` to a value **greater
-   than 2026113001** (e.g. `2026120100`).
+   than 2026120200** (e.g. `2026120300`).
 3. Deploy that commit, run `php admin/cli/upgrade.php --non-interactive`, then
    `php admin/cli/purge_caches.php`.
 
@@ -128,7 +136,7 @@ If the code must return to the previous tree unchanged:
 
 1. Roll the code back to `28253677f` (or the previous deployed tag).
 2. Reset the stored theme version so it is **not** ahead of the code — either:
-   - raise `version.php` on the rolled-back tree above `2026113001` (**preferred**, no DB
+   - raise `version.php` on the rolled-back tree above `2026120200` (**preferred**, no DB
      write), **or**
    - update `mdl_config_plugins.version` for `theme_ulms_university` back to the previous
      value (**requires a DB write — treat as a database change and back up first**).
@@ -151,7 +159,13 @@ If the code must return to the previous tree unchanged:
   200 and no PHP errors in the web-server / Moodle logs.
 - Login works for each role (`student`, `lecturer`, `manager`, super-admin).
 - The compiled theme CSS revision has changed (confirms the cache rebuilt).
-- Zero horizontal overflow at 1440px and 390px on a sample of pages.
+- Zero horizontal overflow at 1440px and 390px on a sample of pages, **and** no overflow
+  across the full responsive matrix (1920/1440/1280/1024/768/390/320).
+- The mobile dashboard quick-access cards render as a compact **two-column grid** on a
+  phone (single column only below 320px), with the welcome heading still visible above
+  the fold.
+- Exactly **one** `role="main"` landmark exists per page; the nested/duplicate `<main>`
+  element must **not** reappear (landmark fix, `docs/10-accessibility-report-v2.md` §2.5).
 - Core Moodle forms are unaffected: open a course-edit page and confirm the TinyMCE editor
   is full width (the pre-existing `form > fieldset` grid hijack must **not** reappear —
   see the technical implementation report §2.1).

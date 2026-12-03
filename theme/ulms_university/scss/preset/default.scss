@@ -5051,16 +5051,16 @@ body.theme-ulms-university.ulms-dashboard-shell form textarea:focus {
 .theme-ulms-university.ulms-dashboard-shell .card,
 .theme-ulms-university.ulms-dashboard-shell .card-body,
 .theme-ulms-university.ulms-dashboard-shell .block,
-.theme-ulms-university.ulms-dashboard-shell main [class*="card"]:not([class*="ulms-"]),
-.theme-ulms-university.ulms-dashboard-shell main [class*="summary"]:not([class*="ulms-"]),
-.theme-ulms-university.ulms-dashboard-shell main [class*="grid"] > a:not([class*="ulms-"]),
-.theme-ulms-university.ulms-dashboard-shell main [class*="grid"] > div:not([class*="ulms-"]) {
+.theme-ulms-university.ulms-dashboard-shell #region-main [class*="card"]:not([class*="ulms-"]),
+.theme-ulms-university.ulms-dashboard-shell #region-main [class*="summary"]:not([class*="ulms-"]),
+.theme-ulms-university.ulms-dashboard-shell #region-main [class*="grid"] > a:not([class*="ulms-"]),
+.theme-ulms-university.ulms-dashboard-shell #region-main [class*="grid"] > div:not([class*="ulms-"]) {
     border-radius: var(--ulms-radius-card) !important;
 }
 .theme-ulms-university.ulms-dashboard-shell .card,
 .theme-ulms-university.ulms-dashboard-shell .block,
-.theme-ulms-university.ulms-dashboard-shell main [class*="card"]:not([class*="ulms-"]),
-.theme-ulms-university.ulms-dashboard-shell main section,
+.theme-ulms-university.ulms-dashboard-shell #region-main [class*="card"]:not([class*="ulms-"]),
+.theme-ulms-university.ulms-dashboard-shell #region-main section,
 .theme-ulms-university.ulms-dashboard-shell .ulms-shell-content [role="region"] {
     border: var(--ulms-border) !important;
     background-color: #ffffff !important;
@@ -5072,9 +5072,9 @@ body.theme-ulms-university.ulms-dashboard-shell form textarea:focus {
 }
 .theme-ulms-university.ulms-dashboard-shell .card:hover,
 .theme-ulms-university.ulms-dashboard-shell .block:hover,
-.theme-ulms-university.ulms-dashboard-shell main [class*="card"]:not([class*="ulms-"]):hover,
-.theme-ulms-university.ulms-dashboard-shell main [class*="grid"] > a:not([class*="ulms-"]):hover,
-.theme-ulms-university.ulms-dashboard-shell main [class*="grid"] > div:not([class*="ulms-"]):hover {
+.theme-ulms-university.ulms-dashboard-shell #region-main [class*="card"]:not([class*="ulms-"]):hover,
+.theme-ulms-university.ulms-dashboard-shell #region-main [class*="grid"] > a:not([class*="ulms-"]):hover,
+.theme-ulms-university.ulms-dashboard-shell #region-main [class*="grid"] > div:not([class*="ulms-"]):hover {
     border-color: var(--ulms-border-strong) !important;
     box-shadow: var(--ulms-card-shadow-md) !important;
     transform: translateY(-1px) !important;
@@ -7276,10 +7276,52 @@ body.theme-ulms-university.ulms-dashboard-shell .ulms-quick-access__grid {
     }
 }
 @media (max-width: 767.98px) {
+    /* Mobile: two compact columns instead of a tall single-column stack, so the
+       welcome heading and the dashboard content below it stay within the first
+       screen. The grid falls back to one column only below 320px (next block),
+       where neither column would remain readable. */
+    body.theme-ulms-university.ulms-dashboard-shell section.ulms-quick-access > .ulms-quick-access__grid,
+    body.theme-ulms-university.ulms-dashboard-shell .ulms-quick-access__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.625rem !important;
+        align-items: stretch !important;
+    }
+
+    /* Compact the card so two columns fit comfortably and rows stay even. */
+    body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card {
+        min-height: 0 !important;
+        height: 100% !important;
+        padding: 0.8rem 0.85rem !important;
+        gap: 0.6rem !important;
+    }
+    body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__icon {
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        border-radius: 9px !important;
+    }
+    body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__icon svg,
+    body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__icon i,
+    body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__icon img {
+        width: 18px !important;
+        height: 18px !important;
+    }
+    body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__title {
+        font-size: 0.88rem !important;
+        line-height: 1.25 !important;
+    }
+    body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card__subtitle {
+        font-size: 0.75rem !important;
+        line-height: 1.3 !important;
+    }
+}
+
+/* Below the standard phone range (<320px) two columns stop being readable, so
+   restore the single-column stack. */
+@media (max-width: 319.98px) {
     body.theme-ulms-university.ulms-dashboard-shell section.ulms-quick-access > .ulms-quick-access__grid,
     body.theme-ulms-university.ulms-dashboard-shell .ulms-quick-access__grid {
         grid-template-columns: minmax(0, 1fr) !important;
-        gap: 0.75rem !important;
     }
 }
 

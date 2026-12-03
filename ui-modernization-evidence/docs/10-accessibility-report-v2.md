@@ -7,10 +7,11 @@
 - **Repository:** `gospat/universityLMS`
 - **Branch:** `feature/ulms-design-system-modernization`
 - **Baseline (`main`):** `28253677f1692974799bbb2ac6633f94e58e4ac6`
-- **Branch HEAD at scan time:** `a84790b4758862add026115a6500a500a256c2b7`
+- **Branch HEAD at scan time:** `7545245899dc282f3c0510c908ab32e4a348db0c`
   (the scan ran against the **working tree**, which also contained the
-  uncommitted §18 fixes described below)
-- **Scan timestamp:** `2026-12-02T06:32:20.112Z`
+  uncommitted §18 fixes described below plus the final-pass landmark and
+  mobile-dashboard changes in §2.5)
+- **Scan timestamp:** `2026-12-02T17:07:08.480Z`
 - **Engine:** `axe-core 4.10.2` (run through `ui-modernization-evidence/tools/visual-verify.mjs a11y`)
 - **Rule tags:** `wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa, best-practice`
 - **Viewports:** `1440×900` (desktop) and `390×844` (mobile)
@@ -27,18 +28,26 @@ summary) and [a11y-v2.json](../a11y-v2.json) (per-route detail, ~16k lines).
 | --- | --- |
 | Route-viewports scanned | **126** |
 | Serious-or-critical route-viewports | **0** |
-| Total violation instances | 252 |
-| Distinct rules | 2 (`landmark-main-is-top-level`, `landmark-no-duplicate-main`) |
-| Both rules' severity | **moderate** (`best-practice`, not WCAG A/AA) |
+| Total violation instances | 126 |
+| Distinct rules | 1 (`region`) |
+| Remaining rule severity | **moderate** (`best-practice`, not WCAG A/AA) |
+| Nested / duplicate main landmarks | **0** (eliminated — see §2.5) |
 | Unnamed form controls | **0** |
-| Heading-order violations | **0** (eliminated this pass) |
-| Colour-contrast violations | **0** (eliminated this pass) |
+| Heading-order violations | **0** (eliminated in the §18 pass) |
+| Colour-contrast violations | **0** (eliminated in the §18 pass) |
 
-The only two remaining rules are **core-derived semantic advisories** (see §5).
-No serious or critical findings remain. Verbatim tool output:
+The single remaining rule is a **best-practice region advisory** (see §5). No
+serious or critical findings remain. Authoritative machine summary
+([a11y-summary.json](../a11y-summary.json)):
 
-```
-[a11y] scanned 126 route-viewports; 126 with violations; 2 distinct rules.
+```json
+"scannedRouteViewports": 126,
+"seriousOrCriticalRouteViewports": 0,
+"totalViolationInstances": 126,
+"rules": [ { "id": "region", "impact": "moderate", "occurrences": 126 } ],
+"smallTargetTotal": 185,
+"unnamedControlTotal": 0,
+"focusProbe": { "samples": 755, "visibleFocusSignals": 748 }
 ```
 
 ---
@@ -167,6 +176,32 @@ After a cache purge and recompile, the real-keyboard probe is clean across
 === admin     /management/academics/[mobile ] samples 14, ring 14, missed 0
 ```
 
+### 2.5 Nested / duplicate main landmark — eliminated (theme-only fix)
+
+The pre-fix scan reported two `best-practice` rules — `landmark-main-is-top-level`
+and `landmark-no-duplicate-main` — on all 126 route-viewports. Root cause: core's
+`lib/classes/output/core_renderer.php` `main_content()` emits
+`<div role="main">…</div>`, and the ULMS shells *additionally* wrapped the page in
+`<main id="region-main">`. Core's `role="main"` therefore landed **inside** our
+`<main>`, producing a nested **and** duplicated main landmark.
+
+**Fix (custom theme only — no Moodle core change):** every ULMS shell's page
+container was changed from a `<main>` element to a `<div>` that keeps the same
+`id="region-main"` and accessible name, so core's single `role="main"` region is
+the only main landmark. The shells also gained a matching skip-link target.
+
+| File | Change |
+| --- | --- |
+| `theme/ulms_university/templates/standard_shell.mustache` | `<main id="region-main">` → `<div id="region-main" aria-label="Content">` |
+| `theme/ulms_university/templates/drawers_shell.mustache` | same |
+| `theme/ulms_university/templates/ulms_dashboard_shell.mustache` | same |
+| `theme/ulms_university/templates/login.mustache` | same |
+| `theme/ulms_university/scss/preset/default.scss` | `main [ … ]` → `#region-main [ … ]`; `main section` → `#region-main section` |
+
+Because the CSS targeted the element tag, the selector was retargeted to the
+preserved `#region-main` id so styling is byte-identical. The subsequent rescan
+dropped the two landmark rules entirely (rules 2 → 1), proving the fix.
+
 ---
 
 ## 3. Touch-target sizes (`target-size`, WCAG 2.5.8)
@@ -197,38 +232,44 @@ These are not violations. The rule was enabled and produced zero findings.
 
 | Probe | Samples | With visible signal |
 | --- | --- | --- |
-| Programmatic `el.focus()` (`focusProbe` in summary) | 755 | 692 |
+| Programmatic `el.focus()` (`focusProbe` in summary) | 755 | 748 |
 | Real keyboard `Tab` (this report, post-fix) | 112 (8×14) | **112** |
 
-The 63 programmatic "misses" are explained by `:focus-visible` semantics
+The 7 programmatic "misses" are explained by `:focus-visible` semantics
 (the theme styles focus via `:focus-visible`, e.g. `default.scss:31-40`) plus
 the one intentionally-`disabled` control. Under genuine keyboard navigation,
 **every** sampled Tab stop shows a visible ring.
 
 ---
 
-## 5. Remaining findings — core-derived, disclosed not overridden
+## 5. Remaining finding — best-practice region advisory, disclosed not overridden
 
-Two `moderate` / `best-practice` rules remain on all 126 route-viewports:
+One `moderate` / `best-practice` rule remains on all 126 route-viewports:
 
 | Rule | Impact | Occurrences | Target |
 | --- | --- | --- | --- |
-| `landmark-main-is-top-level` | moderate | 126 | `main#region-main` |
-| `landmark-no-duplicate-main` | moderate | 126 | `div[role="main"]` |
+| `region` | moderate | 126 | `div#page-content` |
 
-**Cause (core, not ours).** `lib/classes/output/core_renderer.php:445-462`
-`main_content()` emits `<div role="main">…</div>`, and core splices page content
-into that wrapper (lines 891-896). Because the ULMS shells wrap everything in
-`<main id="region-main">` (`standard_shell.mustache:115`,
-`drawers_shell.mustache:182`, `ulms_dashboard_shell.mustache:98`,
-`login.mustache:51`), core's `<div role="main">` lands **inside** our `<main>`,
-producing a nested + duplicated main landmark.
+**What it flags.** axe expects *all* page content to sit inside a landmark
+(`nav`/`main`/`region`). `#page-content` is the ULMS shell content wrapper
+(`<div id="page-content" class="pb-3 d-print-block ulms-shell-content">` in
+`theme/ulms_university/templates/standard_shell.mustache`); it holds the page
+header, secondary navigation and `#region-main`, but is not itself a landmark.
+Core renders the actual main content inside its own `<div role="main">` (which
+*is* a landmark), so the advisory concerns only the outer wrapper element.
 
-Removing it would require patching core output or stripping core markup, which
-the governing spec places **out of scope** (§13: do not reintroduce the corrected
-Moodle-core defect; §22: no core changes). It is therefore **disclosed here as a
-known residual** rather than silently suppressed or overridden. Both rules are
-best-practice advisories, not WCAG A/AA success-criteria failures.
+**Why it is not corrected here.** The rule is a `best-practice` heuristic, not a
+WCAG 2.x A/AA success criterion, and the flagged element is core/theme render
+output rather than a defect introduced by this work. Turning `#page-content`
+into an additional landmark would either nest a second `role="main"` (the very
+finding §2.5 just removed) or require reworking core's region wrapper — which the
+governing spec places out of scope (§22: no core changes). It is therefore
+**disclosed here as a known, non-blocking advisory** rather than suppressed or
+overridden.
+
+**Status:** 0 serious or critical findings; the sole remaining rule is
+moderate / best-practice. This is a documented limitation, evidenced by
+[a11y-summary.json](../a11y-summary.json) and [a11y-v2.json](../a11y-v2.json).
 
 ---
 
