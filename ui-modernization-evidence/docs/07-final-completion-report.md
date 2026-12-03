@@ -84,7 +84,7 @@ not yet been created (see §4.6).
 | Pages with full before→after comparison | 75 |
 | Supplementary interaction-state-only captures | 5 |
 | Total screenshots (Phase One) | 479 |
-| Phase Two capture rows (`manifest-v2.csv`) | 277 |
+| Phase Two capture rows (`manifest-v2.csv`) | 276 |
 | Functional tests executed (CI, required gate) | 409 tests / 2,586 assertions |
 | Tests passed | 409 |
 | Tests failed | 0 |
@@ -184,11 +184,14 @@ each per spec §17). "Completed" = modernized + interaction-state captures.
 | Phase Two corrections commit (code) | `5f3577590` — "Apply Phase Two visual-review corrections and add regression coverage" |
 | Phase Two test fix | `73a991508` — "Fix required-suite test: identify sidebar destinations by URL not key" |
 | Last reviewed tip (before the final RC) | `7545245899dc282f3c0510c908ab32e4a348db0c` (docs-only) |
-| Release-candidate commit | the tip of `feature/ulms-design-system-modernization` after the final-pass commit — exact SHA recorded in the testing report §5.1.2 |
-| Commits on the branch | 9+ ahead of `main` (Phase One + Phase Two) |
+| Readiness fix — accessibility landmark + mobile grid | `a6b102266bcd278b677edce6a91f75306aa93d71` |
+| Readiness fix — timetable live-chip contrast | `0656c68f2c14be875ebff2a9d2cb116aec326b89` |
+| **Release-candidate commit (final tip)** | **`eea85b26ea598000af21ca1c9a96a608fd40dd71`** |
+| Commits ahead of `main` (as reviewed) | **45** (Phase One + Phase Two + readiness pass) |
 | Pull request | **not created** — see §4.6 |
-| CI runs (required gate) | `46588831907` (Phase One baseline), `46853536758` (Phase Two tip `73a991508`), and the final RC run (§5.1.2 of the testing report) |
-| Required CI status | **success** on every run |
+| CI runs (required gate) | `46588831907` (Phase One baseline), `46853536758` (Phase Two tip `73a991508`), **`47080336005` (release candidate `eea85b26e`)** |
+| Required CI status | **success** on every run (4/4 jobs) |
+| Working tree at capture | **clean of tracked changes** (only untracked author diagnostics present) |
 | `main` unmodified | **confirmed** — still `28253677f1692974799bbb2ac6633f94e58e4ac6` |
 | Production deployed | **no** |
 
@@ -196,14 +199,20 @@ each per spec §17). "Completed" = modernized + interaction-state captures.
 `54ccefdec`; Phase Two then changed source again in `5f3577590` (theme templates + SCSS,
 `local/ulms_dashboard`, `local/ulms_privacy`, `core_renderer.php`) and the final readiness
 pass changed the theme again (the `<main>`→`<div>` landmark fix and the mobile
-quick-access grid). Each source change was re-verified; the accessibility rescan, cookie
-re-capture, native-workflow run and cross-browser run are all recorded against a tip
-**at or after** the Phase Two corrections. The authoritative release-candidate evidence is
-the set captured at the final tip (testing report §5.1.2).
+quick-access grid in `a6b102266`) plus a single CSS colour value (`local/ulms_dashboard/lib.php`
+timetable live chip, `#0ea5e9` → `#0369a1`, in `0656c68f2`). Each source change was
+re-verified; the accessibility rescan, cookie re-capture, native-workflow run and
+cross-browser run are all recorded against the release-candidate tip. The authoritative
+release-candidate evidence is the set captured at the application-source commit
+`0656c68f2c14be875ebff2a9d2cb116aec326b89`, documented and packaged by the final tip
+`eea85b26e` (testing report §5.1.2).
 
 ### 4.1 Commits
 
 ```
+eea85b26e evid  Regenerate Phase Two evidence at release candidate and reconcile docs
+0656c68f2 fix   Fix WCAG 2 AA contrast on timetable live-class chip
+a6b102266 fix   Phase Two release-readiness: single main landmark and compact mobile quick-access grid
 754524589 docs  Record Phase Two required-suite CI run in testing report
 73a991508 test  Fix required-suite test: identify sidebar destinations by URL not key
 5f3577590 code  Apply Phase Two visual-review corrections and add regression coverage
@@ -242,6 +251,12 @@ Phase Two additionally: `theme/ulms_university/templates/{standard_shell,drawers
 `theme/ulms_university/scss/_tokens.scss`, `lib/classes/output/core_renderer.php`,
 and the `local_ulms_dashboard` / `local_ulms_privacy` files listed in §1.1.
 
+Final readiness pass (`a6b102266`, `0656c68f2`) additionally:
+`theme/ulms_university/templates/{standard_shell,drawers_shell,login,ulms_dashboard_shell}.mustache`
+(`<main id="region-main">` → `<div id="region-main">`), `theme/ulms_university/scss/preset/default.scss`
+(`main …` → `#region-main …` selectors, compact mobile quick-access grid) and
+`local/ulms_dashboard/lib.php` (timetable live-chip contrast `#0ea5e9` → `#0369a1`).
+
 ### 4.4 Files removed
 
 None.
@@ -272,7 +287,7 @@ to be opened by the user (or with an explicitly approved credential path). Per �
 | Complete page inventory / coverage matrix | [`coverage-matrix.csv`](../coverage-matrix.csv) (80 rows, §17 13 fields) | complete |
 | Before/after screenshot collection | `before/`, `after/`, `after-v2/` (Phase One 479 PNGs + Phase Two set) | captured — delivered as artifact (spec §19) |
 | HTML comparison gallery | [`index.html`](../index.html), [`index-v2.html`](../index-v2.html) | complete |
-| Phase Two machine manifest | [`manifest-v2.csv`](../manifest-v2.csv) (277 rows) | complete |
+| Phase Two machine manifest | [`manifest-v2.csv`](../manifest-v2.csv) (276 rows) | complete |
 | Functional testing report | [`docs/05-testing-report.md`](05-testing-report.md) §2 | complete |
 | Accessibility report (automated) | [`docs/10-accessibility-report-v2.md`](10-accessibility-report-v2.md); testing report §7 | complete (axe scan) |
 | Responsive testing report | `responsive-v2.json`, `deep-responsive-v2.json`; testing report §4.2 | complete (full §13 matrix) |
@@ -300,7 +315,7 @@ verified, so that nothing untested is presented as tested.
 ### 6.2 Visual verification (rendered and inspected)
 
 - Phase One before/after captures (479 PNGs) and the Phase Two capture set
-  (`manifest-v2.csv`, 277 rows), all HTTP 200 with zero horizontal overflow.
+  (`manifest-v2.csv`, 276 rows), all HTTP 200 with zero horizontal overflow.
 - The mobile two-column quick-access layout (two columns ≥320px, one column <320px) and
   the welcome heading remaining above the fold.
 
@@ -362,7 +377,7 @@ spec §2/§23) and creating the §23 pull request (blocked by credential policy,
 - Design-system-first, then targeted template modernization (§18 → `02`, `03`).
 - The current stable application was used as the functional baseline.
 - One coordinated branch maintained throughout; **no new feature branch** was created.
-- Verifiable per-page evidence supplied (80 pages Phase One, 277 rows Phase Two).
+- Verifiable per-page evidence supplied (80 pages Phase One, 276 rows Phase Two).
 - **No merge, no deployment, no production-config/DB-schema/auth-policy change** — none has
   occurred; production deployment remains the administrator's responsibility (spec §2/§16).
 - The final-readiness items were each addressed: commit/evidence consistency (§1),

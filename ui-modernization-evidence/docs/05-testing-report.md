@@ -60,13 +60,13 @@ and asserted to (i) return HTTP 200, (ii) have `documentElement.scrollWidth == c
 | Rows with horizontal overflow > 0px | **0** (max overflow 0px) |
 | Non-200 rows | 5 — all interaction-state captures with no HTTP probe (editor/file-picker surfaces), see §4.3 |
 
-**_Phase Two_** — the Phase Two evidence set (`manifest-v2.csv`, **277 rows**) was captured
-the same way and re-asserts zero horizontal overflow on every row:
+**_Phase Two_** — the Phase Two evidence set (`manifest-v2.csv`, **276 capture rows**) was
+captured the same way and re-asserts zero horizontal overflow on every row:
 
 | Metric (Phase Two, `manifest-v2.csv`) | Result |
 |---|---|
-| Capture rows | 277 |
-| Rows returning HTTP 200 | **277 (all)** |
+| Capture rows | 276 |
+| Rows returning HTTP 200 | **276 (all)** |
 | Rows with horizontal overflow > 0px | **0** |
 | Routes covered | 63 custom portal routes (+ cookie states at 3 widths + core-course state) |
 
@@ -363,6 +363,61 @@ skipped**; the advisory full suite reported **no** failing suite. The branch tip
 `origin/feature/ulms-design-system-modernization` and the approved baseline
 `28253677f1692974799bbb2ac6633f94e58e4ac6` remains an ancestor (no rebase was required).
 
+### 5.1.2 Final release-candidate run (Phase Two acceptance)
+
+The release candidate submitted for final acceptance is the tip of
+`feature/ulms-design-system-modernization`:
+
+| | Value |
+|---|---|
+| Release-candidate commit | `eea85b26ea598000af21ca1c9a96a608fd40dd71` |
+| Preceding application-source commit | `0656c68f2c14be875ebff2a9d2cb116aec326b89` (timetable live-chip contrast fix) |
+| Preceding feature commit | `a6b102266bcd278b677edce6a91f75306aa93d71` (single `main` landmark + compact mobile quick-access grid) |
+| Run id | **47080336005** |
+| Workflow | ULMS CI (`.github/workflows/ulms-ci.yml`) |
+| Workflow status | **success (4/4 jobs)** |
+| Run URL | https://github.com/gospat/universityLMS/actions/runs/47080336005 |
+
+Job-level results:
+
+| Job | Conclusion |
+|---|---|
+| PHP syntax and Composer validation | **success** |
+| Moodle coding standard (advisory) | success |
+| PHPUnit required (Moodle 4.5, PHP 8.3, MySQL 8) | **success** |
+| PHPUnit full suite (advisory) | success |
+
+**Required PHPUnit suite totals** (published as the run's check annotation — the merge
+gate):
+
+```
+Required ULMS PHPUnit suites: 409 test(s), 2586 assertion(s), 0 failure(s), 0 error(s), 0 skipped.
+```
+
+The RC totals are identical to the §5.1.1 Phase Two totals (409 / 2,586): the final RC
+adds **no** test and **no** change to the tested corpus beyond a single CSS colour value
+(`local/ulms_dashboard/lib.php`, `.ulms-timetablemeta--joinlive` `#0ea5e9` → `#0369a1`),
+which is not exercised by the PHPUnit suites. The approved baseline corpus
+(375 tests / 2,437 assertions) is unchanged and the critical-class checks
+(`session_integrity_test`, `ratelimit_limiter_test`, `ratelimit_concurrency_test`,
+`ratelimit_redis_store_test`, `role_login_regression_test`) executed and were **not
+skipped**.
+
+**Commit / evidence reconciliation (brief item 1).** The earlier Phase Two screenshot
+manifest cited `a84790b4758862add026115a6500a500a256c2b7` while the latest independently
+reviewed GitHub commit was `7545245899dc282f3c0510c908ab32e4a348db0c`. The difference is
+explained by the **documentation-only** commits interleaved between those two commits on
+this same branch (`6ff168e7f`, `4c9b059fe`, `1a597a441`, `8790aeafa` … `754524589`) — no
+application source changed across that range. To remove the ambiguity entirely, the full
+evidence set was regenerated against the release candidate: every artifact
+(`capture-v2.json`, `responsive-v2.json`, `deep-responsive-v2.json`, `a11y-v2.json`,
+`a11y-summary.json`, `cookie-v2.json`, `duplicates-v2.json`, `manifest-v2.csv`,
+`index-v2.html`, `after-v2/.manifest-rows.json`) now records the single application-source
+commit `0656c68f2c14be875ebff2a9d2cb116aec326b89`. At capture time the working tree held
+**no uncommitted change to any tracked file** (only untracked author diagnostics), the
+branch tip equalled `origin/feature/ulms-design-system-modernization`, and the approved
+baseline `28253677f1692974799bbb2ac6633f94e58e4ac6` remained an ancestor.
+
 ### 5.2 Local validation
 
 | Check | Command | Result |
@@ -447,13 +502,15 @@ Escape-key behaviour is recorded in §4.6 and the final report's residual list.
 |---|---|
 | CI run (baseline) | `46588831907` — success (4/4 jobs) |
 | CI run (Phase Two tip `73a991508`) | `46853536758` — success (4/4 jobs) |
+| CI run (release-candidate `eea85b26e`) | **`47080336005` — success (4/4 jobs)** |
 | Required suite (baseline) | 375 tests, 2,437 assertions, 0 failures, 0 errors, 0 skipped |
 | Required suite (Phase Two) | 409 tests, 2,586 assertions, 0 failures, 0 errors, 0 skipped |
+| Required suite (release candidate) | **409 tests, 2,586 assertions, 0 failures, 0 errors, 0 skipped** |
 | Regression vs baseline | none — baseline corpus unchanged; +34 tests / +149 assertions added |
 | Local PHP lint | 12/12 pass |
 | Theme build (PHP 8.4.11) | clean, no warnings |
 | Visual captures (Phase One) | 305 after-rows, 0 overflow |
-| Visual captures (Phase Two) | `manifest-v2.csv` 277 rows, all HTTP 200, 0 overflow |
+| Visual captures (Phase Two) | `manifest-v2.csv` 276 capture rows, all HTTP 200, 0 overflow |
 | Responsive matrix (Phase Two) | spec §13 widths (1920→320) + 150/200/250 % zoom, 0 overflow |
 | Cross-browser (Phase Two) | Firefox 159.0 **pass** (8/8); WebKit 27.2 **blocked** (documented) |
 | Native workflows (Phase Two) | quiz attempt, assignment submit + grade, gradebook — **0 failures** |

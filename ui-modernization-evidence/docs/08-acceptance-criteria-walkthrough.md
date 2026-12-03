@@ -5,8 +5,9 @@ SYSTEM STANDARDIZATION**, §22 (25 items). Each item is rated **Met**, **Partial
 met** or **Not verified**, and no item is marked Met without supporting evidence.
 Companion to the [final completion report](07-final-completion-report.md) (spec §24).
 
-Branch `feature/ulms-design-system-modernization`, reviewed tip
-`7545245899dc282f3c0510c908ab32e4a348db0c`, base `28253677f1692974799bbb2ac6633f94e58e4ac6`.
+Branch `feature/ulms-design-system-modernization`, release-candidate tip
+`eea85b26ea598000af21ca1c9a96a608fd40dd71` (application source at
+`0656c68f2c14be875ebff2a9d2cb116aec326b89`), base `28253677f1692974799bbb2ac6633f94e58e4ac6`.
 The exact release-candidate commit and its CI run are recorded in the testing report
 §5.1.2. This walkthrough covers both the Phase One implementation and the Phase Two
 corrections/final-readiness pass.
@@ -209,7 +210,7 @@ known pre-existing defects.
 
 - Phase One: 479 genuine captures (242 desktop / 237 mobile), 75 before→after page pairs
   across both viewports, comparison gallery `index.html`, machine-readable `manifest.csv`.
-- Phase Two (corrections): `after-v2/` evidence set — `manifest-v2.csv` (277 rows, 63
+- Phase Two (corrections): `after-v2/` evidence set — `manifest-v2.csv` (276 rows, 63
   custom portal routes, **all HTTP 200**, 0 overflow), gallery `index-v2.html`,
   `capture-v2.json`, `responsive-v2.json`, `deep-responsive-v2.json`, `a11y-v2.json` /
   `a11y-summary.json`, `cookie-v2.json`, `duplicates-v2.json`, plus the native-workflow
