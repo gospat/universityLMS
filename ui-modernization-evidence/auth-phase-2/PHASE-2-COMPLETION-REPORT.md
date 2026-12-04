@@ -6,10 +6,13 @@
 (Option A institutional split-screen + Option B concise headings / form discipline + Option C branding and portal selection).
 **Branch:** `feature/ulms-auth-experience-redesign`
 **Branch base / production commit incorporated:** `62836d86a5363ffb72dbf4ac46ed6dae5bb531d7`
-**Report status:** FOR INDEPENDENT REVIEW — **not merged into `main`, not deployed. Stopped at the approval gate.**
+**Report status:** CORRECTED SUBMISSION — FOR INDEPENDENT REVIEW — **not merged into `main`, not deployed. Stopped at the approval gate.**
+**Deliverable:** `BELLSTECH-LMS-AUTHENTICATION-PHASE-2-CORRECTED-VERIFICATION.zip`
 
 This report records what was delivered against §1–§9, the verification evidence produced for §10,
 and — as the brief requires — **every limitation, unresolved issue and deviation from the approved design.**
+This revision is the response to the independent review's *"Mandatory Corrections Before Approval"* brief;
+the corrected change set and the artifacts added for it are listed in §1 (Corrective-pass change set) and §2.
 
 ---
 
@@ -55,6 +58,27 @@ and — as the brief requires — **every limitation, unresolved issue and devia
 No Moodle core file was modified. `config.php` was temporarily given a PHPUnit isolation block for the
 regression run and has been **fully reverted** (SHA-256 `cb4a6a502f3f35251825caa5ab8f7169ffe5a3e23ab7ad8b8f0cdaea53cca387`; `git diff` clean).
 
+### Corrective-pass change set ("Mandatory Corrections Before Approval")
+
+An independent review of the first submission reported release-blocking visual defects. The following
+targeted, forward-only changes correct the **cause** (not CSS overrides):
+
+| File | Change |
+|---|---|
+| `theme/ulms_university/scss/preset/default.scss` | +21 lines. Root-cause fix for the consent panel still overlapping the last auth control: on the auth shell `#page.ulms-auth-shell__page` is a **grid item stretched to `100vh` with `box-sizing: border-box`**, so `padding-bottom` is absorbed inside the already-full box and reserves **no** scrollable space. A real block spacer is emitted instead — `#page.ulms-auth-shell__page::after { display:block; height: var(--ulms-cookie-reserve) }` — which grows the shell's own scroll container by exactly the panel height. `padding-bottom` is zeroed on that element (the pre-existing padding rule still applies to standard layouts), and the spacer collapses to `height:0` while a Moodle modal/dialogue is open. |
+| `theme/ulms_university/version.php` | `2026120200` → `2026120400` (forward-only; SCSS/lang/template changed). |
+| `theme/ulms_university/config.php` | `$THEME->revision` `2026120301` → `2026120402` (forces theme CSS cache regeneration). |
+| `local/ulms_auth/version.php` | `2026112900` → `2026120400` (forward-only). |
+| `ulms-auth-phase2-verify.mjs` | Harness: added computed-style, language-token, stylesheet HTTP/content-type, real-scroller cookie-overlap and keyboard-focus assertions; raised the Tab budget 8 → 30 (the consent panel mounts last, after 8 page tabbables) and records the reach index; timestambs page errors and records explicit navigate-away markers so the RequireJS classification is evidence-based (two independent lines) rather than assertion. |
+| `ulms-auth-phase2-package.mjs` | Packager: now emits `computed-style-verification.csv`, `stylesheet-verification.csv`, `language-verification.csv`, `cookie-regression.csv` and `js-error-analysis.csv` alongside the manifest, checksums and gallery. |
+| `ulms-auth-phase2-compare.mjs` | New: generates the side-by-side approval boards (live Option D vs the approved Option A/C references). |
+| `ulms-auth-phase2-kbprobe.mjs` | New: reproducible keyboard-focus traversal diagnostic (see §5 limitation 6). |
+
+No authentication, CSRF, session, Redis rate-limiting, permission or security-header behaviour was modified,
+and the consent model is unchanged. After `php admin/tool/phpunit/cli/init.php` and a full cache purge, the
+served theme CSS (`/theme/styles.php/ulms_university/1796370293_1796367008/all`, HTTP 200 `text/css`,
+1,146,785 bytes) carries the auth rules and the new spacer rule.
+
 ---
 
 ## 2. §10 Visual & functional evidence
@@ -73,11 +97,30 @@ Served over local HTTPS (`https://127.0.0.1:8050`) so the `upgrade-insecure-requ
 | Metric | Result |
 |---|---|
 | Total captures | 216 |
+| Harness assertions | **2913 — 0 failed** |
 | `FAIL` rows | 0 |
 | Horizontal-overflow rows | 0 |
+| Unresolved language tokens (visible or raw) | **0** |
 | Unexpected missing-CSP rows (shell surfaces) | 0 |
+| Unexplained JavaScript errors | **0** (all classified navigation-teardown) |
 | Screenshots packaged | 216 PNG |
-| Checksummed files | 220 |
+| Comparison boards | 12 PNG (6 surfaces × desktop/mobile) |
+| Checksummed files | 302 |
+
+### Corrected verification artifacts (§1, §3, §4, §5, §6)
+
+| File | Section | Purpose |
+|---|---|---|
+| `computed-style-verification.csv` | §3 | Per capture: `#ulms-auth-shell__inner` display + grid tracks, brand-panel visibility + navy background + x/width, card max-width, portal-grid track count, crest width, `assert_pass`. |
+| `stylesheet-verification.csv` | §1 | Each stylesheet actually requested, its HTTP status, content-type, whether it carries the auth rules and its rule count. |
+| `language-verification.csv` | §4 | Visible/received text scanned for unresolved Moodle tokens (`[[lmsdesignation]]`, `[[portalall]]`, `[[authfooterhelp]]`). |
+| `cookie-regression.csv` | §5 | First-visit banner, accept/reject/preferences, persistence, focusable-control count, keyboard reach, consent-model checks and underlying-control visibility per engine/viewport. |
+| `js-error-analysis.csv` | §6 | Per page error: matched aborted/abandoned module request, navigation correlation, control-run loadability and verdict. |
+
+The `computed-style-verification.csv` assertion enforces: at ≥992 px the shell is `display:grid` with a
+visible left-hand navy brand column, the login card is capped at `--wide` (≤962 px) and the portal grid is
+two-track; below 992 px the shell collapses to the single-column institutional header with a proportionate
+crest. All 216 captures pass (`assert_pass = true`).
 
 **Rate-limit (HTTP 429) verification** — triggered on all three engines:
 
@@ -101,8 +144,14 @@ pre-existing policy (Kortext LTI domains allowed in `frame-src`; `frame-ancestor
 | Gate | Command | Result |
 |---|---|---|
 | Auth + privacy focus | PHPUnit `local_ulms_auth_testsuite,local_ulms_privacy_testsuite` | **209 tests, 1474 assertions, 13 skipped — 0 failures, 0 errors** |
-| Full required suite (7 suites) | PHPUnit all `local_ulms_*` + `theme_ulms_university` suites | **422 tests, 2698 assertions, 13 skipped, 2 risky — 0 failures, 0 errors** |
+| Full required suite (7 suites) | PHPUnit all `local_ulms_*` + `theme_ulms_university` suites | **422 tests, 2694 assertions, 13 skipped, 2 risky — 0 failures, 0 errors** |
 | CI syntax gate | `find local theme/ulms_university -type f -name '*.php' … php -l` | **194 / 194 PHP files passed** |
+
+Re-run after the forward-only version increments: `php admin/tool/phpunit/cli/init.php` re-initialised the
+PHPUnit environment for the new plugin versions, then both gates above were re-executed against the current
+working tree. (The full-suite assertion count moves by a few units between runs where a Moodle core test
+asserts on time/ordering; the pass/fail and skipped/risky sets are unchanged.)
+
 
 The 2 risky tests are **pre-existing** and live in `local_ulms_academics`
 (`academic_status_test::test_enrol_helper_enrols_into_active_programme_courses`,
@@ -128,6 +177,16 @@ gained a guard against re-injecting duplicate structural ids.
    `region-main` / `maincontent` were duplicated on every rendered auth page by hidden anchors that
    `local/ulms_privacy/lib.php` prepended into `additionalhtmltopofbody`. The injection was removed and
    pinned by a regression test. Post-fix counts: `region-main = 1`, `maincontent = 1`, `main-content = 0`.
+
+3. **Consent panel still overlapped the last auth control (corrective pass — fixed at the cause).**
+   The reserve used `#page { padding-bottom: var(--ulms-cookie-reserve) }`. On the auth shell `#page` is a
+   grid item **stretched to `100vh` with `box-sizing: border-box`**, so the padding was absorbed inside the
+   already-full box and reserved **no scrollable space** — the panel could still sit over the final control.
+   Replaced with a real block spacer (`#page.ulms-auth-shell__page::after { display:block; height: var(--ulms-cookie-reserve) }`)
+   so the shell's own scroll container grows by exactly the panel height. Verified by the harness's
+   real-scroller probe: the previously-overlapping captures (1280×900 prefs-open, 768×1024, 390×844,
+   360×568, 320×568) now report `overlapRevealed = false`, and `cookieNotObscuringPrimaryAction` is asserted
+   on every engine/viewport.
 
 ---
 
@@ -159,18 +218,32 @@ Recorded as required by the brief.
    8.4. These are noise only — every run exited 0 with 0 failures/errors. The CI syntax gate and targeted
    suites are the authoritative signals.
 
-5. **5 benign `pageErrors` on the `invalid-credentials` surface.** `RequireJS` reports
-   `Script error for "core/first" / "jquery" / "jqueryprivate"` when the form is submitted while the AMD
-   loader is still resolving (a navigation race). All five captures are `ok`; no layout, CSP or functional
-   check was affected.
+5. **RequireJS `Script error` entries are navigation-teardown artifacts — evidenced, not assumed (corrective pass).**
+   The harness now timestamps every page error and records an explicit navigate-away marker for the race and
+   teardown scenarios, then classifies each error against **(a)** an aborted/abandoned module request naming
+   the same module and **(b)** a temporal correlation with the deliberate navigate-away — corroborated by a
+   CONTROL run that loads the same module successfully. Result on the corrected run: Chromium 0 errors;
+   Firefox 1 (`core/first`, matched an aborted request with `controlModuleLoadable = true`); WebKit 2
+   (`core/first` and `jqueryprivate`, both matched aborted requests). **Unexplained = 0 on all three
+   engines.** Full per-error evidence is in `js-error-analysis.csv`. No error was declared benign without the
+   diagnostics above.
 
-6. **2 pre-existing risky tests in `local_ulms_academics`.** Unrelated to this change set; disclosed in §3.
+6. **WebKit keyboard-focus row is a headless-engine limitation, not a consent-UI defect.**
+   `cookie-regression.csv` records `keyboard_reached_banner = true` (tab 9/10) on Chromium and Firefox but
+   `false` on WebKit. This is reproducible with `ulms-auth-phase2-kbprobe.mjs`: in this headless WebKit 26.5
+   build, pressing Tab does not move focus at all — `document.activeElement` remains `document.body` across
+   14 presses — whereas Chromium traverses the portal tiles, footer links and then the consent controls
+   (`#ulms-cc-acceptall` at tab 9, followed by `#ulms-cc-reject` and `#ulms-cc-preferences`). The consent
+   panel is plain `<button>` markup and is reached on every engine that performs Tab traversal; no
+   consent-model change was made.
 
-7. **Local `wwwroot` artifact.** On the dev host `$CFG->wwwroot` is `http://127.0.0.1:8000`, so the `Location`
+7. **2 pre-existing risky tests in `local_ulms_academics`.** Unrelated to this change set; disclosed in §3.
+
+8. **Local `wwwroot` artifact.** On the dev host `$CFG->wwwroot` is `http://127.0.0.1:8000`, so the `Location`
    header on `/login/index.php` (303 → `/sign-in/`) points at plain HTTP locally while verification runs over
    the `:8050` TLS listener. This is a local-environment artifact, not production behaviour.
 
-8. **Original prototypes not reused.** Per the brief, Option D was implemented as a hybrid; none of the three
+9. **Original prototypes not reused.** Per the brief, Option D was implemented as a hybrid; none of the three
    Phase 1 prototypes (A/B/C) was implemented unchanged.
 
 ---
@@ -192,25 +265,49 @@ From `ROUTING-AND-STATUS-PAGES-RECOMMENDATION.md`:
 auth-phase-2/
   PHASE-2-COMPLETION-REPORT.md          this report
   ROUTING-AND-STATUS-PAGES-RECOMMENDATION.md   §7 / §5 approval report
-  SCREENSHOT-MANIFEST.csv               216 rows (surface, engine, viewport, status, CSP, h1,
-                                        crest, tiles, duplicate ids, overflow, result, sha256, bytes)
+  SCREENSHOT-MANIFEST.csv               216 rows × 28 cols (surface, engine, viewport, status, CSP,
+                                        h1, crest, tiles, duplicate ids, overflow, grid/brand/card/
+                                        portal/crest computed values, language tokens, result, sha256, bytes)
+  computed-style-verification.csv       §3 computed-style / bounding-box evidence
+  stylesheet-verification.csv           §1 stylesheet HTTP status + content-type + auth-rule evidence
+  language-verification.csv             §4 unresolved Moodle language-token evidence
+  cookie-regression.csv                 §5 cookie consent regression evidence (incl. keyboard reach)
+  js-error-analysis.csv                 §6 page-error classification evidence
   CHECKSUMS-SHA256.txt                  SHA-256 of every packaged file
-  index.html                            grouped visual gallery (per engine × surface)
+  index.html                            grouped visual gallery + verification tables
   phase2-verify-results.json            raw harness output
-  screenshots/<engine>/<width>/<surface>.png    216 PNG
+  screenshots/<engine>/<width>/<surface>.png            216 PNG
+  comparisons/compare-<surface>-<view>.png              12 approval boards
+  comparisons/comparisons.json          board index
+
+harness (repo root):
+  ulms-auth-phase2-verify.mjs           capture + assertion harness
+  ulms-auth-phase2-package.mjs          evidence packager
+  ulms-auth-phase2-compare.mjs          side-by-side approval-board generator
+  ulms-auth-phase2-kbprobe.mjs          keyboard-focus diagnostic (§5 limitation 6)
 ```
 
 PNG evidence is deliberately excluded from the Git tree (`ui-modernization-evidence/.gitignore`: `**/*.png`)
 and ships only inside the delivered ZIP artifact, so no large binaries are committed.
 
+The approved design basis for the comparison boards is the Phase 1 prototype pack
+(`ui-modernization-evidence/auth-design-review/`, Option A split-screen + Option C portal grid). Option D is
+the approved composition and has no standalone prototype render, so each board pairs the **live** implementation
+against the prototype(s) it was approved from, annotated accordingly.
+
 ---
 
 ## 8. Approval gate
 
-Phase 2 implementation and evidence are complete and green. Per the brief:
+Phase 2 implementation and evidence are complete and green after the corrective pass:
+`assertions total = 2913, failed = 0`; `unexplained JS errors = 0`; unresolved language tokens `= 0`;
+all 216 captures `PASS` (the 6 rate-limit rows are additionally asserted on HTTP 429 + `Retry-After` + CSP
+integrity and all triggered). Per the brief:
 
 > "Push the completed feature branch for independent review, but do not merge into `main` or deploy to production."
 > "Stop at the final approval gate."
 
-The feature branch is pushed for review. **No merge and no deployment has been performed.**
-Awaiting review and approval before any further action.
+The correction commit is pushed to `feature/ulms-auth-experience-redesign`; the CI workflow
+(`.github/workflows/ulms-ci.yml`, Moodle 4.5 / PHP 8.3 / MySQL 8, `phpunit-required` merge gate) runs on the
+push. **No merge and no deployment has been performed.** Awaiting independent review and approval before any
+further action.

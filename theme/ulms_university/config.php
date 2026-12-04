@@ -18,7 +18,7 @@ defined('MOODLE_INTERNAL') || die();
 
 /** @var stdClass $THEME */
 $THEME->name = 'ulms_university';
-$THEME->revision = 2026120301;
+$THEME->revision = 2026120402;
 $THEME->sheets = [];
 $THEME->editor_sheets = [];
 $THEME->editor_scss = ['editor'];

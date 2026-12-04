@@ -6394,6 +6394,23 @@ body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card.is-empty::after {
 body.has-ulms-cookie-banner #page {
     padding-bottom: var(--ulms-cookie-reserve, 0px);
 }
+/* §3 corrective: on the authentication shell, #page is a grid item that is
+   STRETCHED to the full viewport height with box-sizing: border-box, so a
+   padding-bottom is absorbed inside the already-full box and reserves NO
+   scrollable space — the consent panel could therefore still sit over the last
+   control. Emit a real block spacer instead: it contributes to the page's
+   intrinsic height, which grows the shell's own scroll container by exactly the
+   panel height. On standard layouts #page is a normal document block, so the
+   padding rule above continues to apply there. */
+body.has-ulms-cookie-banner #page.ulms-auth-shell__page {
+    padding-bottom: 0;
+}
+body.has-ulms-cookie-banner #page.ulms-auth-shell__page::after {
+    content: '';
+    display: block;
+    flex: 0 0 auto;
+    height: var(--ulms-cookie-reserve, 0px);
+}
 /* Never obstruct an open Moodle modal / dialogue (spec §3, §13). While the
    panel is suppressed there is nothing to accommodate, so release the reserve. */
 body:has(.modal.show) #ulms-cookie-banner,
@@ -6403,6 +6420,10 @@ body:has(.moodle-dialogue-base:not(.moodle-dialogue-hidden)) #ulms-cookie-banner
 body:has(.modal.show) #page,
 body:has(.moodle-dialogue-base:not(.moodle-dialogue-hidden)) #page {
     padding-bottom: 0;
+}
+body:has(.modal.show) #page.ulms-auth-shell__page::after,
+body:has(.moodle-dialogue-base:not(.moodle-dialogue-hidden)) #page.ulms-auth-shell__page::after {
+    height: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
     #ulms-cookie-banner { transition: transform 0.18s ease, opacity 0.18s ease; }

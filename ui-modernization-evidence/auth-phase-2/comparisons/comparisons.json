@@ -1,0 +1,90 @@
+{
+  "generated": "2026-12-04T10:15:21.677Z",
+  "browser": "Chrome/158.0.8127.108",
+  "boards": [
+    {
+      "surface": "sign-in",
+      "label": "Unified sign-in / portal selection",
+      "viewport": "desktop",
+      "width": 1440,
+      "file": "comparisons/compare-sign-in-desktop.png"
+    },
+    {
+      "surface": "sign-in",
+      "label": "Unified sign-in / portal selection",
+      "viewport": "mobile",
+      "width": 390,
+      "file": "comparisons/compare-sign-in-mobile.png"
+    },
+    {
+      "surface": "student-login",
+      "label": "Student portal login",
+      "viewport": "desktop",
+      "width": 1440,
+      "file": "comparisons/compare-student-login-desktop.png"
+    },
+    {
+      "surface": "student-login",
+      "label": "Student portal login",
+      "viewport": "mobile",
+      "width": 390,
+      "file": "comparisons/compare-student-login-mobile.png"
+    },
+    {
+      "surface": "lecturer-login",
+      "label": "Lecturer portal login",
+      "viewport": "desktop",
+      "width": 1440,
+      "file": "comparisons/compare-lecturer-login-desktop.png"
+    },
+    {
+      "surface": "lecturer-login",
+      "label": "Lecturer portal login",
+      "viewport": "mobile",
+      "width": 390,
+      "file": "comparisons/compare-lecturer-login-mobile.png"
+    },
+    {
+      "surface": "management-login",
+      "label": "Administrator portal login",
+      "viewport": "desktop",
+      "width": 1440,
+      "file": "comparisons/compare-management-login-desktop.png"
+    },
+    {
+      "surface": "management-login",
+      "label": "Administrator portal login",
+      "viewport": "mobile",
+      "width": 390,
+      "file": "comparisons/compare-management-login-mobile.png"
+    },
+    {
+      "surface": "super-admin-login",
+      "label": "Super-administrator portal login",
+      "viewport": "desktop",
+      "width": 1440,
+      "file": "comparisons/compare-super-admin-login-desktop.png"
+    },
+    {
+      "surface": "super-admin-login",
+      "label": "Super-administrator portal login",
+      "viewport": "mobile",
+      "width": 390,
+      "file": "comparisons/compare-super-admin-login-mobile.png"
+    },
+    {
+      "surface": "password-reset",
+      "label": "Password recovery / reset request",
+      "viewport": "desktop",
+      "width": 1440,
+      "file": "comparisons/compare-password-reset-desktop.png"
+    },
+    {
+      "surface": "password-reset",
+      "label": "Password recovery / reset request",
+      "viewport": "mobile",
+      "width": 390,
+      "file": "comparisons/compare-password-reset-mobile.png"
+    }
+  ]
+}
