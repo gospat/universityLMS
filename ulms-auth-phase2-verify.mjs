@@ -19,8 +19,10 @@
 // than by weakening the header. The CSP is recorded verbatim per document.
 //
 // Security stance: every capture runs in its OWN isolated browser context
-// (own cookie jar). No real credentials, session tokens or personal data are
-// recorded. The probe reads only non-sensitive DOM metadata / computed style.
+// (own cookie jar). No real credentials or personal data are recorded, and any
+// session-key value captured in a network-log request URL (e.g.
+// `.../lib/ajax/service.php?sesskey=<key>&...`) is redacted before the results
+// are written. The probe reads only non-sensitive DOM metadata / computed style.
 // The invalid-credential and rate-limit surfaces deliberately use throw-away
 // usernames that match no account.
 //
@@ -1024,9 +1026,13 @@ async function runJsErrorAnalysis() {
     }
     report.assertions = { total, failed, failedLists };
 
+    // Redact any session-key values captured in network-log request URLs so the
+    // raw results never ship a session token.
+    const serialized = JSON.stringify(report, null, 2)
+        .replace(/sesskey=[^&"']+/g, 'sesskey=REDACTED');
     fs.writeFileSync(
         path.join(OUT, '..', 'phase2-verify-results.json'),
-        JSON.stringify(report, null, 2),
+        serialized,
     );
     const totalCaptures = ENGINES.reduce((n, e) => n + ((report.engines[e].captures || []).length), 0);
     process.stdout.write(`\nDONE. captures=${totalCaptures} assertions=${total} failed=${failed}\n`);

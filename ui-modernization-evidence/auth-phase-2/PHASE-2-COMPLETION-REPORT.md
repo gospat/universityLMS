@@ -324,7 +324,8 @@ auth-phase-2/
   CHECKSUMS-SHA256.txt                  SHA-256 of every packaged file
   index.html                            grouped visual gallery + verification tables
   phase2-verify-results.json            raw harness output
-  screenshots/<engine>/<width>/<surface>.png            216 PNG
+  screenshots/<engine>/<width>/<surface>.png            279 PNG
+                                        (216 manifest-referenced surfaces + rate-limit, + 63 cookie-flow shots)
   comparisons/compare-<surface>-<view>.png              12 approval boards
   comparisons/comparisons.json          board index
 
@@ -337,6 +338,11 @@ harness (repo root):
 
 PNG evidence is deliberately excluded from the Git tree (`ui-modernization-evidence/.gitignore`: `**/*.png`)
 and ships only inside the delivered ZIP artifact, so no large binaries are committed.
+
+The raw harness output (`phase2-verify-results.json`) is sanitised: any session-key value captured in a
+network-log request URL is redacted to `sesskey=REDACTED` (local anonymous-session values only; no credential
+is ever recorded). The same redaction is applied by `ulms-auth-phase2-verify.mjs` before the results file is
+written, so the pack never ships a session token.
 
 The approved design basis for the comparison boards is the Phase 1 prototype pack
 (`ui-modernization-evidence/auth-design-review/`, Option A split-screen + Option C portal grid). Option D is
