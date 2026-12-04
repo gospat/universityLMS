@@ -6441,7 +6441,13 @@ body:has(.moodle-dialogue-base:not(.moodle-dialogue-hidden)) #page.ulms-auth-she
         width: calc(100% - 24px);
         max-width: calc(100% - 24px);
         max-height: 80vh;
-        padding: 16px;
+        /* §3 corrective pass: compact mobile consent. Tighten the panel so it
+           occupies as little of the viewport as possible while all three consent
+           controls remain equally present and reachable. */
+        padding: 12px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        line-height: 1.45;
     }
 }
 .ulms-banner-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
@@ -6518,6 +6524,27 @@ body:has(.moodle-dialogue-base:not(.moodle-dialogue-hidden)) #page.ulms-auth-she
 }
 .ulms-banner-actions button.ulms-banner-preferences { background: transparent; color: #0f4c81; border: 1px solid #cbd5e1; }
 .ulms-banner-actions button.ulms-banner-preferences-close { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
+
+/* §3 corrective pass: compact mobile consent presentation. On small screens the
+   initial notice is shortened and the three consent controls are kept on one
+   compact row, so the fixed panel covers substantially less of the
+   authentication content on first visit. All three choices remain present,
+   equally reachable and keyboard operable; consent semantics are unchanged and
+   nothing is hidden behind an extra step. */
+.ulms-cc-notice__notice--compact { display: none; }
+@media (max-width: 767.98px) {
+    #ulms-cookie-banner .ulms-cc-notice__notice--full { display: none; }
+    #ulms-cookie-banner .ulms-cc-notice__notice--compact { display: inline; }
+    #ulms-cookie-banner .ulms-cc-notice__actions { margin-top: 10px; gap: 8px; flex-wrap: nowrap; }
+    #ulms-cookie-banner .ulms-cc-notice__actions button {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 38px;
+        padding: 6px 8px;
+        font-size: 12.5px;
+        line-height: 1.15;
+    }
+}
 
 /* ====================================================================
    Stat Card Grid Responsive Tiers (UIUX P0-5) — tiers unified with

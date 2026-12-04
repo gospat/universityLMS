@@ -18,7 +18,7 @@ defined('MOODLE_INTERNAL') || die();
 
 /** @var stdClass $plugin */
 $plugin->component = 'theme_ulms_university';
-$plugin->version = 2026120400;
+$plugin->version = 2026120401;
 $plugin->requires = 2024042200;
 $plugin->maturity = MATURITY_ALPHA;
 $plugin->release = '0.1.0';

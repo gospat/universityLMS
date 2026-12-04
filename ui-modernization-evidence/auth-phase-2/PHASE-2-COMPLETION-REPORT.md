@@ -6,13 +6,15 @@
 (Option A institutional split-screen + Option B concise headings / form discipline + Option C branding and portal selection).
 **Branch:** `feature/ulms-auth-experience-redesign`
 **Branch base / production commit incorporated:** `62836d86a5363ffb72dbf4ac46ed6dae5bb531d7`
-**Report status:** CORRECTED SUBMISSION — FOR INDEPENDENT REVIEW — **not merged into `main`, not deployed. Stopped at the approval gate.**
-**Deliverable:** `BELLSTECH-LMS-AUTHENTICATION-PHASE-2-CORRECTED-VERIFICATION.zip`
+**Report status:** FINAL ACCEPTANCE SUBMISSION — FOR INDEPENDENT REVIEW — **not merged into `main`, not deployed. Stopped at the approval gate.**
+**Deliverable:** `BELLSTECH-LMS-AUTHENTICATION-PHASE-2-FINAL-ACCEPTANCE-VERIFICATION.zip`
 
 This report records what was delivered against §1–§9, the verification evidence produced for §10,
 and — as the brief requires — **every limitation, unresolved issue and deviation from the approved design.**
-This revision is the response to the independent review's *"Mandatory Corrections Before Approval"* brief;
-the corrected change set and the artifacts added for it are listed in §1 (Corrective-pass change set) and §2.
+This revision responds to the independent review's conditional approval (the *"Phase 2 Independent Review
+Decision"*): its four final acceptance requirements are addressed by the "Mobile consent compact pass" in §1,
+the Safari manual-verification guide (§5 limitation 6) and the scope-control note (§6). The earlier
+*"Mandatory Corrections Before Approval"* change set is retained in §1.
 
 ---
 
@@ -23,7 +25,7 @@ the corrected change set and the artifacts added for it are listed in §1 (Corre
 | §2 | Institutional branding, **one** authentic crest | Single crest lockup in the shared brand panel; per-page `crest_count = 1` verified on every shell surface (never duplicated). No invented or stock institutional assets were introduced. |
 | §3 | Unified sign-in with a **balanced 2×2 portal grid** | `/sign-in/` renders exactly four portal tiles (student / lecturer / admin / super-admin) in a responsive grid — 2 columns on desktop, compact single column on mobile. One interactive element per tile, no nested interactive controls. |
 | §4 | Consistent shared auth forms | Shared role-login form contract (sesskey, login token, `require_sesskey()`, autocomplete attributes, `id="ulms-role-login-submit"`, password visibility toggle, `aria-controls`). |
-| §5 | **High-priority cookie / privacy experience** | Cookie banner + preferences reworked for mobile so it no longer obstructs content; preferences reachable with equal prominence (Accept / Reject / Preferences); Escape-key and focus behaviour preserved. A real horizontal-overflow defect in the legal cookie-inventory table at ≤390 px was found and fixed. |
+| §5 | **High-priority cookie / privacy experience** | Cookie banner + preferences reworked for mobile so it no longer obstructs content; preferences reachable with equal prominence (Accept / Reject / Preferences); Escape-key and focus behaviour preserved. A real horizontal-overflow defect in the legal cookie-inventory table at ≤390 px was found and fixed. A further **compact mobile consent pass** (independent-review acceptance requirement #1) shortened the notice and kept the three consent controls on one compact row, reducing the at-rest geometric overlap of the first portal tile (`banner_obscures_tile`) from **8 to 6** of the 21 browser/viewport rows; the residual two shortest viewports are physically unavoidable with any bottom-docked panel (see §5 limitation 3). |
 | §6 | Password recovery + activation | `/reset-password/` and `/sign-in/activate/` now render inside the shared auth shell (consistent heading, spacing, footer). |
 | §7 | Maintenance + HTTP 429 + auth status | Branded maintenance layout (`layout/maintenance.php`) + template (`templates/maintenance.mustache`). Standalone branded HTTP 429 page with institutional crest, `Support Reference`, and `Retry-After`, which renders correctly even when the normal page pipeline is unavailable. Other status surfaces (404 / 403 / session-expired) are reported for separate approval — see §6 of this report. |
 | §8 | Shared component architecture | Auth shell, brand panel, portal grid, form fields, password field and footer are shared helpers, so the surfaces cannot drift apart. |
@@ -78,6 +80,31 @@ No authentication, CSRF, session, Redis rate-limiting, permission or security-he
 and the consent model is unchanged. After `php admin/tool/phpunit/cli/init.php` and a full cache purge, the
 served theme CSS (`/theme/styles.php/ulms_university/1796370293_1796367008/all`, HTTP 200 `text/css`,
 1,146,785 bytes) carries the auth rules and the new spacer rule.
+
+### Mobile consent compact pass (independent-review acceptance requirement #1)
+
+The independent review accepted the corrected shell/branding/portal grid/forms/layouts/language fixes and
+granted conditional approval, subject to a compact mobile consent presentation that minimises initial
+obstruction **without** hiding consent choices or gating the authentication controls behind acceptance.
+
+The consent panel was made compact on small viewports. No consent choice was removed, renamed, hidden
+behind an extra step, or made less reachable; the consent model (cookie contract, persistence, Escape
+semantics, opt-in defaults) is unchanged.
+
+| File | Change |
+|---|---|
+| `local/ulms_privacy/lib.php` | The single notice sentence is now emitted as two variants inside the same `<p class="ulms-cc-notice__text">`: a **full** sentence (`--full`) shown on larger screens and a **shortened** sentence (`--compact`) shown on small screens. Both variants keep the Cookie Policy link; all three consent controls (`#ulms-cc-acceptall`, `#ulms-cc-reject`, `#ulms-cc-preferences`) are unchanged. |
+| `theme/ulms_university/scss/preset/default.scss` | The `≤767.98px` tier of `#ulms-cookie-banner` now uses tighter padding/radius/type, and the three consent controls are held on one compact row (`flex-wrap: nowrap`, `flex: 1 1 0`, `min-height: 38px`). The centring contract pinned by `cookie_consent_test.php` (`left: 50%`, `transform: translateX(-50%)`, `width: calc(100% - 32px)`, `max-width: calc(100% - 24px)`) is preserved. |
+| `local/ulms_privacy/version.php` | `2026100100` → `2026120400` (forward-only). |
+| `theme/ulms_university/version.php` | `2026120400` → `2026120401` (forward-only). |
+| `theme/ulms_university/config.php` | `$THEME->revision` `2026120402` → `2026120403` (forces theme CSS cache regeneration). |
+
+Measured effect (`banner_obscures_tile` in `cookie-regression.csv`): **8 → 6** of the 21 browser/viewport
+rows. The 390 px row is cleared on all three engines. Panel height fell from 285→150 px (320×568),
+231→135 px (360×568) and 209→116 px (390×844). The residual six rows are 320×568 and 360×568 on all three
+engines, where the first portal tile already extends below the fold; see §5 limitation 3. All 21 rows keep
+`first_visit_banner`, `accept_ok`, `reject_ok`, `preferences_ok`, persistence and underlying-control
+visibility green, `portal_tile_visible = yes`, and every capture remains PASS (assertions 2999 / failed 0).
 
 ---
 
@@ -188,6 +215,18 @@ gained a guard against re-injecting duplicate structural ids.
    360×568, 320×568) now report `overlapRevealed = false`, and `cookieNotObscuringPrimaryAction` is asserted
    on every engine/viewport.
 
+   **Compact mobile consent pass (review acceptance requirement #1).** The at-rest geometric signal
+   `banner_obscures_tile` (intersection of the fixed panel with the first portal tile, sampled on first
+   visit on `/sign-in/`) stood at **8 of 21** rows. The panel is now compact on small viewports (shortened
+   notice + the three consent controls on one row; see §1 "Mobile consent compact pass"), which reduces the
+   signal to **6 of 21**: the 390 px row is cleared on all three engines; only 320×568 and 360×568 remain, on
+   all three engines. Those two are **physically unavoidable for any bottom-docked panel**: at 320×568 and
+   360×568 the first portal tile already extends below the fold (its lower edge is at 728 px and 634 px
+   respectively, against a 568 px viewport), so the tile spans the entire lower region of the viewport and
+   any panel anchored to the bottom edge intersects it regardless of height. No consent choice is hidden and
+   the authentication controls are never gated behind acceptance; the tile remains reachable after scrolling
+   (`overlapRevealed = false`, `cookieNotObscuringPrimaryAction` asserted everywhere).
+
 ---
 
 ## 5. Limitations, unresolved issues and deviations
@@ -222,11 +261,13 @@ Recorded as required by the brief.
    The harness now timestamps every page error and records an explicit navigate-away marker for the race and
    teardown scenarios, then classifies each error against **(a)** an aborted/abandoned module request naming
    the same module and **(b)** a temporal correlation with the deliberate navigate-away — corroborated by a
-   CONTROL run that loads the same module successfully. Result on the corrected run: Chromium 0 errors;
-   Firefox 1 (`core/first`, matched an aborted request with `controlModuleLoadable = true`); WebKit 2
-   (`core/first` and `jqueryprivate`, both matched aborted requests). **Unexplained = 0 on all three
-   engines.** Full per-error evidence is in `js-error-analysis.csv`. No error was declared benign without the
-   diagnostics above.
+   CONTROL run that loads the same module successfully. Result on the current run: Chromium 0 errors;
+   Firefox 4 (`core/first` ×2, `jqueryprivate` ×2 — each matched an aborted/abandoned module request with a
+   control run proving loadability); WebKit 2 (`core/first` and `jqueryprivate`, both matched aborted
+   requests). **Unexplained = 0 on all three engines.** The per-engine count varies run-to-run (these are
+   navigation-teardown races, sensitive to timing); the invariant that matters — every entry matched an
+   aborted module request and a deliberate navigate-away, with unexplained = 0 — holds. Full per-error
+   evidence is in `js-error-analysis.csv`. No error was declared benign without the diagnostics above.
 
 6. **WebKit keyboard-focus row is a headless-engine limitation, not a consent-UI defect.**
    `cookie-regression.csv` records `keyboard_reached_banner = true` (tab 9/10) on Chromium and Firefox but
@@ -235,7 +276,9 @@ Recorded as required by the brief.
    14 presses — whereas Chromium traverses the portal tiles, footer links and then the consent controls
    (`#ulms-cc-acceptall` at tab 9, followed by `#ulms-cc-reject` and `#ulms-cc-preferences`). The consent
    panel is plain `<button>` markup and is reached on every engine that performs Tab traversal; no
-   consent-model change was made.
+   consent-model change was made. To close this limitation out (review acceptance requirement #2),
+   `SAFARI-MANUAL-VERIFICATION.md` provides access to the corrected development environment plus a full
+   `Tab` / `Shift+Tab` / `Enter` / `Space` / `Escape` checklist for manual verification in **actual Safari**.
 
 7. **2 pre-existing risky tests in `local_ulms_academics`.** Unrelated to this change set; disclosed in §3.
 
@@ -257,6 +300,10 @@ From `ROUTING-AND-STATUS-PAGES-RECOMMENDATION.md`:
 - 4.3 Session-expired explanation (must not weaken session handling).
 - 4.4 HTTP security headers on legal pages (changes an HTTP security control).
 
+Per the independent review's scope-control requirement, none of the above was reopened or redesigned in this
+pass; the accepted shell, branding, portal grid and forms were left untouched, and the compact mobile consent
+change is confined to the cookie-consent panel.
+
 ---
 
 ## 7. Evidence-pack contents
@@ -264,6 +311,7 @@ From `ROUTING-AND-STATUS-PAGES-RECOMMENDATION.md`:
 ```
 auth-phase-2/
   PHASE-2-COMPLETION-REPORT.md          this report
+  SAFARI-MANUAL-VERIFICATION.md         Safari manual keyboard-verification guide + dev-environment access
   ROUTING-AND-STATUS-PAGES-RECOMMENDATION.md   §7 / §5 approval report
   SCREENSHOT-MANIFEST.csv               216 rows × 28 cols (surface, engine, viewport, status, CSP,
                                         h1, crest, tiles, duplicate ids, overflow, grid/brand/card/
@@ -299,15 +347,15 @@ against the prototype(s) it was approved from, annotated accordingly.
 
 ## 8. Approval gate
 
-Phase 2 implementation and evidence are complete and green after the corrective pass:
-`assertions total = 2913, failed = 0`; `unexplained JS errors = 0`; unresolved language tokens `= 0`;
-all 216 captures `PASS` (the 6 rate-limit rows are additionally asserted on HTTP 429 + `Retry-After` + CSP
-integrity and all triggered). Per the brief:
+Phase 2 implementation and evidence are complete and green after the corrective pass and the final-acceptance
+pass (compact mobile consent): `assertions total = 2999, failed = 0`; `unexplained JS errors = 0`; unresolved
+language tokens `= 0`; all 216 captures `PASS` (the 6 rate-limit rows are additionally asserted on HTTP 429 +
+`Retry-After` + CSP integrity and all triggered). Per the brief:
 
 > "Push the completed feature branch for independent review, but do not merge into `main` or deploy to production."
 > "Stop at the final approval gate."
 
-The correction commit is pushed to `feature/ulms-auth-experience-redesign`; the CI workflow
-(`.github/workflows/ulms-ci.yml`, Moodle 4.5 / PHP 8.3 / MySQL 8, `phpunit-required` merge gate) runs on the
-push. **No merge and no deployment has been performed.** Awaiting independent review and approval before any
-further action.
+The corrected change set and the final-acceptance pass are pushed to
+`feature/ulms-auth-experience-redesign`; the CI workflow (`.github/workflows/ulms-ci.yml`, Moodle 4.5 /
+PHP 8.3 / MySQL 8, `phpunit-required` merge gate) runs on the push. **No merge and no deployment has been
+performed.** Awaiting independent review and explicit final approval before any further action.

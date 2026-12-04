@@ -85,7 +85,7 @@ function local_ulms_privacy_extend_navigation(?global_navigation $_navigation = 
         $bannerhtml = <<<BANNERHTML
 <div id="ulms-cookie-banner" role="region" aria-label="Cookie consent" aria-live="polite"{$bannerdisplay}>
   <div class="ulms-cc-notice">
-    <p class="ulms-cc-notice__text">We use strictly necessary cookies to run the ULMS. With your consent we also use analytics and marketing cookies. <a class="ulms-cc-notice__policy" href="{$policytarget}">Read the Cookie Policy</a></p>
+    <p class="ulms-cc-notice__text"><span class="ulms-cc-notice__notice--full">We use strictly necessary cookies to run the ULMS. With your consent we also use analytics and marketing cookies. <a class="ulms-cc-notice__policy" href="{$policytarget}">Read the Cookie Policy</a></span><span class="ulms-cc-notice__notice--compact">We use cookies to run the ULMS and, with your consent, for analytics and marketing. <a class="ulms-cc-notice__policy" href="{$policytarget}">Cookie Policy</a></span></p>
     <div class="ulms-banner-actions ulms-cc-notice__actions">
       <button id="ulms-cc-acceptall" type="button" class="ulms-banner-accept-all">Accept all</button>
       <button id="ulms-cc-reject" type="button" class="ulms-banner-reject-nonessential">Reject non-essential</button>
