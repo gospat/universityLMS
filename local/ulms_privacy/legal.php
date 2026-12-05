@@ -204,6 +204,7 @@ $sections = [
         'Cookie categories (3-category consent model)' => "
             <p>We offer a granular consent model with three distinct categories. You may change your preferences at any time using the <strong>Cookie preferences</strong> control in the footer, or directly below. Category preferences are stored in your browser for a maximum of 180 days.</p>
             <p><button type=\"button\" class=\"ulms-cc-reopen\" data-ulms-cc-reopen=\"true\">Open cookie preferences</button></p>
+            <div class=\"ulms-legal-table-wrap\">
             <table class=\"ulms-legal-table\">
                 <caption style=\"position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;\">Cookie categories — three-category consent model</caption>
                 <thead><tr><th scope=\"col\">Category</th><th scope=\"col\">Always active</th><th scope=\"col\">Description</th></tr></thead>
@@ -225,10 +226,12 @@ $sections = [
                     </tr>
                 </tbody>
             </table>
+            </div>
             <p><strong>Reject-all / strict-only behaviour:</strong> If you click \"Reject all non-essential cookies\", only Strictly Necessary cookies are set. The banner will remember this preference and will not re-prompt for 180 days, or until you re-open your cookie preferences.</p>
         ",
         'Cookies we set' => "
             <p>The following cookies may be used on the Service:</p>
+            <div class=\"ulms-legal-table-wrap\">
             <table class=\"ulms-legal-table\">
                 <caption style=\"position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;\">Cookie inventory — names, providers, categories, purposes and retention</caption>
                 <thead><tr><th scope=\"col\">Cookie name</th><th scope=\"col\">Provider</th><th scope=\"col\">Category</th><th scope=\"col\">Purpose</th><th scope=\"col\">Retention</th></tr></thead>
@@ -243,6 +246,7 @@ $sections = [
                     <tr><td>_fbp</td><td>Meta Ads (if Marketing accepted)</td><td>Marketing</td><td>Delivery and conversion measurement of approved institutional advertising campaigns.</td><td>90 days</td></tr>
                 </tbody>
             </table>
+            </div>
         ",
         'Managing cookies' => "
             <p>You can control and delete cookies through your browser settings. Instructions are usually available in the browser's \"Help\", \"Tools\" or \"Edit Preferences\" menu. Please note that disabling cookies will reduce functionality (for example, login sessions may not persist between visits).</p>
@@ -321,7 +325,8 @@ echo <<<HTMLEOF
     li{margin:6px 0}
     blockquote{margin:12px 0;padding:14px 18px;background:#f1f5f9;border-left:4px solid {$brandprimary};border-radius:8px;color:#0f172a;font-size:14px}
     h2{font-size:19px;margin:28px 0 10px;color:#0f172a;padding-bottom:6px;border-bottom:1px solid #e2e8f0}
-    .ulms-legal-table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:14px}
+    .ulms-legal-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 20px}
+    .ulms-legal-table{width:100%;border-collapse:collapse;margin:0;font-size:14px}
     .ulms-legal-table th,.ulms-legal-table td{padding:10px 12px;border:1px solid #e2e8f0;text-align:left;vertical-align:top}
     .ulms-legal-table th{background:#f1f5f9;font-weight:600;color:#0f172a}
     .ulms-legal-table tr:nth-child(even) td{background:#f8fafc}

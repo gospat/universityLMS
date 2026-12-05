@@ -225,4 +225,35 @@ final class cookie_consent_test extends \advanced_testcase {
             'Strictly necessary cookies must be always on and non-interactive.'
         );
     }
+
+    /**
+     * The plugin must not inject duplicate structural DOM ids.
+     *
+     * #maincontent is emitted on every page by core_renderer::skip_link_target()
+     * and #region-main by every theme and Boost layout. Injecting anchors with
+     * those ids into additionalhtmltopofbody duplicated them site-wide (invalid
+     * HTML, WCAG 4.1.1) while still failing to reach the standalone legal page,
+     * which prints its own document and never prints additionalhtmltopofbody.
+     *
+     * @return void
+     */
+    public function test_plugin_does_not_inject_duplicate_structural_ids(): void {
+        $source = $this->get_lib_source();
+
+        $this->assertStringNotContainsString(
+            '<a id="maincontent"',
+            $source,
+            '#maincontent is already emitted by core on every page.'
+        );
+        $this->assertStringNotContainsString(
+            '<a id="region-main"',
+            $source,
+            '#region-main is already emitted by every theme/Boost layout.'
+        );
+        $this->assertStringNotContainsString(
+            'additionalhtmltopofbody = $anchoranchors',
+            $source,
+            'No structural id may be injected through additionalhtmltopofbody.'
+        );
+    }
 }

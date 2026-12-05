@@ -17,6 +17,10 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['pluginname'] = 'ULMS auth';
+$string['authfootercookie'] = 'Cookie policy';
+$string['authfooterhelp'] = 'Need help? Contact';
+$string['authfooterlinkslabel'] = 'Portal navigation';
+$string['authfooterprivacy'] = 'Privacy';
 $string['generalsettings'] = 'General settings';
 $string['generalsettingsdesc'] = 'Configure authentication-related options for ULMS.';
 $string['enablerolelanding'] = 'Enable role-based landing pages';
@@ -124,7 +128,9 @@ $string['passwordresettokenexpired'] = 'This password reset link has expired. Re
 $string['passwordresettokeninvalid'] = 'This password reset link is invalid or has already been used.';
 $string['passwordresettemporarilyunavailable'] = 'Password recovery is temporarily unavailable. Please try again later or contact {$a}.';
 $string['portalbacktolanding'] = 'Back to portal selection';
+$string['portalall'] = 'All portals';
 $string['portalcontinuecta'] = 'Open portal';
+$string['portaltilecta'] = 'Open portal';
 $string['portalhidepassword'] = 'Hide password';
 $string['portalloginactivationrequired'] = 'Your account requires activation. Please check your email for the activation link.';
 $string['portalpasswordhelp'] = 'Use your current institutional password. Passwords are case-sensitive.';
@@ -147,8 +153,8 @@ $string['portalloginhelpdesc'] = 'Use your verified username or email address, d
 $string['portalmatchedcta'] = 'Continue to {$a}';
 $string['portalrolemismatch'] = 'This sign-in page is for {$a->expected}. Your account belongs to {$a->actual}. Use the correct portal to continue.';
 $string['portalroutingdocdesc'] = 'Configuration reference for role-specific homepage links, portal login routes, and dashboard access control.';
-$string['portalusername'] = 'Username or email address';
-$string['portalusernamehelp'] = 'Enter the username or verified institutional email address linked to your account.';
+$string['portalusername'] = 'Username';
+$string['portalusernamehelp'] = 'Enter the username issued for your ULMS account.';
 $string['studentportalaudience'] = 'Students and learner accounts.';
 $string['studentportaldesc'] = 'Sign in to your learning dashboard, enrolled courses, assignment deadlines, and student-only academic calendar.';
 $string['studentportaleyebrow'] = 'Student access';

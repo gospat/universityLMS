@@ -291,133 +291,334 @@ body.theme-ulms-university .sr-only,
     font-size: 1rem;
 }
 
-.theme-ulms-university.ulms-role-login-page .login-wrapper {
-    justify-content: center;
-    padding: clamp(1.25rem, 3vw, 2.5rem);
+/* ============================================================
+   Option D — BELLSTECH Institutional Hybrid authentication shell.
+   The split-screen shell and brand panel are owned by the theme login
+   layout (theme_ulms_university/login); page controllers render only their
+   inner content, so the shell is never rendered twice.
+   ============================================================ */
+
+.ulms-auth-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: $ulms-color-bg;
 }
 
-.theme-ulms-university.ulms-role-login-page .login-container {
+.ulms-auth-shell__inner {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+    min-height: 0;
+}
+
+.ulms-auth-shell__page,
+.ulms-auth-shell__content,
+.ulms-auth-shell__mainbox,
+.ulms-auth-shell__main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.ulms-auth-shell__page {
+    min-height: 100%;
+    background: $ulms-color-bg;
+}
+
+.ulms-auth-shell__content,
+.ulms-auth-shell__mainbox,
+.ulms-auth-shell__main {
+    flex: 1 1 auto;
+}
+
+.ulms-auth-shell__main {
+    align-items: center;
+    justify-content: center;
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.ulms-auth-shell .login-wrapper {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+}
+
+.ulms-auth-shell .login-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
     width: 100%;
 }
 
-.theme-ulms-university .ulms-role-login {
-    display: grid;
-    grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
-    width: min(1180px, 100%);
-    margin: 0 auto;
-    align-items: start;
-    gap: 1.75rem;
+/* Institutional brand panel — one authentic crest + university name + designation. */
+.ulms-auth-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(2rem, 5vw, 4rem);
+    background: $ulms-color-navy;
+    color: #ffffff;
 }
-.theme-ulms-university .ulms-role-login > * {
+
+.ulms-auth-brand__lockup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.1rem;
+    max-width: 24rem;
+    text-align: center;
+}
+
+.ulms-auth-brand__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.ulms-auth-brand__crest {
+    width: clamp(88px, 9vw, 128px);
+    height: clamp(88px, 9vw, 128px);
+    object-fit: contain;
+}
+
+.ulms-auth-brand__name {
     margin: 0;
-    min-width: 0;
-}
-@media (max-width: 991.98px) {
-    .theme-ulms-university .ulms-role-login {
-        grid-template-columns: 1fr;
-        gap: 1.5rem;
-    }
-}
-
-.theme-ulms-university .ulms-role-login__hero {
-    position: static;
-    top: auto;
-    padding: clamp(1.35rem, 2vw, 1.8rem);
-    border: 1px solid rgba(15, 76, 129, 0.14);
-    /* Spec §4/§5: match the shared card-surface radius (12px) so the auth hero
-       and the panels beside it share one corner geometry. */
-    border-radius: var(--ulms-radius-card, 12px);
-    background: $ulms-panel-alt;
-    color: $ulms-text;
-}
-
-.theme-ulms-university .ulms-role-login__eyebrow {
-    margin: 0 0 0.5rem;
-    font-size: 0.78rem;
+    font-size: clamp(1.15rem, 1.6vw, 1.5rem);
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
     text-transform: uppercase;
-    color: $primary;
 }
 
-.theme-ulms-university .ulms-role-login__title {
+.ulms-auth-brand__designation {
     margin: 0;
-    @include ulms-fluid-font(1.4rem, 2rem);
-    font-weight: 800;
-    line-height: 1.15;
+    font-size: 0.86rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.74);
 }
 
-.theme-ulms-university .ulms-role-login__meta,
-.theme-ulms-university .ulms-role-login__note {
-    margin: 0.75rem 0 0;
-    color: $ulms-text-muted;
+/* Content surface shared by every authentication page. */
+.ulms-auth-card {
+    width: 100%;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border: 1px solid $ulms-color-border;
+    border-radius: $ulms-radius-lg;
+    background: $ulms-color-surface;
+}
+
+.ulms-auth-card--narrow {
+    max-width: 30rem;
+}
+
+.ulms-auth-card--wide {
+    max-width: 60rem;
+}
+
+.ulms-auth-card__header {
+    margin-bottom: 1.5rem;
+}
+
+.ulms-auth-card__title {
+    margin: 0;
+    @include ulms-fluid-font(1.5rem, 2rem);
+    font-weight: 800;
+    line-height: 1.16;
+    color: $ulms-color-text;
+}
+
+.ulms-auth-card__intro {
+    margin: 0.6rem 0 0;
+    color: $ulms-color-text-muted;
     line-height: 1.65;
     overflow-wrap: anywhere;
 }
 
-.theme-ulms-university .ulms-role-login__layout {
+/* Portal selection grid — balanced 2x2 on desktop, compact on mobile. */
+.ulms-portal-grid {
     display: grid;
-    grid-template-columns: minmax(0, 500px) minmax(260px, 340px);
-    align-items: start;
-    justify-content: start;
-    gap: 1.5rem;
-}
-.theme-ulms-university .ulms-role-login__layout > * {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
     margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ulms-portal-grid__item {
+    display: flex;
     min-width: 0;
 }
+
+.ulms-portal-tile {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-width: 0;
+    padding: 1.25rem;
+    border: 1px solid $ulms-color-border;
+    border-radius: $ulms-radius-md;
+    background: $ulms-panel-alt;
+    color: $ulms-color-text;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ulms-portal-tile:hover {
+    border-color: $ulms-color-action;
+    background: $ulms-color-surface;
+    box-shadow: 0 4px 16px rgba(18, 59, 96, 0.1);
+}
+
+.ulms-portal-tile:focus-visible {
+    border-color: $ulms-color-action;
+    outline: 3px solid rgba($ulms-color-action, 0.35);
+    outline-offset: 2px;
+}
+
+.ulms-portal-tile__icon {
+    display: inline-flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: $ulms-radius-sm;
+    background: $ulms-primary-soft;
+    color: $ulms-color-action;
+    font-size: 1.15rem;
+}
+
+.ulms-portal-tile__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+}
+
+.ulms-portal-tile__name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: $ulms-color-text;
+}
+
+.ulms-portal-tile__desc {
+    color: $ulms-color-text-muted;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.ulms-portal-tile__cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: auto;
+    padding-top: 0.35rem;
+    color: $ulms-color-action;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.ulms-portal-tile__cue .icon {
+    margin: 0;
+}
+
 @media (max-width: 767.98px) {
-    .theme-ulms-university .ulms-role-login__layout {
-        grid-template-columns: 1fr;
-        gap: 1.25rem;
+    .ulms-portal-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.65rem;
+    }
+
+    .ulms-portal-tile {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.9rem;
+        padding: 0.85rem 1rem;
+    }
+
+    .ulms-portal-tile__icon {
+        flex: 0 0 auto;
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .ulms-portal-tile__cue {
+        margin: 0 0 0 auto;
+        padding: 0;
     }
 }
 
-.theme-ulms-university .ulms-role-login__panel {
-    min-width: 0;
+/* Authentication footer — compact institutional support + privacy. */
+.ulms-auth-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem 0.75rem;
+    width: 100%;
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 0 0.5rem;
+    color: $ulms-color-text-muted;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    text-align: center;
 }
 
-.theme-ulms-university .ulms-role-login__section-title {
-    margin: 0.25rem 0 0;
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: $ulms-text;
+.ulms-auth-footer a {
+    color: $ulms-color-action;
+    font-weight: 600;
+    text-decoration: none;
 }
 
-.theme-ulms-university .ulms-role-login__form {
+.ulms-auth-footer a:hover,
+.ulms-auth-footer a:focus-visible {
+    text-decoration: underline;
+}
+
+.ulms-auth-footer__sep {
+    color: $ulms-color-border;
+}
+
+/* Shared form primitives (role login, recovery and activation). */
+.ulms-role-login__form {
     display: grid;
     gap: 1.1rem;
 }
 
-.theme-ulms-university .ulms-role-login__form .form-group {
+.ulms-role-login__form .form-group {
     margin: 0;
 }
 
-.theme-ulms-university .ulms-role-login__form .form-label {
+.ulms-role-login__form .form-label {
     display: block;
     margin-bottom: 0.4rem;
     font-weight: 600;
-    color: $ulms-text;
+    color: $ulms-color-text;
 }
 
-.theme-ulms-university .ulms-role-login__form .form-control {
+.ulms-role-login__form .form-control {
     width: 100%;
     min-height: 3.4rem;
     border: 1px solid $ulms-border-strong;
-    border-radius: 1rem;
+    border-radius: $ulms-radius-md;
     background-color: #ffffff;
     padding: 0.85rem 1rem;
 }
 
-.theme-ulms-university .ulms-role-login__password-wrap {
+.ulms-role-login__password-wrap {
     display: block;
 }
 
-.theme-ulms-university .ulms-role-login__password-wrap .form-control {
+.ulms-role-login__password-wrap .form-control {
     min-width: 0;
 }
 
-.theme-ulms-university .ulms-role-login__password-toggle {
+.ulms-role-login__password-toggle {
     position: absolute;
     top: 50%;
     right: 0.7rem;
@@ -425,39 +626,39 @@ body.theme-ulms-university .sr-only,
     transform: translateY(-50%);
 }
 
-.theme-ulms-university .ulms-role-login__password-toggle:hover,
-.theme-ulms-university .ulms-role-login__password-toggle:focus-visible {
+.ulms-role-login__password-toggle:hover,
+.ulms-role-login__password-toggle:focus-visible {
     transform: translateY(-50%);
 }
 
-.theme-ulms-university .ulms-role-login__form .btn {
+.ulms-role-login__form .btn {
     width: 100%;
     min-height: 3.5rem;
     justify-content: center;
 }
 
-.theme-ulms-university .ulms-role-login__field-help,
-.theme-ulms-university .ulms-role-login__field-error {
+.ulms-role-login__field-help,
+.ulms-role-login__field-error {
     margin: 0.45rem 0 0;
     font-size: 0.88rem;
     line-height: 1.5;
 }
 
-.theme-ulms-university .ulms-role-login__field-help {
-    color: $ulms-text-muted;
+.ulms-role-login__field-help {
+    color: $ulms-color-text-muted;
 }
 
-.theme-ulms-university .ulms-role-login__field-error {
-    color: #b42318;
+.ulms-role-login__field-error {
+    color: $ulms-color-error;
     font-weight: 600;
 }
 
-.theme-ulms-university .ulms-role-login__remember {
+.ulms-role-login__remember {
     display: grid;
     gap: 0.35rem;
 }
 
-.theme-ulms-university .ulms-role-login__remember .form-check {
+.ulms-role-login__remember .form-check {
     display: flex;
     align-items: center;
     gap: 0.65rem;
@@ -465,33 +666,41 @@ body.theme-ulms-university .sr-only,
     margin: 0;
 }
 
-.theme-ulms-university .ulms-role-login__remember .form-check-input {
+.ulms-role-login__remember .form-check-input {
     position: static;
     margin: 0;
     width: 1rem;
     height: 1rem;
 }
 
-.theme-ulms-university .ulms-role-login__remember .form-check label {
+.ulms-role-login__remember .form-check label {
     margin: 0;
     font-weight: 600;
-    color: $ulms-text;
+    color: $ulms-color-text;
 }
 
-.theme-ulms-university .ulms-role-login__actions {
+.ulms-role-login__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 0.75rem 1rem;
     align-items: center;
-    margin-top: 1rem;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid $ulms-color-border;
 }
 
-.theme-ulms-university .ulms-role-login__secondary-link {
-    color: $primary;
+.ulms-role-login__secondary-link {
+    color: $ulms-color-action;
     font-weight: 600;
+    text-decoration: none;
 }
 
-.theme-ulms-university .ulms-password-reset__honeypot {
+.ulms-role-login__secondary-link:hover,
+.ulms-role-login__secondary-link:focus-visible {
+    text-decoration: underline;
+}
+
+.ulms-password-reset__honeypot {
     position: absolute;
     left: -10000px;
     width: 1px;
@@ -499,70 +708,106 @@ body.theme-ulms-university .sr-only,
     overflow: hidden;
 }
 
-.theme-ulms-university .ulms-role-login__alternates {
-    display: grid;
-    gap: 1rem;
+/* Mobile: the large brand panel collapses into a compact institutional header. */
+@media (max-width: 991.98px) {
+    .ulms-auth-shell__inner {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ulms-auth-brand {
+        justify-content: flex-start;
+        padding: 1.15rem 1.5rem;
+    }
+
+    .ulms-auth-brand__lockup {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.85rem;
+        max-width: none;
+        text-align: left;
+    }
+
+    .ulms-auth-brand__crest {
+        width: 46px;
+        height: 46px;
+    }
+
+    .ulms-auth-brand__name {
+        font-size: 1rem;
+        letter-spacing: 0.05em;
+    }
+
+    .ulms-auth-brand__designation {
+        font-size: 0.7rem;
+        letter-spacing: 0.14em;
+    }
 }
 
-.theme-ulms-university .ulms-role-login__info-list {
-    margin: 1rem 0 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 0.65rem;
+/* ============================================================
+   Spec §7 — branded maintenance layout.
+   Owned by theme_ulms_university/maintenance. The card is self-contained so
+   the page still reads correctly while the site is in maintenance mode or
+   mid-upgrade, when the standard navigation is unavailable.
+   ============================================================ */
+
+.ulms-maintenance {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: $ulms-color-bg;
 }
 
-.theme-ulms-university .ulms-role-login__info-item {
-    position: relative;
-    padding-left: 1.15rem;
-    color: $ulms-text-muted;
-    line-height: 1.55;
+.ulms-maintenance__page {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1rem;
 }
 
-.theme-ulms-university .ulms-role-login__info-item::before {
-    content: "";
-    position: absolute;
-    top: 0.6rem;
-    left: 0;
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 999px;
-    background: $primary;
+.ulms-maintenance__card {
+    width: 100%;
+    max-width: 36rem;
+    padding: 2rem 1.75rem;
+    border: 1px solid $ulms-color-border;
+    border-radius: $ulms-radius-lg;
+    background: $ulms-color-surface;
+    text-align: center;
 }
 
-.theme-ulms-university .ulms-role-login__alternate-card {
-    padding: 1rem 1rem 1.1rem;
-    border: 1px solid $ulms-border;
-    /* Spec §4/§5: alternate portal cards are card surfaces and share the
-       canonical card radius (12px) rather than the legacy 16px alias. */
-    border-radius: var(--ulms-radius-card, 12px);
-    background: $ulms-panel-alt;
+.ulms-maintenance__crest {
+    display: block;
+    width: 4.5rem;
+    height: 4.5rem;
+    margin: 0 auto 0.75rem;
+    border-radius: 50%;
+    object-fit: cover;
 }
 
-.theme-ulms-university .ulms-role-login__alternate-eyebrow {
-    margin: 0 0 0.45rem;
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: $ulms-text-muted;
-}
-
-.theme-ulms-university .ulms-role-login__alternate-title {
+.ulms-maintenance__name {
     margin: 0;
+    color: $ulms-color-navy;
     font-size: 1rem;
     font-weight: 700;
 }
 
-.theme-ulms-university .ulms-role-login__alternate-meta {
-    margin: 0.55rem 0 0.9rem;
-    color: $ulms-text-muted;
-    line-height: 1.55;
-    overflow-wrap: anywhere;
+.ulms-maintenance__designation {
+    margin: 0.15rem 0 1.15rem;
+    color: $ulms-color-text-muted;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
 }
 
-.theme-ulms-university .ulms-role-login__alternate-card .btn {
-    min-width: 8.5rem;
+.ulms-maintenance__title {
+    margin: 0 0 0.75rem;
+    color: $ulms-color-text;
+    font-size: $ulms-type-section;
+}
+
+.ulms-maintenance__content {
+    color: $ulms-color-text-muted;
+    font-size: $ulms-type-body;
 }
 
 .theme-ulms-university .ulms-brand-banner {
@@ -1133,22 +1378,6 @@ body.theme-ulms-university {
 }
 @media (max-width: 767.98px) {
     .theme-ulms-university .ulms-brand-banner__seal { width: 68px; height: 68px; }
-}
-/* Login page brand seal (boost login layout) */
-.ulms-login-brand__seal {
-    width: 120px;
-    height: 120px;
-    object-fit: cover;
-    object-position: 50% 38%;
-    border-radius: 50%;
-    background: transparent;
-    box-shadow: 0 0 0 2px rgba(15, 61, 103, 0.12), 0 4px 16px rgba(15, 61, 103, 0.18);
-}
-@media (min-width: 768px) and (max-width: 1199.98px) {
-    .ulms-login-brand__seal { width: 96px; height: 96px; }
-}
-@media (max-width: 767.98px) {
-    .ulms-login-brand__seal { width: 80px; height: 80px; }
 }
 
 
@@ -6165,6 +6394,23 @@ body.theme-ulms-university.ulms-dashboard-shell .ulms-qa-card.is-empty::after {
 body.has-ulms-cookie-banner #page {
     padding-bottom: var(--ulms-cookie-reserve, 0px);
 }
+/* §3 corrective: on the authentication shell, #page is a grid item that is
+   STRETCHED to the full viewport height with box-sizing: border-box, so a
+   padding-bottom is absorbed inside the already-full box and reserves NO
+   scrollable space — the consent panel could therefore still sit over the last
+   control. Emit a real block spacer instead: it contributes to the page's
+   intrinsic height, which grows the shell's own scroll container by exactly the
+   panel height. On standard layouts #page is a normal document block, so the
+   padding rule above continues to apply there. */
+body.has-ulms-cookie-banner #page.ulms-auth-shell__page {
+    padding-bottom: 0;
+}
+body.has-ulms-cookie-banner #page.ulms-auth-shell__page::after {
+    content: '';
+    display: block;
+    flex: 0 0 auto;
+    height: var(--ulms-cookie-reserve, 0px);
+}
 /* Never obstruct an open Moodle modal / dialogue (spec §3, §13). While the
    panel is suppressed there is nothing to accommodate, so release the reserve. */
 body:has(.modal.show) #ulms-cookie-banner,
@@ -6174,6 +6420,10 @@ body:has(.moodle-dialogue-base:not(.moodle-dialogue-hidden)) #ulms-cookie-banner
 body:has(.modal.show) #page,
 body:has(.moodle-dialogue-base:not(.moodle-dialogue-hidden)) #page {
     padding-bottom: 0;
+}
+body:has(.modal.show) #page.ulms-auth-shell__page::after,
+body:has(.moodle-dialogue-base:not(.moodle-dialogue-hidden)) #page.ulms-auth-shell__page::after {
+    height: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
     #ulms-cookie-banner { transition: transform 0.18s ease, opacity 0.18s ease; }
@@ -6191,7 +6441,13 @@ body:has(.moodle-dialogue-base:not(.moodle-dialogue-hidden)) #page {
         width: calc(100% - 24px);
         max-width: calc(100% - 24px);
         max-height: 80vh;
-        padding: 16px;
+        /* §3 corrective pass: compact mobile consent. Tighten the panel so it
+           occupies as little of the viewport as possible while all three consent
+           controls remain equally present and reachable. */
+        padding: 12px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        line-height: 1.45;
     }
 }
 .ulms-banner-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
@@ -6226,6 +6482,69 @@ body:has(.moodle-dialogue-base:not(.moodle-dialogue-hidden)) #page {
 .ulms-cc-reopen:hover { color: #0f4c81; border-color: #0f4c81; }
 .ulms-cc-reopen:focus-visible { outline: 3px solid #0f4c81; outline-offset: 2px; }
 .ulms-cc-reopen[hidden] { display: none; }
+
+/* Spec §5: the compact initial notice. A single short sentence with an inline
+   policy link, plus three equally accessible controls. The detailed cookie
+   categories live in a dedicated preferences panel (below) that stays hidden
+   until the visitor asks for it, so the initial notice never obscures the
+   authentication content on small viewports. */
+.ulms-cc-notice__text { margin: 0; }
+.ulms-cc-notice__policy { color: #0f4c81; text-decoration: underline; }
+.ulms-cc-notice__actions { margin-top: 12px; }
+.ulms-cc-details { margin-top: 14px; border-top: 1px solid #e2e8f0; padding-top: 14px; }
+.ulms-cc-details[hidden] { display: none; }
+.ulms-cc-details__fieldset { border: none; margin: 0; padding: 0; }
+.ulms-cc-details__legend {
+    padding: 0 0 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    width: auto;
+}
+.ulms-cc-details__actions { margin-top: 14px; }
+.ulms-cc-category {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+.ulms-cc-category + .ulms-cc-category { margin-top: 8px; }
+.ulms-cc-category__input { margin-top: 3px; flex: 0 0 auto; }
+.ulms-cc-category__body { min-width: 0; }
+.ulms-cc-category__name { display: block; font-weight: 600; color: #0f172a; cursor: pointer; }
+.ulms-cc-category__desc { color: #475569; font-size: 13px; }
+.ulms-cc-category__tag {
+    margin-left: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #065f46;
+}
+.ulms-banner-actions button.ulms-banner-preferences { background: transparent; color: #0f4c81; border: 1px solid #cbd5e1; }
+.ulms-banner-actions button.ulms-banner-preferences-close { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
+
+/* §3 corrective pass: compact mobile consent presentation. On small screens the
+   initial notice is shortened and the three consent controls are kept on one
+   compact row, so the fixed panel covers substantially less of the
+   authentication content on first visit. All three choices remain present,
+   equally reachable and keyboard operable; consent semantics are unchanged and
+   nothing is hidden behind an extra step. */
+.ulms-cc-notice__notice--compact { display: none; }
+@media (max-width: 767.98px) {
+    #ulms-cookie-banner .ulms-cc-notice__notice--full { display: none; }
+    #ulms-cookie-banner .ulms-cc-notice__notice--compact { display: inline; }
+    #ulms-cookie-banner .ulms-cc-notice__actions { margin-top: 10px; gap: 8px; flex-wrap: nowrap; }
+    #ulms-cookie-banner .ulms-cc-notice__actions button {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 38px;
+        padding: 6px 8px;
+        font-size: 12.5px;
+        line-height: 1.15;
+    }
+}
 
 /* ====================================================================
    Stat Card Grid Responsive Tiers (UIUX P0-5) — tiers unified with

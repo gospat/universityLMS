@@ -1,0 +1,86 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_ulms_university/maintenance
+
+    Branded ULMS maintenance layout template.
+
+    A single institutional crest is paired with the university name and the
+    Learning Management System designation, matching the authentication shell.
+    The card is decorative-neutral and self-contained so it still reads
+    correctly while the site is in maintenance mode or mid-upgrade.
+
+    Context variables required for this template:
+    * sitename - Site short name
+    * sitefullname - Full institution name
+    * cresturl - Absolute URL of the institutional crest (optional)
+    * output - The core renderer for the page
+
+    Example context (json):
+    {
+        "sitename": "BELLS TECH",
+        "sitefullname": "BELLS UNIVERSITY OF TECHNOLOGY",
+        "cresturl": "/theme/ulms_university/pix/logo-mini.svg",
+        "output": {
+            "doctype": "<!DOCTYPE html>",
+            "page_title": "Test page",
+            "favicon": "favicon.ico",
+            "main_content": "<h1>Headings make html validators happier</h1>"
+        }
+    }
+}}
+{{{ output.doctype }}}
+<html {{{ output.htmlattributes }}}>
+<head>
+    <title>{{{ output.page_title }}}</title>
+    <link rel="shortcut icon" href="{{{ output.favicon }}}" />
+    {{{ output.standard_head_html }}}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body {{{ output.body_attributes }}}>
+{{> core/local/toast/wrapper}}
+
+<div id="page-wrapper" class="ulms-maintenance">
+
+    {{{ output.standard_top_of_body_html }}}
+
+    <main id="page" class="ulms-maintenance__page">
+        <section class="ulms-maintenance__card" role="status" aria-live="polite">
+            {{#cresturl}}
+            <img src="{{{ cresturl }}}" class="ulms-maintenance__crest" alt="" role="presentation">
+            {{/cresturl}}
+            <p class="ulms-maintenance__name">{{sitefullname}}</p>
+            <p class="ulms-maintenance__designation">{{#str}}lmsdesignation, theme_ulms_university{{/str}}</p>
+            {{{ output.page_heading }}}
+            <div class="ulms-maintenance__content">
+                {{{ output.main_content }}}
+            </div>
+        </section>
+    </main>
+
+    {{> theme_boost/footer }}
+</div>
+
+</body>
+</html>
+{{#js}}
+M.util.js_pending('theme_boost/loader');
+require(['theme_boost/loader'], function() {
+  M.util.js_complete('theme_boost/loader');
+});
+{{/js}}

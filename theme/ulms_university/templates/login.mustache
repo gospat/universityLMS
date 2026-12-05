@@ -17,12 +17,21 @@
 {{!
     @template theme_ulms_university/login
 
-    ULMS login page shell.
+    ULMS institutional authentication shell (Option D — BELLSTECH Institutional Hybrid).
 
-    The brand mark uses output.image_url, which this theme's renderer resolves
-    to the 120x120 BELLS seal (pix/logo-mini). It deliberately does not use
-    output.get_compact_logo_url, which returns the 600x200 banner: forcing that
-    banner into the circular brand frame cropped away most of the wordmark.
+    Layout ownership: this template owns the authentication shell — the
+    institutional brand panel and the content region. Page controllers render
+    only their inner content into output.main_content, so the shell is rendered
+    exactly once (never through both the layout and the page controller).
+
+    A single authentic BELLS crest (output.image_url, resolved by this theme's
+    renderer to the circular pix/logo-mini seal) is paired with the university
+    name and the Learning Management System designation. It deliberately does not
+    use output.get_compact_logo_url, whose 600x200 banner crops badly inside the
+    circular frame. No duplicated logos, photography or decorative patterns.
+
+    The crest is decorative here because the university name is present as
+    adjacent text, so it carries an empty alt to avoid duplicate announcements.
 
     Example context (json):
     {
@@ -41,26 +50,36 @@
 <body {{{ bodyattributes }}}>
 {{> core/local/toast/wrapper}}
 
-<div id="page-wrapper">
+<div id="page-wrapper" class="ulms-auth-shell">
 
     {{{ output.standard_top_of_body_html }}}
 
-    <div id="page" class="container-fluid pt-5 mt-0">
-        <div id="page-content" class="row">
-            <div id="region-main-box" class="col-12">
-                <div id="region-main" class="col-12 h-100" aria-label="{{#str}}content{{/str}}">
-                <div class="ulms-login-brand d-flex justify-content-center align-items-center gap-3 mb-4">
-                    <img src="{{output.image_url}}" class="ulms-login-brand__seal" alt="{{sitefullname}}" loading="eager">
+    <div class="ulms-auth-shell__inner">
+        <aside class="ulms-auth-brand" aria-label="{{sitefullname}}">
+            <div class="ulms-auth-brand__lockup">
+                <img src="{{output.image_url}}" class="ulms-auth-brand__crest" alt="" role="presentation" loading="eager">
+                <div class="ulms-auth-brand__text">
+                    <p class="ulms-auth-brand__name">{{sitefullname}}</p>
+                    <p class="ulms-auth-brand__designation">{{#str}}lmsdesignation, theme_ulms_university{{/str}}</p>
                 </div>
-                <div class="login-wrapper">
-                    <div class="login-container">
-                    {{{ output.main_content }}}
+            </div>
+        </aside>
+
+        <div id="page" class="ulms-auth-shell__page">
+            <div id="page-content" class="ulms-auth-shell__content">
+                <div id="region-main-box" class="ulms-auth-shell__mainbox">
+                    <div id="region-main" class="ulms-auth-shell__main" aria-label="{{#str}}content{{/str}}">
+                        <div class="login-wrapper">
+                            <div class="login-container">
+                            {{{ output.main_content }}}
+                            </div>
+                        </div>
                     </div>
-                </div>
                 </div>
             </div>
         </div>
     </div>
+
     {{> theme_boost/footer }}
 </div>
 

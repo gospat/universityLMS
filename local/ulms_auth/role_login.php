@@ -261,22 +261,17 @@ if (function_exists('local_ulms_dashboard_emit_x_render_time')) {
     local_ulms_dashboard_emit_x_render_time();
 }
 echo $OUTPUT->header();
-echo html_writer::start_div('ulms-role-login');
-echo html_writer::start_div('ulms-role-login__hero');
-echo html_writer::tag('p', format_string($portal['eyebrow']), ['class' => 'ulms-role-login__eyebrow']);
-echo html_writer::tag('h1', format_string($portal['title']), ['class' => 'ulms-role-login__title']);
-echo html_writer::tag('p', format_string($portal['description']), ['class' => 'ulms-role-login__meta']);
+// Spec §4: one consistent shared authentication layout. A single primary
+// heading per page, one concise introduction, then the outlined credential
+// fields, the primary Sign In action and the compact institutional footer.
+// The former duplicated panel heading and oversized "need help" support card
+// were removed; support and privacy links now live in the authentication
+// footer rendered below.
+echo html_writer::start_div('ulms-auth-card ulms-auth-card--narrow');
+echo html_writer::start_div('ulms-auth-card__header');
+echo html_writer::tag('h1', format_string($portal['title']), ['class' => 'ulms-auth-card__title']);
+echo html_writer::tag('p', get_string('portallogindesc', 'local_ulms_auth', $portal['title']), ['class' => 'ulms-auth-card__intro']);
 echo html_writer::end_div();
-
-echo html_writer::start_div('ulms-role-login__layout');
-echo html_writer::start_div('ulms-panel ulms-role-login__panel ulms-role-login__panel--form');
-echo html_writer::start_div('ulms-panel__header');
-echo html_writer::start_div();
-echo html_writer::tag('h2', get_string('portalloginheading', 'local_ulms_auth', $portal['title']), ['class' => 'ulms-panel__title']);
-echo html_writer::tag('p', get_string('portallogindesc', 'local_ulms_auth', $portal['title']), ['class' => 'ulms-panel__subtitle']);
-echo html_writer::end_div();
-echo html_writer::end_div();
-echo html_writer::start_div('ulms-panel__body');
 
 if ($formerror !== '') {
     echo html_writer::tag('div', s($formerror), $errorattributes);
@@ -379,33 +374,16 @@ echo html_writer::div(
         local_ulms_auth_get_password_reset_url($portalkey),
         get_string('passwordresetlink', 'local_ulms_auth'),
         ['class' => 'ulms-role-login__secondary-link']
-    ) .
-    html_writer::link(
-        (new \local_ulms_auth\local\service\landing_page_service())->get_url_for_route('public.landing'),
-        get_string('portalbacktolanding', 'local_ulms_auth'),
-        ['class' => 'ulms-role-login__secondary-link']
     ),
     'ulms-role-login__actions'
 );
 echo html_writer::end_tag('form');
-echo html_writer::end_div();
-echo html_writer::end_div();
 
-echo html_writer::start_div('ulms-panel ulms-role-login__panel ulms-role-login__panel--support ulms-panel--soft');
-echo html_writer::start_div('ulms-panel__header');
-echo html_writer::start_div();
-echo html_writer::tag('h2', get_string('portalloginhelpheading', 'local_ulms_auth'), ['class' => 'ulms-panel__title']);
-echo html_writer::tag('p', get_string('portalloginhelpdesc', 'local_ulms_auth'), ['class' => 'ulms-panel__subtitle']);
-echo html_writer::end_div();
-echo html_writer::end_div();
-echo html_writer::start_div('ulms-panel__body');
-echo local_ulms_auth_render_info_list([
-    get_string('portalsecurityitemportal', 'local_ulms_auth'),
-    get_string('portalsecurityitempassword', 'local_ulms_auth'),
-    get_string('portalsecurityitemrecovery', 'local_ulms_auth'),
+echo local_ulms_auth_render_auth_footer([
+    [
+        'url' => (new \local_ulms_auth\local\service\landing_page_service())->get_url_for_route('public.landing'),
+        'label' => get_string('portalall', 'local_ulms_auth'),
+    ],
 ]);
-echo html_writer::end_div();
-echo html_writer::end_div();
-echo html_writer::end_div();
 echo html_writer::end_div();
 echo $OUTPUT->footer();

@@ -96,23 +96,16 @@ if (function_exists('local_ulms_dashboard_emit_x_render_time')) {
     local_ulms_dashboard_emit_x_render_time();
 }
 echo $OUTPUT->header();
-echo html_writer::start_div('ulms-role-login ulms-activation');
-echo html_writer::start_div('ulms-role-login__hero');
-echo html_writer::tag('p', get_string('activationeyebrow', 'local_ulms_auth'), ['class' => 'ulms-role-login__eyebrow']);
-echo html_writer::tag('h1', $title, ['class' => 'ulms-role-login__title']);
-echo html_writer::tag('p', get_string('activationintro', 'local_ulms_auth'), ['class' => 'ulms-role-login__meta']);
-echo html_writer::tag('p', get_string('activationnote', 'local_ulms_auth'), ['class' => 'ulms-role-login__note']);
+// Spec §6: the activation screens adopt the same shared authentication layout
+// as the role logins and the recovery flow — one primary heading, one concise
+// introduction, the form itself, then the compact institutional footer. The
+// former soft "Need a fresh access link?" panel was removed; its links now sit
+// with the form actions.
+echo html_writer::start_div('ulms-auth-card ulms-auth-card--narrow');
+echo html_writer::start_div('ulms-auth-card__header');
+echo html_writer::tag('h1', $title, ['class' => 'ulms-auth-card__title']);
+echo html_writer::tag('p', get_string('activationintro', 'local_ulms_auth'), ['class' => 'ulms-auth-card__intro']);
 echo html_writer::end_div();
-
-echo html_writer::start_div('ulms-role-login__layout');
-echo html_writer::start_div('ulms-panel ulms-role-login__panel');
-echo html_writer::start_div('ulms-panel__header');
-echo html_writer::start_div();
-echo html_writer::tag('h2', get_string('activationformheading', 'local_ulms_auth'), ['class' => 'ulms-panel__title']);
-echo html_writer::tag('p', get_string('activationformdesc', 'local_ulms_auth'), ['class' => 'ulms-panel__subtitle']);
-echo html_writer::end_div();
-echo html_writer::end_div();
-echo html_writer::start_div('ulms-panel__body');
 
 if ($tokenerror !== '') {
     echo $OUTPUT->notification($tokenerror, \core\output\notification::NOTIFY_ERROR);
@@ -125,20 +118,18 @@ if ($setpasswordform) {
 }
 
 echo html_writer::div(
-    html_writer::link(local_ulms_auth_get_unified_sign_in_url(), get_string('passwordresetreturnsignin', 'local_ulms_auth'), ['class' => 'ulms-nav-pill']) .
-    html_writer::link(local_ulms_auth_get_password_reset_url(), get_string('activationrequestnewlink', 'local_ulms_auth'), ['class' => 'ulms-nav-pill']),
+    html_writer::link(
+        local_ulms_auth_get_unified_sign_in_url(),
+        get_string('passwordresetreturnsignin', 'local_ulms_auth'),
+        ['class' => 'ulms-role-login__secondary-link']
+    ) .
+    html_writer::link(
+        local_ulms_auth_get_password_reset_url(),
+        get_string('activationrequestnewlink', 'local_ulms_auth'),
+        ['class' => 'ulms-role-login__secondary-link']
+    ),
     'ulms-role-login__actions'
 );
-echo html_writer::end_div();
-echo html_writer::end_div();
-
-echo html_writer::start_div('ulms-panel ulms-role-login__panel ulms-panel--soft');
-echo html_writer::start_div('ulms-panel__header');
-echo html_writer::tag('h2', get_string('activationhelpheading', 'local_ulms_auth'), ['class' => 'ulms-panel__title']);
-echo html_writer::end_div();
-echo html_writer::start_div('ulms-panel__body');
-echo html_writer::tag('p', get_string('activationhelpbody', 'local_ulms_auth'), ['class' => 'ulms-panel__subtitle']);
-echo html_writer::end_div();
-echo html_writer::end_div();
+echo local_ulms_auth_render_auth_footer();
 echo html_writer::end_div();
 echo $OUTPUT->footer();
