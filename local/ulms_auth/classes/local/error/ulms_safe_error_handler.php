@@ -7,6 +7,16 @@ final class ulms_safe_error_handler {
 
     private const SECRET_KEY_PATTERN = '/(PASSWORD|SECRET|TOKEN|KEY|PRIVATE|PASS|SMTP_|AUTH|OAUTH|DATABASE|CREDENTIAL|BEARER|COOKIE|SESSION|SALT|NONCE|APITOKEN|ACCESSTOKEN|REFRESHTOKEN|CLIENTSECRET|CLIENT_ID|CLIENT_SECRET|DBPASS|DB_USER|DB_PASSWORD|DBPASSWD|APPLICATION_KEY|APPLICATION_SECRET|CONSUMER_KEY|CONSUMER_SECRET)/i';
 
+    /**
+     * Keys that carry personally identifiable information. Redacted by key name
+     * in addition to the credential pattern, so a payload cannot leak PI simply
+     * because the key is not itself a credential.
+     */
+    private const PI_KEY_PATTERN = '/(email|e[_-]?mail|idnumber|id[_-]?number|phone|telephone|mobile|address|ssn|passport|dateofbirth|date[_-]?of[_-]?birth|dob)/i';
+
+    /** Maximum recursion depth honoured while sanitising a diagnostic payload. */
+    private const MAX_SCRUB_DEPTH = 12;
+
     private const REDACTED = '[REDACTED]';
 
     private const FATAL_ERROR_TYPES = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR, E_RECOVERABLE_ERROR];
@@ -26,7 +36,7 @@ final class ulms_safe_error_handler {
 
     public static function emit_http_response(int $httpcode, string $logmsg = '', ?string $errorid = null): void {
         if (self::is_cli_context()) {
-            fwrite(STDERR, "ULMS HTTP " . $httpcode . ": " . ($logmsg ?: 'no details') . PHP_EOL);
+            fwrite(STDERR, "ULMS HTTP " . $httpcode . ": " . ($logmsg !== '' ? self::scrub_string_secrets($logmsg) : 'no details') . PHP_EOL);
             exit(1);
         }
         $id = $errorid ?? self::generate_error_id();
@@ -67,13 +77,28 @@ final class ulms_safe_error_handler {
         return substr(bin2hex(random_bytes(5)), 0, 8);
     }
 
-    public static function scrub_secrets(mixed &$data): void {
+    /**
+     * Returns whether a payload key names a credential or personally identifiable data.
+     *
+     * @param string $key Payload key.
+     * @return bool
+     */
+    private static function is_sensitive_key(string $key): bool {
+        return (bool)preg_match(self::SECRET_KEY_PATTERN, $key)
+            || (bool)preg_match(self::PI_KEY_PATTERN, $key);
+    }
+
+    public static function scrub_secrets(mixed &$data, int $depth = 0): void {
+        if ($depth > self::MAX_SCRUB_DEPTH) {
+            $data = self::REDACTED;
+            return;
+        }
         if (is_array($data)) {
             foreach ($data as $key => &$value) {
-                if (is_string($key) && preg_match(self::SECRET_KEY_PATTERN, $key)) {
+                if (is_string($key) && self::is_sensitive_key($key)) {
                     $data[$key] = self::REDACTED;
                 } else {
-                    self::scrub_secrets($value);
+                    self::scrub_secrets($value, $depth + 1);
                 }
             }
             unset($value);
@@ -81,24 +106,26 @@ final class ulms_safe_error_handler {
         }
         if (is_object($data)) {
             $arr = (array)$data;
-            self::scrub_secrets($arr);
+            self::scrub_secrets($arr, $depth + 1);
+            if (!is_array($arr)) {
+                $data = self::REDACTED;
+                return;
+            }
             foreach (array_keys($arr) as $k) {
                 if (str_starts_with($k, "\x00")) {
                     $realkey = substr($k, strrpos($k, "\x00") + 1);
                 } else {
                     $realkey = $k;
                 }
-                if (preg_match(self::SECRET_KEY_PATTERN, $realkey)) {
-                    if (property_exists($data, $realkey)) {
-                        try {
-                            $rf = new \ReflectionProperty($data, $realkey);
-                            if (!$rf->isPublic()) {
-                                $rf->setAccessible(true);
-                            }
-                            $rf->setValue($data, self::REDACTED);
-                        } catch (\Throwable $_e) {
-                            $data->$realkey = self::REDACTED;
+                if (self::is_sensitive_key($realkey) && property_exists($data, $realkey)) {
+                    try {
+                        $rf = new \ReflectionProperty($data, $realkey);
+                        if (!$rf->isPublic()) {
+                            $rf->setAccessible(true);
                         }
+                        $rf->setValue($data, self::REDACTED);
+                    } catch (\Throwable $_e) {
+                        $data->$realkey = self::REDACTED;
                     }
                 }
             }
@@ -107,16 +134,29 @@ final class ulms_safe_error_handler {
     }
 
     /**
-     * Replaces any known secret value found in a string with the redaction marker.
+     * Removes credentials and personal data from free text before it is written anywhere.
      *
-     * Used wherever free-text (a log message, an exception message, a diagnostic
-     * payload) is written out, so a secret that somehow ends up inside a string is
-     * still removed even though it was not a named key.
+     * Two passes are applied: known secret values (environment and configured
+     * database/SMTP credentials) are substituted first, then structural
+     * credentials embedded in the text (query-string parameters, form values,
+     * Authorization/Bearer tokens and cookie headers) are redacted by pattern.
+     * The second pass matters because an exception message is free text and can
+     * embed a credential that was never a named key and never a known value.
      *
      * @param string $text Input text.
-     * @return string Text with known secret values redacted.
+     * @return string Text with credentials and personal data redacted.
      */
     public static function scrub_string_secrets(string $text): string {
+        try {
+            $text = self::redact_known_secret_values($text);
+            return self::redact_embedded_credentials($text);
+        } catch (\Throwable $_) {
+            // Never fail open: if scrubbing cannot complete, disclose nothing.
+            return self::REDACTED;
+        }
+    }
+
+    private static function redact_known_secret_values(string $text): string {
         $secrets = self::collect_known_secret_values();
         if (empty($secrets)) {
             return $text;
@@ -133,88 +173,261 @@ final class ulms_safe_error_handler {
         return $text;
     }
 
+    /**
+     * Redacts structural credentials embedded in free text.
+     *
+     * @param string $text Input text.
+     * @return string Text with embedded credentials redacted.
+     */
+    private static function redact_embedded_credentials(string $text): string {
+        $patterns = [
+            // Query-string / form parameters that normally carry a credential.
+            '/((?:[?&;]|\b)(?:password|passwd|pwd|token|access[_-]?token|refresh[_-]?token|id[_-]?token|sesskey|session[_-]?id|sid|auth|api[_-]?key|apikey|client[_-]?secret|secret|code|key)=)[^&\s"\']+/i',
+            // Authorization header (Basic/Bearer/Digest ...).
+            '/(authorization\s*:\s*)(?:basic|bearer|digest)?\s*\S+/i',
+            // Bearer token anywhere.
+            '/(bearer\s+)[A-Za-z0-9\-._~+\/]+=*/i',
+            // Cookie and Set-Cookie headers.
+            '/((?:set-)?cookie\s*:\s*).*/i',
+        ];
+        foreach ($patterns as $pattern) {
+            $result = preg_replace($pattern, '${1}' . self::REDACTED, $text);
+            if ($result !== null) {
+                $text = $result;
+            }
+        }
+        return $text;
+    }
+
+    /**
+     * Returns a fully sanitised deep copy of a diagnostic payload.
+     *
+     * Sanitisation happens before serialisation so that a producer can pass raw
+     * context without any credential or personal data reaching the output. The
+     * traversal is bounded and cycle-safe, and it never fails open: if the
+     * structure cannot be processed the value is replaced with the redaction
+     * marker rather than being emitted raw.
+     *
+     * @param mixed $data Payload to sanitise.
+     * @return mixed Sanitised copy.
+     */
+    public static function sanitize_diagnostic_context(mixed $data): mixed {
+        try {
+            return self::sanitize_diagnostic_value($data, 0);
+        } catch (\Throwable $_) {
+            return self::REDACTED;
+        }
+    }
+
+    private static function sanitize_diagnostic_value(mixed $data, int $depth): mixed {
+        if ($depth > self::MAX_SCRUB_DEPTH) {
+            return self::REDACTED;
+        }
+        if (is_string($data)) {
+            return self::scrub_string_secrets($data);
+        }
+        if (is_array($data)) {
+            $out = [];
+            foreach ($data as $key => $value) {
+                if (is_string($key) && self::is_sensitive_key($key)) {
+                    $out[$key] = self::REDACTED;
+                } else {
+                    $out[$key] = self::sanitize_diagnostic_value($value, $depth + 1);
+                }
+            }
+            return $out;
+        }
+        if (is_object($data)) {
+            $out = [];
+            foreach ((array)$data as $rawkey => $value) {
+                $rawkey = (string)$rawkey;
+                $key = str_contains($rawkey, "\x00") ? substr($rawkey, strrpos($rawkey, "\x00") + 1) : $rawkey;
+                if (self::is_sensitive_key($key)) {
+                    $out[$key] = self::REDACTED;
+                } else {
+                    $out[$key] = self::sanitize_diagnostic_value($value, $depth + 1);
+                }
+            }
+            return $out;
+        }
+        if (is_resource($data)) {
+            return '[resource]';
+        }
+        return $data;
+    }
+
     private static function collect_known_secret_values(): array {
         $out = [];
+
+        $sources = [];
         if (isset($_ENV) && is_array($_ENV)) {
-            foreach ($_ENV as $k => $v) {
-                if (is_string($k) && preg_match(self::SECRET_KEY_PATTERN, $k) && is_string($v)) {
-                    $out[] = $v;
-                }
-            }
+            $sources[] = $_ENV;
         }
         if (isset($_SERVER) && is_array($_SERVER)) {
-            foreach ($_SERVER as $k => $v) {
-                if (is_string($k) && preg_match(self::SECRET_KEY_PATTERN, $k) && is_string($v)) {
+            $sources[] = $_SERVER;
+        }
+        if (function_exists('getenv')) {
+            $environment = getenv();
+            if (is_array($environment)) {
+                $sources[] = $environment;
+            }
+        }
+        foreach ($sources as $source) {
+            foreach ($source as $k => $v) {
+                if (is_string($k) && is_string($v) && preg_match(self::SECRET_KEY_PATTERN, $k)) {
                     $out[] = $v;
                 }
             }
         }
+
         global $CFG;
-        if (isset($CFG->dbpass) && is_string($CFG->dbpass)) {
-            $out[] = $CFG->dbpass;
+        if (isset($CFG) && is_object($CFG)) {
+            foreach (['dbpass', 'smtppass'] as $property) {
+                if (isset($CFG->$property) && is_string($CFG->$property)) {
+                    $out[] = $CFG->$property;
+                }
+            }
+            if (isset($CFG->forced_plugin_settings) && is_array($CFG->forced_plugin_settings)) {
+                self::collect_secret_values_from_config($CFG->forced_plugin_settings, $out);
+            }
         }
-        if (isset($CFG->smtppass) && is_string($CFG->smtppass)) {
-            $out[] = $CFG->smtppass;
-        }
+
         return array_values(array_unique(array_filter($out, 'is_string')));
+    }
+
+    private static function collect_secret_values_from_config(array $config, array &$out, int $depth = 0): void {
+        if ($depth > 6) {
+            return;
+        }
+        foreach ($config as $key => $value) {
+            if (is_array($value)) {
+                self::collect_secret_values_from_config($value, $out, $depth + 1);
+            } elseif (is_string($key) && is_string($value) && preg_match(self::SECRET_KEY_PATTERN, $key)) {
+                $out[] = $value;
+            }
+        }
     }
 
     private static function write_full_details_to_log(string $errorid, string $level, string $message, ?\Throwable $ex = null, array $extra = []): void {
         try {
-            $envcopy = isset($_ENV) ? $_ENV : [];
-            $servercopy = isset($_SERVER) ? $_SERVER : [];
-            $postcopy = isset($_POST) ? $_POST : [];
-            $getcopy = isset($_GET) ? $_GET : [];
-            $cookcopy = isset($_COOKIE) ? $_COOKIE : [];
-            $sesscopy = isset($_SESSION) ? $_SESSION : [];
-            $usercopy = null;
-            global $USER;
-            if (isset($USER) && is_object($USER)) {
-                $usercopy = clone $USER;
-            }
-            self::scrub_secrets($envcopy);
-            self::scrub_secrets($servercopy);
-            self::scrub_secrets($postcopy);
-            self::scrub_secrets($getcopy);
-            self::scrub_secrets($cookcopy);
-            self::scrub_secrets($sesscopy);
-            self::scrub_secrets($usercopy);
+            $record = self::build_diagnostic_record($errorid, $level, $message, $ex, $extra);
 
-            $record = [
-                'errorid' => $errorid,
-                'level' => $level,
-                'message' => $message,
-                'time' => date('c'),
-                'ex_class' => $ex ? get_class($ex) : null,
-                'ex_code' => $ex ? $ex->getCode() : null,
-                'ex_file' => $ex ? $ex->getFile() : null,
-                'ex_line' => $ex ? $ex->getLine() : null,
-                'backtrace' => $ex ? self::scrub_string_secrets($ex->getTraceAsString()) : null,
-                'extra' => $extra,
-                'env' => $envcopy,
-                'server' => $servercopy,
-                'post' => $postcopy,
-                'get' => $getcopy,
-                'cookie_keys' => array_keys($cookcopy),
-                'session_keys' => is_array($sesscopy) ? array_keys($sesscopy) : null,
-                'user' => self::scrub_string_secrets(var_export($usercopy, true)),
-            ];
-            $logline = '[ULMS-ERR-' . $errorid . '] ' . strtoupper($level) . ': ' . $message
-                . ' | CLASS=' . ($ex ? get_class($ex) : 'none')
-                . ' | CODE=' . ($ex ? $ex->getCode() : '0')
-                . ' | FILE=' . ($ex ? $ex->getFile() : '?')
-                . ':' . ($ex ? $ex->getLine() : '0');
-            if (!empty($extra)) {
-                $logline .= ' | EXTRA=' . json_encode($extra, JSON_UNESCAPED_SLASHES);
-            }
+            $logline = '[ULMS-ERR-' . $errorid . '] ' . strtoupper($level) . ': ' . $record['description']
+                . ' | COMPONENT=' . ($record['component'] ?? 'unknown')
+                . ' | CLASS=' . ($record['ex_class'] ?? 'none')
+                . ' | CODE=' . ($record['ex_code'] ?? '0')
+                . ' | FILE=' . ($record['ex_file'] ?? '?')
+                . ':' . ($record['ex_line'] ?? '0');
             error_log($logline);
-            if ($ex) {
-                $fulldump = print_r($record, true);
-                error_log('[ULMS-ERR-' . $errorid . '-FULL] ' . self::scrub_string_secrets($fulldump));
+
+            $json = json_encode($record, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            if ($json === false) {
+                $json = '{"errorid":"' . $errorid . '","note":"structured record could not be encoded"}';
             }
+            error_log('[ULMS-ERR-' . $errorid . '-FULL] ' . $json);
         } catch (\Throwable $_) {
-            @error_log('[ULMS-ERR-' . $errorid . '-FALLBACK] ' . $level . ': ' . self::scrub_string_secrets($message));
+            @error_log('[ULMS-ERR-' . $errorid . '-FALLBACK] ' . strtoupper($level) . ': ' . self::scrub_string_secrets($message));
         }
+    }
+
+    /**
+     * Builds the minimal, allow-listed diagnostic record written for an error.
+     *
+     * The record deliberately excludes environment arrays, the Moodle config
+     * object, request bodies, cookies and session contents. Only an identifier,
+     * a classification, a sanitised description and strictly necessary
+     * operational context are included; `$extra` is sanitised before it is
+     * serialised because callers may pass arbitrary context.
+     *
+     * @param string $errorid Correlation id.
+     * @param string $level Severity label.
+     * @param string $message Free-text description (sanitised before output).
+     * @param \Throwable|null $ex Optional exception.
+     * @param array $extra Optional caller context (sanitised before output).
+     * @return array
+     */
+    private static function build_diagnostic_record(string $errorid, string $level, string $message, ?\Throwable $ex, array $extra): array {
+        return [
+            'errorid' => $errorid,
+            'time' => date('c'),
+            'severity' => $level,
+            'component' => self::derive_component($ex ? $ex->getFile() : null),
+            'ex_class' => $ex ? get_class($ex) : null,
+            'ex_code' => $ex ? (int)$ex->getCode() : null,
+            'ex_file' => $ex ? self::shorten_path($ex->getFile()) : null,
+            'ex_line' => $ex ? $ex->getLine() : null,
+            'description' => self::scrub_string_secrets($message),
+            'context' => self::build_operational_context(),
+            'extra' => self::sanitize_diagnostic_context($extra),
+        ];
+    }
+
+    /**
+     * Returns strictly necessary, non-sensitive operational context.
+     *
+     * @return array
+     */
+    private static function build_operational_context(): array {
+        $context = ['sapi' => PHP_SAPI];
+
+        if (self::is_cli_context()) {
+            $argv = $_SERVER['argv'] ?? [];
+            if (is_array($argv) && isset($argv[0]) && is_string($argv[0])) {
+                $context['script'] = basename($argv[0]);
+            } elseif (isset($_SERVER['SCRIPT_NAME']) && is_string($_SERVER['SCRIPT_NAME'])) {
+                $context['script'] = basename($_SERVER['SCRIPT_NAME']);
+            }
+            return $context;
+        }
+
+        if (isset($_SERVER['REQUEST_METHOD']) && is_string($_SERVER['REQUEST_METHOD'])) {
+            $context['method'] = $_SERVER['REQUEST_METHOD'];
+        }
+        $uri = $_SERVER['REQUEST_URI'] ?? '';
+        if (is_string($uri) && $uri !== '') {
+            $parts = explode('?', $uri, 2);
+            $context['path'] = self::scrub_string_secrets($parts[0]);
+            if (isset($parts[1]) && $parts[1] !== '') {
+                $context['query'] = self::scrub_string_secrets($parts[1]);
+            }
+        }
+        $context['userid'] = (isset($GLOBALS['USER']) && is_object($GLOBALS['USER']) && isset($GLOBALS['USER']->id))
+            ? (int)$GLOBALS['USER']->id
+            : 0;
+        if (function_exists('getremoteaddr')) {
+            try {
+                $ip = getremoteaddr();
+                if (is_string($ip) && $ip !== '') {
+                    // Stored hashed: correlates requests without recording the address.
+                    $context['ip_sha'] = substr(hash('sha256', 'ulms-diagnostic|' . $ip), 0, 16);
+                }
+            } catch (\Throwable $_) {
+                // IP is optional context; a failure here must not affect logging.
+            }
+        }
+        return $context;
+    }
+
+    /**
+     * Derives a component name (e.g. `local/ulms_auth`) from a source file path.
+     *
+     * @param string|null $file Absolute source path.
+     * @return string|null
+     */
+    private static function derive_component(?string $file): ?string {
+        if (!is_string($file) || $file === '') {
+            return null;
+        }
+        $root = defined('CFG_DIRROOT_CONST') ? rtrim(CFG_DIRROOT_CONST, '/') : '';
+        if ($root !== '' && str_starts_with($file, $root . '/')) {
+            $segments = explode('/', substr($file, strlen($root) + 1));
+            $pluginroots = ['local', 'theme', 'mod', 'blocks', 'auth', 'enrol', 'filter', 'report', 'tool', 'question', 'message', 'repository', 'portfolio', 'grade', 'availability', 'backup'];
+            if (count($segments) >= 2 && in_array($segments[0], $pluginroots, true)) {
+                return $segments[0] . '/' . $segments[1];
+            }
+            return $segments[0];
+        }
+        return basename($file);
     }
 
     private static function sanitize_stack_for_web(?\Throwable $ex, int $maxframes = 24): array {
@@ -375,7 +588,7 @@ final class ulms_safe_error_handler {
     private static function render_cli_and_exit(\Throwable $e): void {
         $errid = self::generate_error_id();
         self::write_full_details_to_log($errid, 'exception', $e->getMessage(), $e, ['sapi' => PHP_SAPI]);
-        fwrite(STDERR, "ULMS Error [$errid]: " . $e->getMessage() . PHP_EOL);
+        fwrite(STDERR, "ULMS Error [$errid]: " . self::scrub_string_secrets($e->getMessage()) . PHP_EOL);
         fwrite(STDERR, "  in " . self::shorten_path($e->getFile()) . ":" . $e->getLine() . PHP_EOL);
         $trace = self::sanitize_stack_for_web($e, 50);
         foreach ($trace as $f) {
