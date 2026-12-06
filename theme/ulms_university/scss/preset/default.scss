@@ -6546,6 +6546,53 @@ body:has(.moodle-dialogue-base:not(.moodle-dialogue-hidden)) #page.ulms-auth-she
     }
 }
 
+/* §S3 (F-C1) short-viewport consent anchoring.
+   On a short viewport a bottom-docked panel necessarily intersects the first
+   portal tile: the tile's own layout box spans the bottom strip of the
+   viewport, so reserving space BELOW the content cannot move it clear of a
+   panel whose bottom edge is pinned to the viewport bottom (the obstruction
+   measurement is rect-based and, by design, ignores scroll clipping). The only
+   geometry that clears the tile is a panel whose bottom edge sits above the
+   tile's top edge, so on a short viewport the panel is anchored to the top of
+   the viewport and the authentication shell reserves the panel's measured
+   height above its own content. Every consent control therefore stays visible
+   and reachable without scrolling, the institutional brand panel is unaffected
+   (it is pushed below the panel, never covered), and the approved bottom-docked
+   presentation is preserved everywhere else — taller phones such as 390x844
+   and all standard/desktop viewports keep the existing layout, and non-auth
+   shells are never touched. The reserve value is the panel's own measured
+   height (published as --ulms-cookie-reserve by the banner script) plus the
+   panel's top offset, so the reserved space tracks the panel exactly at any
+   text size or zoom level.
+
+   Scope: `max-width: 1023.98px and max-height: 760px` covers both the narrow
+   portrait phones (320x568, 360x568 — the mandated targets) and every short
+   LANDSCAPE phone (e.g. 812x375, 844x390, 896x414), which exhibit the same
+   defect because a 141px panel docked to the bottom of a 375-414px-tall
+   viewport reaches the tile. The second clause `max-height: 640px` additionally
+   covers genuinely tiny heights at wider widths (e.g. 1024x600). Standard
+   desktop and tablet viewports (>=1024px wide, >=700px tall, and all the
+   mandated 1920/1440/1280x900 baselines) never match either clause, so the
+   approved desktop presentation is untouched. */
+@media (max-width: 1023.98px) and (max-height: 760px), (max-height: 640px) {
+    body:has(.ulms-auth-shell) #ulms-cookie-banner {
+        top: 8px;
+        bottom: auto;
+    }
+    body.has-ulms-cookie-banner .ulms-auth-shell::before {
+        content: '';
+        display: block;
+        flex: 0 0 auto;
+        height: calc(var(--ulms-cookie-reserve, 0px) + 8px);
+    }
+    /* Nothing to accommodate while a Moodle modal / dialogue is open, so the
+       reserved top space is released with the panel (mirrors the rules above). */
+    body:has(.modal.show) .ulms-auth-shell::before,
+    body:has(.moodle-dialogue-base:not(.moodle-dialogue-hidden)) .ulms-auth-shell::before {
+        height: 0;
+    }
+}
+
 /* ====================================================================
    Stat Card Grid Responsive Tiers (UIUX P0-5) — tiers unified with
    sidebar breakpoints: XL≥1200=4col, LG 768-1199.98=2col, SM≤767.98=1col

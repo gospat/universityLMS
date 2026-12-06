@@ -256,4 +256,67 @@ final class cookie_consent_test extends \advanced_testcase {
             'No structural id may be injected through additionalhtmltopofbody.'
         );
     }
+
+    /**
+     * On a short viewport the panel must be anchored ABOVE the content.
+     *
+     * The obstruction measurement is rect-based, so reserving space BELOW the
+     * content cannot move the first portal tile clear of a panel whose bottom
+     * edge is pinned to the viewport bottom: on a short viewport the tile's own
+     * layout box spans the bottom strip the panel occupies. The only geometry
+     * that clears the tile is a panel whose bottom edge sits above the tile's
+     * top edge, so the panel is anchored to the top of the viewport and the
+     * authentication shell reserves the panel's measured height above its
+     * content. This regression test pins that contract and, in particular, that
+     * the scope stays off the approved desktop and tablet presentation.
+     *
+     * @return void
+     */
+    public function test_short_viewports_anchor_panel_above_content(): void {
+        $scss = $this->get_scss_source();
+
+        // The anchoring must be breakpoint-limited: the width clause keeps it off
+        // desktop/tablet viewports and away from the preserved 390px layout.
+        $this->assertStringContainsString(
+            '@media (max-width: 1023.98px) and (max-height: 760px), (max-height: 640px) {',
+            $scss,
+            'Short-viewport anchoring must be scoped to short viewports only.'
+        );
+        // The panel is top-anchored for the authentication shell alone.
+        $this->assertStringContainsString(
+            'body:has(.ulms-auth-shell) #ulms-cookie-banner {',
+            $scss,
+            'The top anchoring must be limited to the authentication shell.'
+        );
+        $this->assertMatchesRegularExpression(
+            '/body:has\(\.ulms-auth-shell\) #ulms-cookie-banner \{\s*top: 8px;\s*bottom: auto;/',
+            $scss,
+            'The panel must be pinned to the viewport top and the bottom docking released.'
+        );
+        // Space is reserved ABOVE the content from the same measured value, so the
+        // reserve tracks the panel through text enlargement and browser zoom.
+        $this->assertStringContainsString(
+            'body.has-ulms-cookie-banner .ulms-auth-shell::before {',
+            $scss,
+            'The authentication shell must reserve space above its content.'
+        );
+        $this->assertStringContainsString(
+            'height: calc(var(--ulms-cookie-reserve, 0px) + 8px);',
+            $scss,
+            'The reserved space must track the measured panel height, never a hard-coded value.'
+        );
+        // The pre-existing page-bottom reserve must be released on the auth shell
+        // so exactly one reserve applies and content is never double-shifted.
+        $this->assertMatchesRegularExpression(
+            '/body\.has-ulms-cookie-banner #page\.ulms-auth-shell__page \{\s*padding-bottom: 0;/',
+            $scss,
+            'The page-bottom reserve must be released on the authentication shell.'
+        );
+        // A hard-coded reserve would not track the measured panel height.
+        $this->assertStringNotContainsString(
+            'height: 150px;',
+            $scss,
+            'The reserve must never be a hard-coded pixel value.'
+        );
+    }
 }
