@@ -42,7 +42,16 @@ const OUT = process.argv[2]
 fs.mkdirSync(OUT, { recursive: true });
 
 const WIDTHS = [1920, 1440, 1280, 768, 390, 360, 320];
-const ENGINES = ['chromium', 'firefox', 'webkit'];
+// Engine selection. Default is the full three-engine matrix; a single engine can
+// be selected via ULMS_ENGINES so each engine runs in its own process with a
+// fresh browser instance. WebKit can otherwise exhaust its helper-process pool
+// when it follows Chromium and Firefox inside one long-lived run and begin
+// timing out navigations near the end of the width sweep.
+const ENGINES = (process.env.ULMS_ENGINES
+    ? process.env.ULMS_ENGINES.split(',')
+    : ['chromium', 'firefox', 'webkit'])
+    .map((s) => s.trim())
+    .filter(Boolean);
 // The bundled Firefox revision for this Playwright build may not be present in
 // the local cache; when the default launch fails, fall back to an installed
 // Playwright Firefox build on the same host.
@@ -317,14 +326,32 @@ const COOKIE_REACH = () => {
     const bannerRect = bannerVisible ? R(banner) : null;
     const rectAtRest = R(primary);
     const before = scroller ? scroller.scrollTop : window.scrollY;
-    // Reveal strategy: scroll the REAL container so the primary action's bottom
-    // edge sits just above the top of the panel. This mirrors what a user does to
-    // reach a control that starts underneath the fixed consent panel; a control
-    // that cannot be brought clear even at maximum scroll is genuinely obscured.
+    // Reveal strategy (DOCK-AWARE): scroll the REAL container so the primary
+    // action is brought fully into the viewport band the fixed consent panel does
+    // NOT cover — mirroring what a user does to reach a control that starts under
+    // the panel. The panel's docking edge determines the correct direction:
+    //   * BOTTOM-docked (default, every viewport >=390x844 and all desktop /
+    //     tablet widths): scroll the action UP until its BOTTOM edge sits at the
+    //     panel's TOP edge.
+    //   * TOP-docked (short viewports, §S3 / F-C1: the panel is anchored to the
+    //     top so it clears the first portal tile): scroll the action until its
+    //     TOP edge sits at the panel's BOTTOM edge.
+    // An earlier revision always assumed a bottom-docked panel, so on a short
+    // viewport it over-scrolled the action *into* the top-docked panel and
+    // reported a false "obscured" verdict even though the action was fully clear
+    // at rest. The action's docking edge is inferred from the panel's own
+    // geometry. A control that cannot be brought clear at the available scroll
+    // range is genuinely, permanently obscured and still fails.
+    const viewportH = window.innerHeight || de.clientHeight;
+    const panelAtTop = !!bannerRect
+        && bannerRect.y <= (viewportH - (bannerRect.y + bannerRect.h));
     let rectRevealed = rectAtRest;
     let revealScroll = before;
     if (primary && bannerRect && scroller) {
-        const need = before + (rectAtRest.y + rectAtRest.h) - bannerRect.y;
+        const target = panelAtTop
+            ? (rectAtRest.y - (bannerRect.y + bannerRect.h))
+            : ((rectAtRest.y + rectAtRest.h) - bannerRect.y);
+        const need = before + target;
         revealScroll = Math.max(0, Math.min(need, maxScroll));
         try { scroller.scrollTop = revealScroll; } catch (e) { /* noop */ }
         rectRevealed = R(primary);
@@ -458,7 +485,31 @@ function attach(page, sink) {
     });
 }
 
-async function capture(browser, engine, width, surface) {
+// Close an isolated browser context, but never let a wedged engine context hang
+// the whole evidence run: WebKit can occasionally stall inside ctx.close() after
+// an aborted navigation, leaving the process idle with no progress.
+async function closeBounded(ctx, ms = 8000) {
+    await Promise.race([
+        ctx.close().catch(() => {}),
+        sleep(ms),
+    ]);
+}
+
+// Navigate with bounded transport resilience: one transient goto timeout is
+// retried once before being surfaced. This stops a single stalled navigation in
+// an auxiliary evidence stage (rate-limit, cookie-regression, js-error) from
+// aborting an entire engine run. It changes nothing about what is asserted.
+async function gotoWithRetry(page, url, opts = {}) {
+    const o = { waitUntil: 'domcontentloaded', timeout: 30000, ...opts };
+    try {
+        return await page.goto(url, o);
+    } catch (e) {
+        await sleep(750);
+        return await page.goto(url, o);
+    }
+}
+
+async function captureOnce(browser, engine, width, surface) {
     const ctx = await browser.newContext({
         viewport: { width, height: heightFor(width) },
         ignoreHTTPSErrors: true,
@@ -499,7 +550,22 @@ async function capture(browser, engine, width, surface) {
     } catch (e) {
         rec.error = String(e).slice(0, 400);
     } finally {
-        await ctx.close().catch(() => {});
+        await closeBounded(ctx);
+    }
+    return rec;
+}
+
+async function capture(browser, engine, width, surface) {
+    let rec = await captureOnce(browser, engine, width, surface);
+    // Transport-level resilience ONLY: if the capture raised an exception before
+    // any assertion was evaluated (a wedged/aborted navigation rather than a
+    // real defect), re-attempt it once in a fresh isolated context. Assertion
+    // outcomes are NEVER retried or masked — a real checksFailed verdict stands.
+    if (!rec.ok && !rec.checks && rec.error) {
+        await sleep(750);
+        const retry = await captureOnce(browser, engine, width, surface);
+        retry.retried = true;
+        rec = retry;
     }
     return rec;
 }
@@ -515,7 +581,7 @@ async function captureRateLimited(browser, engine, width) {
     const rel = path.join(engine, String(width), 'rate-limited.png');
     const rec = { engine, width, surface: 'rate-limited', screenshot: rel, ok: false, attempts: [] };
     try {
-        await page.goto(BASE + '/student/login/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await gotoWithRetry(page, BASE + '/student/login/');
         for (let i = 1; i <= 14; i++) {
             await page.fill('#username', RLUSER).catch(() => {});
             await page.fill('#password', BADPASS).catch(() => {});
@@ -536,7 +602,7 @@ async function captureRateLimited(browser, engine, width) {
                 break;
             }
             if (i < 14) {
-                await page.goto(BASE + '/student/login/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+                await gotoWithRetry(page, BASE + '/student/login/');
             }
         }
         await sleep(250);
@@ -587,7 +653,7 @@ async function captureCookieRegression(browser, engine, width) {
     {
         const ctx = await browser.newContext({ viewport: vp, ignoreHTTPSErrors: true });
         const page = await ctx.newPage();
-        await page.goto(BASE + '/sign-in/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await gotoWithRetry(page, BASE + '/sign-in/');
         await sleep(350);
         const s = await page.evaluate(() => {
             const b = document.getElementById('ulms-cookie-banner');
@@ -650,7 +716,7 @@ async function captureCookieRegression(browser, engine, width) {
         await page.screenshot({ path: path.join(OUT, engine, String(width), 'cookie-2-accepted.png'), fullPage: true });
 
         // Persistence after reload.
-        await page.goto(BASE + '/sign-in/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await gotoWithRetry(page, BASE + '/sign-in/');
         await sleep(350);
         out.steps.persistence = {
             bannerHiddenAfterReload: await bannerHidden(page),
@@ -663,7 +729,7 @@ async function captureCookieRegression(browser, engine, width) {
     {
         const ctx = await browser.newContext({ viewport: vp, ignoreHTTPSErrors: true });
         const page = await ctx.newPage();
-        await page.goto(BASE + '/sign-in/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await gotoWithRetry(page, BASE + '/sign-in/');
         await sleep(350);
         await page.click('#ulms-cc-reject').catch(() => {});
         await sleep(350);
@@ -681,7 +747,7 @@ async function captureCookieRegression(browser, engine, width) {
     {
         const ctx = await browser.newContext({ viewport: vp, ignoreHTTPSErrors: true });
         const page = await ctx.newPage();
-        await page.goto(BASE + '/sign-in/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await gotoWithRetry(page, BASE + '/sign-in/');
         await sleep(350);
         const opened = await page.evaluate(async () => {
             const p = document.getElementById('ulms-cc-preferences');
@@ -757,7 +823,7 @@ async function captureJsErrors(browser, engine) {
         const page = await ctx.newPage();
         collect(page, control.events);
         try {
-            await page.goto(BASE + control.url, { waitUntil: 'load', timeout: 30000 });
+            await gotoWithRetry(page, BASE + control.url, { waitUntil: 'load' });
             await sleep(2000);
             const state = await page.evaluate(() => ({
                 hasShell: !!document.querySelector('.ulms-auth-shell'),
@@ -778,7 +844,7 @@ async function captureJsErrors(browser, engine) {
         const page = await ctx.newPage();
         collect(page, race.events);
         try {
-            await page.goto(BASE + race.url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+            await gotoWithRetry(page, BASE + race.url);
             await page.fill('#username', 'nope').catch(() => {});
             await page.fill('#password', BADPASS).catch(() => {});
             // Marker: the form submit below navigates away while the AMD loader
@@ -807,7 +873,7 @@ async function captureJsErrors(browser, engine) {
                 // loading, document. Timestamped so a following page error can be
                 // correlated with the deliberate teardown.
                 teardown.events.push({ kind: 'harness', phase: 'navigate', url: u, t: Date.now() });
-                await page.goto(BASE + u, { waitUntil: 'domcontentloaded', timeout: 30000 });
+                await gotoWithRetry(page, BASE + u);
                 await sleep(120);
             }
             await sleep(800);
@@ -995,25 +1061,46 @@ async function runJsErrorAnalysis() {
 }
 
 (async () => {
+    // Each stage is fault-isolated: a crash in a later stage (e.g. an engine
+    // helper-process crash during the js-error sweep) must never discard the
+    // evidence already gathered by earlier stages. The results file is written
+    // unconditionally at the end.
     for (const engine of ENGINES) {
         process.stdout.write(`== ${engine} ==\n`);
-        await runEngine(engine);
+        try {
+            await runEngine(engine);
+        } catch (e) {
+            process.stdout.write(`  [engine ${engine} aborted: ${String(e).slice(0, 200)}]\n`);
+        }
     }
     // The rate-limit surface is captured last: it intentionally exhausts a
     // throw-away username's allowance and must not perturb the other captures.
     process.stdout.write('== rate-limited ==\n');
-    await runRateLimit();
+    try {
+        await runRateLimit();
+    } catch (e) {
+        process.stdout.write(`  [rate-limited aborted: ${String(e).slice(0, 200)}]\n`);
+    }
     process.stdout.write('== cookie regression ==\n');
-    await runCookieRegression();
+    try {
+        await runCookieRegression();
+    } catch (e) {
+        process.stdout.write(`  [cookie-regression aborted: ${String(e).slice(0, 200)}]\n`);
+    }
     process.stdout.write('== js errors ==\n');
-    await runJsErrorAnalysis();
+    try {
+        await runJsErrorAnalysis();
+    } catch (e) {
+        process.stdout.write(`  [js-errors aborted: ${String(e).slice(0, 200)}]\n`);
+    }
 
     // Aggregate assertion summary across all document captures.
     let total = 0;
     let failed = 0;
     const failedLists = [];
     for (const engine of ENGINES) {
-        for (const rec of (report.engines[engine].captures || [])) {
+        const eng = report.engines[engine] || {};
+        for (const rec of (eng.captures || [])) {
             if (!rec.checks) continue;
             const keys = Object.keys(rec.checks);
             total += keys.length;
@@ -1030,11 +1117,12 @@ async function runJsErrorAnalysis() {
     // raw results never ship a session token.
     const serialized = JSON.stringify(report, null, 2)
         .replace(/sesskey=[^&"']+/g, 'sesskey=REDACTED');
+    const resultName = process.env.ULMS_RESULT_FILE || 'phase2-verify-results.json';
     fs.writeFileSync(
-        path.join(OUT, '..', 'phase2-verify-results.json'),
+        path.join(OUT, '..', resultName),
         serialized,
     );
-    const totalCaptures = ENGINES.reduce((n, e) => n + ((report.engines[e].captures || []).length), 0);
+    const totalCaptures = ENGINES.reduce((n, e) => n + (((report.engines[e] || {}).captures || []).length), 0);
     process.stdout.write(`\nDONE. captures=${totalCaptures} assertions=${total} failed=${failed}\n`);
     if (failedLists.length) {
         process.stdout.write('FAILED CHECKS:\n' + JSON.stringify(failedLists, null, 2) + '\n');
