@@ -268,6 +268,18 @@ final class ulms_safe_error_handler {
             self::render_and_exit($wrapped);
             return true;
         }
+
+        // Respect PHP error suppression (@), severity masks and the effective
+        // error_reporting() level before emitting any custom diagnostic record.
+        // PHP still invokes a user error handler for @-suppressed diagnostics:
+        // under suppression error_reporting() is reduced to the non-suppressible
+        // fatal mask, so this check is false for suppressed warnings/notices and
+        // no ULMS diagnostic is produced. Unsuppressed errors remain observable,
+        // and genuine errors are never discarded while reporting is enabled.
+        if (!(error_reporting() & $errno)) {
+            return false;
+        }
+
         $severity = match ($errno) {
             E_WARNING, E_CORE_WARNING, E_COMPILE_WARNING, E_USER_WARNING => 'warning',
             E_NOTICE, E_USER_NOTICE => 'notice',
