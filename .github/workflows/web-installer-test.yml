@@ -16,7 +16,15 @@ jobs:
         run: echo "REPOSITORY_URL=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" >> $GITHUB_ENV
         shell: bash
 
-      - uses: moodlehq/moodle-webinstaller-test@main
+      # Pinned to an immutable full commit SHA (F-D2).
+      # Original ref: moodlehq/moodle-webinstaller-test@main (mutable floating tag).
+      # Resolved SHA: fdd0c8309fb1b85629dc4922d21c79d01169f7eb
+      #   tip of `main` as of 2026-10-19T07:12:37Z ("Merge pull request #12
+      #   from HuongNV13/useGithubClone"); the repository publishes no tags or
+      #   releases, so there is no tagged release to associate with this commit.
+      # Pinning prevents an upstream change to `main` from altering the code this
+      # workflow executes without review.
+      - uses: moodlehq/moodle-webinstaller-test@fdd0c8309fb1b85629dc4922d21c79d01169f7eb
         with:
           repository: ${{ env.REPOSITORY_URL }}
           branch: ${{ github.ref_name }}
