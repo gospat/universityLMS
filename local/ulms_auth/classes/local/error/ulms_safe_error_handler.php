@@ -196,6 +196,12 @@ final class ulms_safe_error_handler {
                 $text = $result;
             }
         }
+        // Email addresses are personal data and can appear in free text without
+        // a credential-style key, so they are redacted unconditionally.
+        $result = preg_replace('/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/', self::REDACTED, $text);
+        if ($result !== null) {
+            $text = $result;
+        }
         return $text;
     }
 
@@ -254,6 +260,43 @@ final class ulms_safe_error_handler {
             return '[resource]';
         }
         return $data;
+    }
+
+    /**
+     * Emits a sanitised [ULMS_PORTAL_ERROR] operational diagnostic record.
+     *
+     * Producers that can run before (or without) the dashboard logging helper
+     * route their failure payload here so exception details are sanitised by
+     * the same shared redaction mechanism instead of being written raw. The
+     * stable $location identifier is always preserved for correlation, and the
+     * function never fails open: if the payload cannot be sanitised the message
+     * is replaced rather than disclosed.
+     *
+     * @param \Throwable $exception Failure being reported.
+     * @param string $location Stable component identifier for correlation.
+     * @param array $extradata Additional non-sensitive operational context.
+     * @return void
+     */
+    public static function log_portal_error(\Throwable $exception, string $location, array $extradata = []): void {
+        try {
+            $payload = [
+                'location' => $location,
+                'type' => get_class($exception),
+                'code' => $exception->getCode(),
+                'line' => $exception->getLine(),
+                'file' => $exception->getFile(),
+                'message' => $exception->getMessage(),
+                'extra' => $extradata,
+            ];
+            $payload = self::sanitize_diagnostic_context($payload);
+            $json = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            if ($json === false) {
+                $json = '{"location":"' . $location . '","message":"' . self::REDACTED . '"}';
+            }
+            error_log('[ULMS_PORTAL_ERROR] ' . $json);
+        } catch (\Throwable $_) {
+            @error_log('[ULMS_PORTAL_ERROR] {"location":"' . $location . '","message":"' . self::REDACTED . '"}');
+        }
     }
 
     private static function collect_known_secret_values(): array {

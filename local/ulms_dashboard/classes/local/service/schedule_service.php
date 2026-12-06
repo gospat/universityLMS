@@ -224,7 +224,12 @@ class schedule_service {
             if (function_exists('local_ulms_dashboard_log_operational_error')) {
                 local_ulms_dashboard_log_operational_error($_e, 'schedule_service::resolve_allocated_courseids::kortext_adoption', ['actor_userid' => $actor_userid ?? 0]);
             } else {
-                error_log('[ULMS_PORTAL_ERROR] ' . json_encode(['location'=>'schedule_service::resolve_allocated_courseids::kortext_adoption','type'=>get_class($_e),'message'=>$_e->getMessage(),'line'=>$_e->getLine(),'file'=>$_e->getFile()], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE));
+                $ulmssafelog = \local_ulms_auth\local\error\ulms_safe_error_handler::class;
+                if (class_exists($ulmssafelog)) {
+                    $ulmssafelog::log_portal_error($_e, 'schedule_service::resolve_allocated_courseids::kortext_adoption', ['actor_userid' => $actor_userid ?? 0]);
+                } else {
+                    error_log('[ULMS_PORTAL_ERROR] {"location":"schedule_service::resolve_allocated_courseids::kortext_adoption","message":"[REDACTED]"}');
+                }
             }
         }
         $fallback = [];
@@ -393,7 +398,12 @@ class schedule_service {
             if (function_exists('local_ulms_dashboard_log_operational_error')) {
                 local_ulms_dashboard_log_operational_error($_e, 'schedule_service::save_session::sync_calendar_event', ['sessionid' => $id]);
             } else {
-                error_log('[ULMS_PORTAL_ERROR] ' . json_encode(['location'=>'schedule_service::save_session::sync_calendar_event','type'=>get_class($_e),'message'=>$_e->getMessage(),'sessionid'=>$id,'line'=>$_e->getLine(),'file'=>$_e->getFile()], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE));
+                $ulmssafelog = \local_ulms_auth\local\error\ulms_safe_error_handler::class;
+                if (class_exists($ulmssafelog)) {
+                    $ulmssafelog::log_portal_error($_e, 'schedule_service::save_session::sync_calendar_event', ['sessionid' => $id]);
+                } else {
+                    error_log('[ULMS_PORTAL_ERROR] {"location":"schedule_service::save_session::sync_calendar_event","message":"[REDACTED]"}');
+                }
             }
         }
 
@@ -422,7 +432,12 @@ class schedule_service {
                     if (function_exists('local_ulms_dashboard_log_operational_error')) {
                         local_ulms_dashboard_log_operational_error($_e, 'schedule_service::sync_calendar_event::cancel_delete_event', ['sessionid' => $sessionid, 'eventid' => $session->eventid]);
                     } else {
-                        error_log('[ULMS_PORTAL_ERROR] ' . json_encode(['location'=>'schedule_service::sync_calendar_event::cancel_delete_event','type'=>get_class($_e),'message'=>$_e->getMessage(),'sessionid'=>$sessionid,'eventid'=>$session->eventid,'line'=>$_e->getLine(),'file'=>$_e->getFile()], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE));
+                        $ulmssafelog = \local_ulms_auth\local\error\ulms_safe_error_handler::class;
+                        if (class_exists($ulmssafelog)) {
+                            $ulmssafelog::log_portal_error($_e, 'schedule_service::sync_calendar_event::cancel_delete_event', ['sessionid' => $sessionid, 'eventid' => $session->eventid]);
+                        } else {
+                            error_log('[ULMS_PORTAL_ERROR] {"location":"schedule_service::sync_calendar_event::cancel_delete_event","message":"[REDACTED]"}');
+                        }
                     }
                 }
             }
@@ -516,7 +531,12 @@ class schedule_service {
                     if (function_exists('local_ulms_dashboard_log_operational_error')) {
                         local_ulms_dashboard_log_operational_error($_e, 'schedule_service::delete_session::delete_event_inner', ['sessionid' => $sessionid, 'eventid' => $session->eventid]);
                     } else {
-                        error_log('[ULMS_PORTAL_ERROR] ' . json_encode(['location'=>'schedule_service::delete_session::delete_event_inner','type'=>get_class($_e),'message'=>$_e->getMessage(),'sessionid'=>$sessionid,'eventid'=>$session->eventid,'line'=>$_e->getLine(),'file'=>$_e->getFile()], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE));
+                        $ulmssafelog = \local_ulms_auth\local\error\ulms_safe_error_handler::class;
+                        if (class_exists($ulmssafelog)) {
+                            $ulmssafelog::log_portal_error($_e, 'schedule_service::delete_session::delete_event_inner', ['sessionid' => $sessionid, 'eventid' => $session->eventid]);
+                        } else {
+                            error_log('[ULMS_PORTAL_ERROR] {"location":"schedule_service::delete_session::delete_event_inner","message":"[REDACTED]"}');
+                        }
                     }
                 }
             }
@@ -524,7 +544,12 @@ class schedule_service {
             if (function_exists('local_ulms_dashboard_log_operational_error')) {
                 local_ulms_dashboard_log_operational_error($_e, 'schedule_service::delete_session::delete_event_outer', ['sessionid' => $sessionid]);
             } else {
-                error_log('[ULMS_PORTAL_ERROR] ' . json_encode(['location'=>'schedule_service::delete_session::delete_event_outer','type'=>get_class($_e),'message'=>$_e->getMessage(),'sessionid'=>$sessionid,'line'=>$_e->getLine(),'file'=>$_e->getFile()], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE));
+                $ulmssafelog = \local_ulms_auth\local\error\ulms_safe_error_handler::class;
+                if (class_exists($ulmssafelog)) {
+                    $ulmssafelog::log_portal_error($_e, 'schedule_service::delete_session::delete_event_outer', ['sessionid' => $sessionid]);
+                } else {
+                    error_log('[ULMS_PORTAL_ERROR] {"location":"schedule_service::delete_session::delete_event_outer","message":"[REDACTED]"}');
+                }
             }
         }
         return $DB->delete_records(self::SESSION_TABLE, ['id' => (int)$sessionid]);
@@ -585,7 +610,12 @@ class schedule_service {
                     if (function_exists('local_ulms_dashboard_log_operational_error')) {
                         local_ulms_dashboard_log_operational_error($_e, 'schedule_service::get_timetable_cells_for_user::enrolment_scan', ['userid' => $userid, 'role' => $roleshortname]);
                     } else {
-                        error_log('[ULMS_PORTAL_ERROR] ' . json_encode(['location'=>'schedule_service::get_timetable_cells_for_user::enrolment_scan','type'=>get_class($_e),'message'=>$_e->getMessage(),'userid'=>$userid,'role'=>$roleshortname,'line'=>$_e->getLine(),'file'=>$_e->getFile()], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE));
+                        $ulmssafelog = \local_ulms_auth\local\error\ulms_safe_error_handler::class;
+                        if (class_exists($ulmssafelog)) {
+                            $ulmssafelog::log_portal_error($_e, 'schedule_service::get_timetable_cells_for_user::enrolment_scan', ['userid' => $userid, 'role' => $roleshortname]);
+                        } else {
+                            error_log('[ULMS_PORTAL_ERROR] {"location":"schedule_service::get_timetable_cells_for_user::enrolment_scan","message":"[REDACTED]"}');
+                        }
                     }
                 }
             } else {
@@ -725,7 +755,12 @@ class schedule_service {
                         if (function_exists('local_ulms_dashboard_log_operational_error')) {
                             local_ulms_dashboard_log_operational_error($_e, 'schedule_service::resolve_join_url::ensure_bbb_course_module', ['sessionid' => $sessionid, 'moodlecourseid' => $s->moodlecourseid ?? 0, 'title' => (string)$s->title]);
                         } else {
-                            error_log('[ULMS_PORTAL_ERROR] ' . json_encode(['location'=>'schedule_service::resolve_join_url::ensure_bbb_course_module','type'=>get_class($_e),'message'=>$_e->getMessage(),'sessionid'=>$sessionid,'courseid'=>$s->moodlecourseid ?? 0,'line'=>$_e->getLine(),'file'=>$_e->getFile()], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE));
+                            $ulmssafelog = \local_ulms_auth\local\error\ulms_safe_error_handler::class;
+                            if (class_exists($ulmssafelog)) {
+                                $ulmssafelog::log_portal_error($_e, 'schedule_service::resolve_join_url::ensure_bbb_course_module', ['sessionid' => $sessionid, 'moodlecourseid' => $s->moodlecourseid ?? 0, 'title' => (string)$s->title]);
+                            } else {
+                                error_log('[ULMS_PORTAL_ERROR] {"location":"schedule_service::resolve_join_url::ensure_bbb_course_module","message":"[REDACTED]"}');
+                            }
                         }
                     }
                     if ($url === '') {

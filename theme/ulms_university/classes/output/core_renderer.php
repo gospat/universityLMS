@@ -1327,15 +1327,16 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $publicmessage = preg_replace($pattern, '[internal path]', $publicmessage);
         }
 
+        $logmessage = self::scrub_error_detail($message);
         if (!empty($CFG->debugdeveloper) && !empty($backtrace) && function_exists('debugging')) {
             error_log(sprintf(
                 '[ULMS ERROR REF=%s] %s | backtrace=%s',
                 $ref,
-                (string)$message,
-                (is_array($backtrace) || is_object($backtrace)) ? json_encode($backtrace, JSON_UNESCAPED_SLASHES) : (string)$backtrace
+                $logmessage,
+                self::scrub_error_detail($backtrace)
             ));
         } else {
-            error_log(sprintf('[ULMS ERROR REF=%s] %s', $ref, (string)$message));
+            error_log(sprintf('[ULMS ERROR REF=%s] %s', $ref, $logmessage));
         }
 
         $contact = $supportemail ?? ($CFG->supportemail ?? 'support@ulms.local');
@@ -1353,5 +1354,29 @@ class core_renderer extends \theme_boost\output\core_renderer {
             . '</div></div>';
 
         return $html;
+    }
+
+    /**
+     * Scrubs credentials and personal data from a diagnostic detail before it
+     * is written to the PHP error log.
+     *
+     * Theme error messages and backtraces can embed SQL fragments, filesystem
+     * paths and query-string values, so the shared ULMS redaction mechanism is
+     * applied here. The function fails closed: if the shared sanitiser is not
+     * available the detail is withheld rather than logged raw.
+     *
+     * @param mixed $detail Detail value (string or JSON-encodable structure).
+     * @return string Log-safe string.
+     */
+    private static function scrub_error_detail(mixed $detail): string {
+        if (is_array($detail) || is_object($detail)) {
+            $encoded = json_encode($detail, JSON_UNESCAPED_SLASHES);
+            $detail = ($encoded === false) ? '[unencodable]' : $encoded;
+        }
+        $detail = (string)$detail;
+        if (class_exists(\local_ulms_auth\local\error\ulms_safe_error_handler::class)) {
+            return \local_ulms_auth\local\error\ulms_safe_error_handler::scrub_string_secrets($detail);
+        }
+        return '[REDACTED]';
     }
 }

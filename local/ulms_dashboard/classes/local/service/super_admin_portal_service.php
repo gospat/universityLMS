@@ -397,7 +397,12 @@ class super_admin_portal_service {
             if (function_exists('local_ulms_dashboard_log_operational_error')) {
                 local_ulms_dashboard_log_operational_error($e, 'super_admin_portal_service::get_dashboard_view_data::deliveries_kpi', []);
             } else {
-                error_log('[ULMS_PORTAL_ERROR] ' . json_encode(['location'=>'super_admin_portal_service::get_dashboard_view_data::deliveries_kpi','type'=>get_class($e),'message'=>$e->getMessage(),'line'=>$e->getLine(),'file'=>$e->getFile()], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE));
+                $ulmssafelog = \local_ulms_auth\local\error\ulms_safe_error_handler::class;
+                if (class_exists($ulmssafelog)) {
+                    $ulmssafelog::log_portal_error($e, 'super_admin_portal_service::get_dashboard_view_data::deliveries_kpi', []);
+                } else {
+                    error_log('[ULMS_PORTAL_ERROR] {"location":"super_admin_portal_service::get_dashboard_view_data::deliveries_kpi","message":"[REDACTED]"}');
+                }
             }
             $dashboarderror = get_string('superadmin.kpifetcherror', 'local_ulms_dashboard');
             if (!isset($summaryerrors)) {

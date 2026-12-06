@@ -286,7 +286,12 @@ try {
     if (function_exists('local_ulms_dashboard_log_operational_error')) {
         local_ulms_dashboard_log_operational_error($e, 'install_cron::main_action', ['action' => $action ?? '']);
     } else {
-        error_log('[ULMS_PORTAL_ERROR] ' . json_encode(['location'=>'install_cron::main_action','action'=>$action ?? '','type'=>get_class($e),'message'=>$e->getMessage(),'line'=>$e->getLine(),'file'=>$e->getFile()], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE));
+        $ulmssafelog = \local_ulms_auth\local\error\ulms_safe_error_handler::class;
+        if (class_exists($ulmssafelog)) {
+            $ulmssafelog::log_portal_error($e, 'install_cron::main_action', ['action' => $action ?? '']);
+        } else {
+            error_log('[ULMS_PORTAL_ERROR] {"location":"install_cron::main_action","message":"[REDACTED]"}');
+        }
     }
     cli_writeln('ERROR: ' . $e->getMessage(), STDERR);
     exit(1);
