@@ -288,4 +288,48 @@ final class security_headers_test extends \advanced_testcase {
         );
         $this->assertStringContainsString("@header('X-Content-Type-Options: nosniff'", $renderer);
     }
+
+    /**
+     * The standalone Privacy Centre route must emit the same policy.
+     *
+     * local/ulms_privacy/legal.php prints its own document and never enters the
+     * theme renderer pipeline, so the authoritative policy in
+     * inject_http_security_headers() is reached only if the page calls it. Every
+     * other ULMS standalone entry point (local/ulms_auth/index.php and the role
+     * logins) does so behind the same method_exists() guard; legal.php was the one
+     * route that omitted it, so the Privacy Centre pages answered with
+     * Content-Type alone — no CSP, X-Frame-Options, X-Content-Type-Options,
+     * Referrer-Policy or Permissions-Policy. The injection must stay before the
+     * document is printed so the headers are never sent late.
+     */
+    public function test_standalone_legal_route_emits_security_headers(): void {
+        global $CFG;
+
+        $source = file_get_contents($CFG->dirroot . '/local/ulms_privacy/legal.php');
+
+        $this->assertStringContainsString(
+            "method_exists(\\theme_ulms_university\\output\\core_renderer::class, 'inject_http_security_headers')",
+            $source,
+            'legal.php must reuse the theme header policy behind a method_exists guard.'
+        );
+        $this->assertStringContainsString(
+            "\\theme_ulms_university\\output\\core_renderer::inject_http_security_headers();",
+            $source,
+            'legal.php must call the theme header injector.'
+        );
+
+        $inject = strpos($source, 'inject_http_security_headers();');
+        $print = strpos($source, "header('Content-Type: text/html; charset=utf-8');");
+        $this->assertNotFalse($inject, 'The injector call must be present.');
+        $this->assertNotFalse($print, 'The document Content-Type must still be sent.');
+        $this->assertLessThan(
+            $print,
+            $inject,
+            'Security headers must be emitted before the document is printed.'
+        );
+
+        // The route must not hand-roll a second, conflicting copy of the policy.
+        $this->assertStringNotContainsString("header('Content-Security-Policy", $source);
+        $this->assertStringNotContainsString("header('X-Frame-Options", $source);
+    }
 }

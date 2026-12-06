@@ -5,6 +5,22 @@ require_once(__DIR__ . '/../../config.php');
 @include_once($CFG->dirroot . '/local/ulms_dashboard/lib.php');
 @include_once(__DIR__ . '/lib.php');
 
+// This route prints its own document and never enters the theme renderer
+// pipeline, so the authoritative HTTP security-header policy in
+// theme_ulms_university\output\core_renderer::inject_http_security_headers()
+// is only reached if we call it explicitly — exactly as every other ULMS
+// standalone entry point does. Without this call the Privacy Centre pages were
+// answered with Content-Type alone: no CSP, no X-Frame-Options,
+// X-Content-Type-Options, Referrer-Policy or Permissions-Policy. The
+// method_exists() guard keeps the page working if the theme is ever absent or
+// older than the policy method. It is emitted here, before the document is
+// printed below, so the headers are never sent late; the policy's
+// style-src/script-src 'unsafe-inline' allowances cover this page's inline
+// <style> block and the consent banner's inline script in additionalhtmlfooter.
+if (method_exists(\theme_ulms_university\output\core_renderer::class, 'inject_http_security_headers')) {
+    \theme_ulms_university\output\core_renderer::inject_http_security_headers();
+}
+
 if (function_exists('local_ulms_dashboard_mark_request_start')) {
     local_ulms_dashboard_mark_request_start();
 }
