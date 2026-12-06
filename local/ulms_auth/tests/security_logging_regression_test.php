@@ -343,4 +343,32 @@ final class security_logging_regression_test extends \advanced_testcase {
         $this->assertStringNotContainsString('QZFIXPWD_77', $rendered);
         $this->assertStringContainsString('fatal', $rendered);
     }
+
+    /**
+     * Regression: the handler's own path-shortening walk must terminate when no
+     * ancestor directory is named "moodle" and CFG_DIRROOT_CONST is absent.
+     *
+     * The CI checkout (/home/runner/work/<repo>/<repo>) has no "moodle"
+     * ancestor and the CI config template does not define CFG_DIRROOT_CONST, so
+     * before the no-progress guard this walk reached the filesystem root and
+     * looped forever, hanging the whole PHPUnit run instead of returning. The
+     * subprocess fixture leaves the constant undefined so the condition is
+     * reproduced deterministically on any host.
+     */
+    public function test_path_shortening_terminates_without_moodle_ancestor_or_constant(): void {
+        if (!function_exists('exec')) {
+            $this->markTestSkipped('exec() is unavailable; subprocess verification cannot run.');
+        }
+
+        $fixture = __DIR__ . '/fixtures/ulms_safe_handler_probe.php';
+        $log = make_request_directory() . '/safe_handler_noroot.log';
+
+        $output = [];
+        $code = 0;
+        @exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($fixture) . ' noroot ' . escapeshellarg($log) . ' 2>&1', $output, $code);
+        $rendered = implode("\n", $output);
+
+        $this->assertSame(0, $code, 'The handler must terminate without looping. Output: ' . $rendered);
+        $this->assertStringContainsString('DONE-NOROOT', $rendered);
+    }
 }

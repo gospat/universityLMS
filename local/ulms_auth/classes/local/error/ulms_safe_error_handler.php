@@ -498,12 +498,22 @@ final class ulms_safe_error_handler {
         if (defined('CFG_DIRROOT_CONST')) {
             $root = CFG_DIRROOT_CONST;
         } else {
+            // Walk up from this file looking for the Moodle root. The walk must
+            // terminate even when no ancestor is named "moodle" (for example the
+            // CI checkout /home/runner/work/<repo>/<repo>). Without a no-progress
+            // guard, dirname('/') returns '/' forever and the error handler loops
+            // indefinitely instead of rendering.
             $root = __DIR__;
-            while ($root !== '' && basename($root) !== 'moodle') {
-                $root = dirname($root);
+            while (basename($root) !== 'moodle') {
+                $parent = dirname($root);
+                if ($parent === $root || $parent === '' || $parent === '.') {
+                    $root = '';
+                    break;
+                }
+                $root = $parent;
             }
         }
-        if ($root !== '' && str_starts_with($p, $root)) {
+        if ($root !== '' && $root !== '/' && str_starts_with($p, $root)) {
             return '[MOODLE_ROOT]' . substr($p, strlen($root));
         }
         $home = $_SERVER['HOME'] ?? '';
@@ -560,7 +570,11 @@ final class ulms_safe_error_handler {
             return;
         }
         while (ob_get_level() > 0) {
-            @ob_end_clean();
+            // Guard against a non-removable buffer spinning this loop forever;
+            // mirrors lib/setup.php "Prevent infinite loop when buffer can not be closed".
+            if (!@ob_end_clean()) {
+                break;
+            }
         }
         $wrapped = new \ErrorException($err['message'], 0, $err['type'], $err['file'], $err['line']);
         self::render_and_exit($wrapped, true);
@@ -710,7 +724,11 @@ final class ulms_safe_error_handler {
 
     private static function render_branded_page_and_exit(int $httpcode, string $errorid, ?\Throwable $ex): void {
         while (ob_get_level() > 0) {
-            @ob_end_clean();
+            // Guard against a non-removable buffer spinning this loop forever;
+            // mirrors lib/setup.php "Prevent infinite loop when buffer can not be closed".
+            if (!@ob_end_clean()) {
+                break;
+            }
         }
         $branding = self::resolve_branding();
         $brand_name_html = htmlspecialchars($branding['name'], ENT_QUOTES, 'UTF-8');

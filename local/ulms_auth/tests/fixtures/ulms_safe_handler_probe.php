@@ -34,11 +34,18 @@
  */
 
 define('MOODLE_INTERNAL', true);
-define('CFG_DIRROOT_CONST', '/srv/ulms');
 define('CLI_SCRIPT', true);
 
 $mode = $argv[1] ?? 'suppression';
 $log = $argv[2] ?? sys_get_temp_dir() . '/ulms_safe_handler_probe.log';
+
+// The 'noroot' mode deliberately leaves CFG_DIRROOT_CONST undefined so the
+// handler's own dirname() walk (used to shorten paths when the wrapper config
+// is absent, as in the CI checkout) is exercised. It must terminate rather than
+// loop forever when no ancestor directory is named "moodle".
+if ($mode !== 'noroot') {
+    define('CFG_DIRROOT_CONST', '/srv/ulms');
+}
 
 @unlink($log);
 ini_set('error_log', $log);
@@ -62,6 +69,18 @@ if ($mode === 'suppression') {
 if ($mode === 'fatal') {
     trigger_error('fatal token=QZFIXTOKEN_66 password=QZFIXPWD_77', E_USER_ERROR);
     echo "UNREACHABLE\n";
+    exit(0);
+}
+
+if ($mode === 'noroot') {
+    error_reporting(E_ALL);
+    $handled = \local_ulms_auth\local\error\ulms_safe_error_handler::handle_error(
+        E_WARNING,
+        'QZFIXNOROOT',
+        __FILE__,
+        __LINE__
+    );
+    echo $handled ? "DONE-NOROOT\n" : "SKIPPED-NOROOT\n";
     exit(0);
 }
 
