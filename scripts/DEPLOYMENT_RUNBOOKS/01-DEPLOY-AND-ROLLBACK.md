@@ -6,8 +6,18 @@
 **Working copy model (verified)**: a **Git checkout on the `main` branch**, with a
 **locally modified production `config.php`**. There is **no** parallel-release-directory
 and **no** symlink-swap architecture in production; do not assume one exists.
-**Runtime user**: `www-data`.
+**Deployment account**: `bells-lms` (owns and writes the application source).
+**Runtime user**: `www-data` (reads source; writes only to `/var/lib/moodledata`).
 **Cutover model**: in-place fast-forward of the working tree (maintenance mode around it).
+
+> **Ownership model (authoritative).** `05-PERMISSIONS-AND-OWNERSHIP.md` is the
+> authoritative source for file ownership and permissions. Application source
+> `/var/www/universityLMS` is owned **`bells-lms:www-data`** (dirs `0755`, files
+> `0644`); `config.php` / `.env` are `bells-lms:www-data` `0640`; Moodle data
+> `/var/lib/moodledata` is `www-data:www-data` `0750`; backup dir `0700`, private
+> backup files `0600`. **Never** run `chown -R www-data:www-data /var/www/universityLMS`
+> or `chmod -R 777`. Run the 8-item read-only pre-upgrade gate in
+> `05-PERMISSIONS-AND-OWNERSHIP.md` §4 after every deploy.
 
 > **Verified production environment (do not assume otherwise).** The production
 > application lives at `/var/www/universityLMS` and runs directly from that Git
@@ -116,7 +126,7 @@ checkout can never have replaced it.
 
 ```bash
 sudo cp -a "$BACKUP_DIR/config.php.$TIMESTAMP" "$APP_DIR/config.php"
-sudo chown www-data:www-data "$APP_DIR/config.php"
+sudo chown bells-lms:www-data "$APP_DIR/config.php"
 sudo chmod 0640 "$APP_DIR/config.php"
 sudo -u www-data php -r 'define("CLI_SCRIPT", true); require "/var/www/universityLMS/config.php"; echo "config OK\n";'
 ```
@@ -209,7 +219,7 @@ sudo cp -a "$APP_DIR/config.php" "$BACKUP_DIR/config.php.pre-rollback.$TIMESTAMP
 sudo -u www-data git checkout "$PREVIOUS_SHA"
 sudo cp -a "$BACKUP_DIR/config.php.$TIMESTAMP" "$APP_DIR/config.php" 2>/dev/null \
   || sudo cp -a "$BACKUP_DIR"/config.php.* "$APP_DIR/config.php"
-sudo chown www-data:www-data "$APP_DIR/config.php"
+sudo chown bells-lms:www-data "$APP_DIR/config.php"
 sudo -u www-data git rev-parse HEAD    # must equal $PREVIOUS_SHA
 ```
 
@@ -311,7 +321,7 @@ Run within 10 minutes of Step 11 completion. Record results in the deploy ticket
 | T3 | **404** on privacy / consent / routes that should route to `index.php` | Nginx `try_files` missing `/index.php?$query_string` fallback | 1. Edit `/etc/nginx/sites-available/ulms.conf` → `try_files $uri $uri/ /index.php?$query_string;` 2. `nginx -t` + `systemctl reload nginx` |
 | T4 | `upgrade.php` fails immediately on DB lock | Stale `upgrade.lock` left from prior interrupted upgrade | 1. `ls /var/moodledata/upgrade.lock` 2. `rm /var/moodledata/upgrade.lock` 3. Re-run `php admin/cli/upgrade.php --non-interactive` |
 | T5 | PHP-FPM OOM / 504 spikes under light load | `pm.max_children` too low for traffic OR memory_limit small | 1. `vi /etc/php/8.2/fpm/pool.d/www.conf` → raise `pm.max_children` (formula: RAM_GB * 10 / per_process_MB) 2. Raise `memory_limit` in `php.ini` 3. `systemctl restart php8.2-fpm` |
-| T6 | Asset URLs (CSS/JS) return 404 after deploy | New code not owned by www-data OR SCSS build did not run | 1. `sudo chown -R www-data:www-data /var/www/universityLMS` 2. Re-run `npx grunt sass` in `/var/www/universityLMS` 3. Purge caches |
+| T6 | Asset URLs (CSS/JS) return 404 after deploy | Source not readable by `www-data` (e.g. restrictive deploy umask) OR SCSS build did not run | 1. Verify readability: `sudo -u www-data test -r /var/www/universityLMS/index.php && echo OK`. 2. Remediate the **specific** path only: `sudo chown bells-lms:www-data <path> && sudo chmod 0644 <file> / 0755 <dir>` (see `05-PERMISSIONS-AND-OWNERSHIP.md` §5). **Never** `chown -R www-data:www-data`. 3. Re-run `npx grunt sass` in `/var/www/universityLMS` 4. Purge caches |
 | T7 | Curl healthz returns **500** after opcache_reset | OPcache restarted with invalidated filemap, `stat` cache stale | 1. Wait 10s + retry 2. `systemctl restart php8.2-fpm` 3. If still 500, tail `/var/log/nginx/error.log` for actual PHP stack trace |
 | T8 | Composer install exits 1 on "Killed" (no error) | Composer ran out of memory | Re-run: `COMPOSER_MEMORY_LIMIT=-1 sudo -u www-data composer install --no-dev --optimize-autoloader` |
 | T9 | MySQL `ERROR 1205 (HY000): Lock wait timeout exceeded` during upgrade | Long-running SELECTs / cron jobs block DDL | 1. `mysql -e "SHOW FULL PROCESSLIST;"` find long-running query 2. `mysql -e "KILL <id>;"` 3. Re-run upgrade |

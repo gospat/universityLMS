@@ -60,6 +60,26 @@ troubleshooting.
 > (`.env.example`) — zero Bells strings will ever be rendered on public
 > pages if you start with §16 and edit only `.env` + template tokens.
 
+> ### 🔐 Ownership model correction (F-D4) — read before any deploy
+> The authoritative file-ownership and permission model is
+> **`scripts/DEPLOYMENT_RUNBOOKS/05-PERMISSIONS-AND-OWNERSHIP.md`**. Where this
+> document states a different ownership model, **that runbook wins**:
+> - Application source `/var/www/universityLMS` → **`bells-lms:www-data`**
+>   (dirs `0755`, files `0644`). The deployment account `bells-lms` owns the
+>   source and performs all Git/composer/deploy operations; `www-data` only
+>   reads it at runtime.
+> - Moodle data `/var/lib/moodledata` → **`www-data:www-data`** (`0750`).
+> - Production configuration (`config.php`, `.env`) → `bells-lms:www-data` `0640`.
+> - Backup directory `0700`; private backup files `0600`.
+> - **Never** `chmod -R 777`, **never** `chown -R www-data:www-data` on the
+>   application tree, and **never** apply the backup umask (`0027`) to Git
+>   checkout / deploy operations. See runbook 05 §3–§5.
+>
+> Run the **8-item read-only pre-upgrade permission gate** (runbook 05 §4) after
+> every deploy and before every Moodle upgrade, and record the output on the
+> deployment ticket. The gate is read-only; **do not execute remediations on
+> production** without an approved change window and a verified backup.
+
 ---
 
 ## 1. Architecture Overview
@@ -238,11 +258,13 @@ SMTP_SECURE=tls
 sudo bash -c '
   APP_WWW_DIR=/var/www/ulms
   mkdir -p "$APP_WWW_DIR"
-  chown www-data:www-data "$APP_WWW_DIR"
+  # Application source owned by the deployment account, group-readable by www-data
+  # (runbook 05). Do NOT chown source to www-data.
+  chown bells-lms:www-data "$APP_WWW_DIR"
   cd "$APP_WWW_DIR/.."
   git clone --branch main https://github.com/gospat/universityLMS.git ulms
   cd "$APP_WWW_DIR"
-  chown -R www-data:www-data .
+  chown -R bells-lms:www-data .
   git rev-parse --short HEAD > ./var/run/deployed-commit.txt
   echo "Deployed commit: $(cat ./var/run/deployed-commit.txt)"
 '
@@ -1218,15 +1240,13 @@ sudo git clone --branch main --depth 1 --single-branch \
 sudo bash -c "cd $NEWSRC && git reset --hard $COMMIT_NEW" 2>/dev/null || true
 # Copy .env from LIVE — NEVER overwrite, NEVER edit, NEVER place under the new dir via any deploy helper.
 sudo cp -a /var/www/.env "$NEWSRC/.env"
-sudo chown root:root -R "$NEWSRC"
-sudo chmod -R a-w "$NEWSRC"
-sudo chmod -R u+w "$NEWSRC"
+# Application source ownership per runbook 05 (bells-lms:www-data), NOT root:root.
+sudo chown -R bells-lms:www-data "$NEWSRC"
 sudo find "$NEWSRC" -type d -exec chmod 0755 {} \;
 sudo find "$NEWSRC" -type f -exec chmod 0644 {} \;
-# Ensure config.php and .env are root-owned, NOT writable by www-data:
-sudo chown root:root "$NEWSRC/config.php" "$NEWSRC/.env"
+# Ensure config.php and .env are NOT writable by www-data, group-readable only:
+sudo chown bells-lms:www-data "$NEWSRC/config.php" "$NEWSRC/.env"
 sudo chmod 0640 "$NEWSRC/config.php" "$NEWSRC/.env"
-sudo chmod go-rwx "$NEWSRC/.env"
 # Ensure moodledata stays READ ONLY for code — www-data writes go only to dataroot.
 ```
 
@@ -1317,12 +1337,12 @@ sudo systemctl reload nginx
 cd /var/www
 sudo mv universityLMS universityLMS.failed.$STAMP
 sudo mv "$NEWSRC" universityLMS
-sudo chown -R root:root /var/www/universityLMS
+# Application source ownership per runbook 05 (bells-lms:www-data), NOT root:root.
+sudo chown -R bells-lms:www-data /var/www/universityLMS
 sudo find /var/www/universityLMS -type d -exec chmod 0755 {} \;
 sudo find /var/www/universityLMS -type f -exec chmod 0644 {} \;
-sudo chown root:root /var/www/universityLMS/config.php /var/www/universityLMS/.env
+sudo chown bells-lms:www-data /var/www/universityLMS/config.php /var/www/universityLMS/.env
 sudo chmod 0640 /var/www/universityLMS/config.php /var/www/universityLMS/.env
-sudo chmod go-rwx /var/www/universityLMS/.env
 
 # (6) Post-swap cache purge + opcache reset + verify.
 sudo -u www-data php8.3 /var/www/universityLMS/admin/cli/purge_caches.php
