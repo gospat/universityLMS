@@ -210,7 +210,16 @@ class login_rate_limit {
      */
     private static function emit_429_and_exit(int $retryafter, string $bucket, string $ip, string $identifier): void {
         while (ob_get_level() > 0) {
-            @ob_end_clean();
+            // Guard against a non-removable buffer spinning this loop forever. A buffer
+            // started without PHP_OUTPUT_HANDLER_REMOVABLE cannot be closed, so
+            // ob_end_clean() returns false and the level never falls. Mirrors the ULMS
+            // error handler and lib/setup.php ("Prevent infinite loop when buffer can not
+            // be closed"). Without this the PHP-FPM worker would spin instead of emitting
+            // the branded 429 response, so the loop must stop as soon as it cannot make
+            // forward progress.
+            if (!@ob_end_clean()) {
+                break;
+            }
         }
         $retryafter = max(1, $retryafter);
         $branding = self::resolve_branding();

@@ -132,6 +132,96 @@ final class bootstrap_output_buffer_guard_test extends \advanced_testcase {
     }
 
     /**
+     * Every buffer-draining loop must contain a forward-progress escape.
+     *
+     * The opening clause `while (ob_get_level() > 0)` alone is NOT sufficient: a
+     * buffer started without PHP_OUTPUT_HANDLER_REMOVABLE can never be closed, so
+     * @ob_end_clean() returns false and ob_get_level() never falls, and the loop
+     * spins forever (a PHP-FPM worker is lost per occurrence). Each drain body
+     * must therefore `break` as soon as it cannot make progress.
+     *
+     * The root bootstrap (config.php) is deliberately excluded: it is governed by
+     * a separate approval and is replaced by the CI template during PHPUnit runs.
+     * This test covers the ULMS plugin and theme trees the stabilisation owns.
+     */
+    public function test_every_buffer_drain_loop_has_a_forward_progress_escape(): void {
+        $bad = [];
+
+        foreach ($this->ulms_plugin_theme_php_files() as $path) {
+            $source = file_get_contents($path);
+            if ($source === false) {
+                continue;
+            }
+
+            foreach ($this->drain_loops_without_escape($source) as $offset) {
+                $bad[] = $path . ' (byte ' . $offset . ')';
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $bad,
+            "These `while (ob_get_level() > 0)` drains have no forward-progress escape, so they " .
+            "spin forever when a non-removable buffer is open:\n" . implode("\n", $bad)
+        );
+    }
+
+    /**
+     * Returns the byte offsets of `while (ob_get_level() > 0) { ... }` loops whose
+     * body contains no `break`, i.e. that cannot guarantee forward progress.
+     *
+     * @param string $source PHP source.
+     * @return int[]
+     */
+    private function drain_loops_without_escape(string $source): array {
+        $pattern = '/while\s*\(\s*ob_get_level\s*\(\s*\)\s*>\s*0\s*\)\s*\{/';
+        preg_match_all($pattern, $source, $matches, PREG_OFFSET_CAPTURE);
+
+        $bad = [];
+        foreach ($matches[0] as $match) {
+            $body = $this->extract_brace_body($source, (int)$match[1] + strlen($match[0]) - 1);
+            if (!preg_match('/\bbreak\s*;/', $body)) {
+                $bad[] = (int)$match[1];
+            }
+        }
+
+        return $bad;
+    }
+
+    /**
+     * Returns the text between the brace at $open and its matching closing brace.
+     *
+     * @param string $source PHP source.
+     * @param int $open Offset of the opening brace.
+     * @return string
+     */
+    private function extract_brace_body(string $source, int $open): string {
+        $depth = 0;
+        $body = '';
+        $length = strlen($source);
+
+        for ($i = $open; $i < $length; $i++) {
+            $char = $source[$i];
+            if ($char === '{') {
+                $depth++;
+                if ($depth === 1) {
+                    continue;
+                }
+            } elseif ($char === '}') {
+                $depth--;
+                if ($depth === 0) {
+                    break;
+                }
+            }
+            if ($depth >= 1) {
+                $body .= $char;
+            }
+        }
+
+        return $body;
+    }
+
+    /**
      * ULMS-owned PHP entry points and support files, excluding test fixtures.
      *
      * @return string[]
@@ -145,6 +235,19 @@ final class bootstrap_output_buffer_guard_test extends \advanced_testcase {
         if (is_readable($configpath)) {
             $files[] = $configpath;
         }
+
+        return array_merge($files, $this->ulms_plugin_theme_php_files());
+    }
+
+    /**
+     * PHP files under the ULMS plugin and theme trees (the root config excluded).
+     *
+     * @return string[]
+     */
+    private function ulms_plugin_theme_php_files(): array {
+        global $CFG;
+
+        $files = [];
 
         foreach (['/local', '/theme/ulms_university'] as $tree) {
             $base = $CFG->dirroot . $tree;

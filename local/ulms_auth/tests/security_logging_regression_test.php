@@ -371,4 +371,231 @@ final class security_logging_regression_test extends \advanced_testcase {
         $this->assertSame(0, $code, 'The handler must terminate without looping. Output: ' . $rendered);
         $this->assertStringContainsString('DONE-NOROOT', $rendered);
     }
+
+    /**
+     * Strengthened regression: the handler's directory-traversal walk must
+     * terminate under every layout condition, not only the single "no moodle
+     * ancestor" case.
+     *
+     * Each layout is generated and probed in an isolated subprocess that is
+     * bounded by a hard timeout, so a regression that reintroduces the
+     * no-progress walk fails the test instead of hanging the whole suite.
+     */
+    public function test_path_shortening_walk_terminates_under_all_layout_conditions(): void {
+        if (!function_exists('proc_open')) {
+            $this->markTestSkipped('proc_open() is unavailable; bounded subprocess verification cannot run.');
+        }
+
+        $fixture = __DIR__ . '/fixtures/ulms_path_walk_probe.php';
+
+        // 1. Checkout with no ancestor named "moodle" (e.g. the CI checkout).
+        $this->assertWalkTerminates(
+            $fixture,
+            'nomoodle (no moodle ancestor, no CFG_DIRROOT_CONST)',
+            ['nomoodle', '%BASE%/app/local/ulms_auth/classes/local/error/foo/bar.php'],
+            ['/app/local/ulms_auth/classes/local/error/foo/bar.php'],
+            ['[MOODLE_ROOT]']
+        );
+
+        // 2. Checkout with an ancestor named "moodle".
+        $this->assertWalkTerminates(
+            $fixture,
+            'moodle (moodle ancestor present)',
+            ['moodle', '%BASE%/moodle/local/ulms_auth/classes/local/error/foo/bar.php'],
+            ['result=[MOODLE_ROOT]/local/ulms_auth/classes/local/error/foo/bar.php'],
+            []
+        );
+
+        // 3. CFG_DIRROOT_CONST defined: the walk is not used, but must still return.
+        $this->assertWalkTerminates(
+            $fixture,
+            'const (CFG_DIRROOT_CONST defined)',
+            ['const', '%BASE%/pluginroot/local/ulms_auth/classes/local/error/foo/bar.php'],
+            ['result=[MOODLE_ROOT]/local/ulms_auth/classes/local/error/foo/bar.php'],
+            []
+        );
+
+        // 4. Filesystem root as the probe path (dirname('/') === '/').
+        $this->assertWalkTerminates(
+            $fixture,
+            'filesystem root probe',
+            ['nomoodle', '/'],
+            ["result=/\n"],
+            []
+        );
+    }
+
+    /**
+     * Regression: the walk must also terminate when it is reached from the
+     * bootstrap, the exception handler and the shutdown handler, and it must
+     * drain a non-removable output buffer without spinning.
+     *
+     * Bootstrap and exception run as CLI; shutdown emulates a web fatal with a
+     * non-removable buffer open, so the registered shutdown handler must run its
+     * guarded drain before rendering.
+     */
+    public function test_path_shortening_walk_terminates_in_bootstrap_cli_shutdown_and_exception_contexts(): void {
+        if (!function_exists('proc_open')) {
+            $this->markTestSkipped('proc_open() is unavailable; bounded subprocess verification cannot run.');
+        }
+
+        $fixture = __DIR__ . '/fixtures/ulms_safe_handler_probe.php';
+        $log = make_request_directory() . '/safe_handler_contexts.log';
+
+        // [mode, expected exit code, required output marker].
+        $cases = [
+            'early bootstrap + CLI (noroot)' => ['noroot', 0, 'DONE-NOROOT'],
+            'exception-handling context (exception)' => ['exception', 1, 'QZFIXEXC'],
+            'shutdown context + non-removable buffer (shutdown)' => ['shutdown', 1, 'Something went wrong'],
+        ];
+
+        foreach ($cases as $label => $case) {
+            $mode = $case[0];
+            $expectedcode = $case[1];
+            $marker = $case[2];
+            $result = $this->run_bounded_subprocess([PHP_BINARY, $fixture, $mode, $log]);
+            $this->assertFalse(
+                $result['timedout'],
+                'Context "' . $label . '" hung: the walk or the buffer drain failed to make progress. Output: ' . $result['out']
+            );
+            $this->assertSame(
+                $expectedcode,
+                $result['code'],
+                'Context "' . $label . '" exited with an unexpected code. Output: ' . $result['out']
+            );
+            $this->assertStringContainsString($marker, $result['out'], 'Context "' . $label . '" marker.');
+        }
+    }
+
+    /**
+     * Regression: the corrected output-buffer drain must stop as soon as a
+     * buffer cannot be closed, rather than spinning on a non-removable buffer.
+     *
+     * The probe is bounded and the caller applies a hard timeout, so a
+     * regressed drain cannot hang the suite.
+     */
+    public function test_output_buffer_drain_is_bounded_in_subprocess(): void {
+        if (!function_exists('proc_open')) {
+            $this->markTestSkipped('proc_open() is unavailable; bounded subprocess verification cannot run.');
+        }
+
+        $fixture = __DIR__ . '/fixtures/ulms_ob_drain_probe.php';
+
+        // A buffer opened without PHP_OUTPUT_HANDLER_REMOVABLE cannot be closed.
+        $inspect = $this->run_bounded_subprocess([PHP_BINARY, $fixture, 'inspect']);
+        $this->assertFalse($inspect['timedout'], 'Buffer inspection hung. Output: ' . $inspect['out']);
+        $this->assertSame(0, $inspect['code']);
+        $this->assertStringContainsString(
+            'INSPECT level_before=1 ret=false level_after=1',
+            $inspect['out'],
+            'A non-removable buffer must not be closable.'
+        );
+
+        // The corrected drain recognises that and returns immediately.
+        $guarded = $this->run_bounded_subprocess([PHP_BINARY, $fixture, 'guarded']);
+        $this->assertFalse($guarded['timedout'], 'Guarded drain hung. Output: ' . $guarded['out']);
+        $this->assertSame(0, $guarded['code']);
+        $this->assertStringContainsString(
+            'GUARDED progressed=0 level=1',
+            $guarded['out'],
+            'The guarded drain must break without spinning on the non-removable buffer.'
+        );
+    }
+
+    /**
+     * Runs the walk fixture for one layout and asserts bounded, clean termination.
+     *
+     * @param string $fixture Walk fixture path.
+     * @param string $label Human-readable condition label.
+     * @param string[] $args Fixture arguments.
+     * @param string[] $mustcontain Substrings the output must contain.
+     * @param string[] $mustnotcontain Substrings the output must not contain.
+     * @return void
+     */
+    private function assertWalkTerminates(
+        string $fixture,
+        string $label,
+        array $args,
+        array $mustcontain,
+        array $mustnotcontain
+    ): void {
+        $result = $this->run_bounded_subprocess(array_merge([PHP_BINARY, $fixture], $args));
+
+        $this->assertFalse(
+            $result['timedout'],
+            'The path-shortening walk hung for condition "' . $label . '". Output: ' . $result['out']
+        );
+        $this->assertSame(
+            0,
+            $result['code'],
+            'Condition "' . $label . '" must exit cleanly. Output: ' . $result['out']
+        );
+        $this->assertStringContainsString('WALK-OK ', $result['out'], 'Condition "' . $label . '" produced no result.');
+
+        foreach ($mustcontain as $needle) {
+            $this->assertStringContainsString($needle, $result['out'], 'Condition "' . $label . '" output.');
+        }
+        foreach ($mustnotcontain as $needle) {
+            $this->assertStringNotContainsString($needle, $result['out'], 'Condition "' . $label . '" output.');
+        }
+    }
+
+    /**
+     * Runs a subprocess with a hard wall-clock timeout.
+     *
+     * The termination regressions must FAIL, not hang, if the walk or the buffer
+     * drain ever regresses, so every subprocess is bounded. The poll loop always
+     * sleeps and always honours a deadline, so the harness itself can never spin
+     * (this introduces no unbounded loop).
+     *
+     * @param string[] $command Command and arguments (no shell is used).
+     * @param int $timeout Seconds before the child is killed.
+     * @return array{out:string,code:int,timedout:bool}
+     */
+    private function run_bounded_subprocess(array $command, int $timeout = 15): array {
+        $descriptors = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
+        $proc = proc_open($command, $descriptors, $pipes);
+        if (!is_resource($proc)) {
+            return ['out' => '', 'code' => -1, 'timedout' => false];
+        }
+
+        fclose($pipes[0]);
+        stream_set_blocking($pipes[1], false);
+        stream_set_blocking($pipes[2], false);
+
+        $out = '';
+        $exitcode = null;
+        $deadline = microtime(true) + $timeout;
+
+        // Bounded poll: the loop condition is the wall-clock deadline, so it can
+        // never run unconditionally, and it always sleeps between checks.
+        while (microtime(true) <= $deadline) {
+            $out .= (string)stream_get_contents($pipes[1]);
+            $out .= (string)stream_get_contents($pipes[2]);
+
+            $status = proc_get_status($proc);
+            if (!$status['running']) {
+                $exitcode = (int)$status['exitcode'];
+                break;
+            }
+            usleep(50000);
+        }
+
+        $timedout = ($exitcode === null);
+        if ($timedout) {
+            proc_terminate($proc, 9);
+        }
+
+        $out .= (string)stream_get_contents($pipes[1]);
+        $out .= (string)stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        $closecode = proc_close($proc);
+
+        return [
+            'out' => $out,
+            'code' => $exitcode ?? $closecode,
+            'timedout' => $timedout,
+        ];
+    }
 }
