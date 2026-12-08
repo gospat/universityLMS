@@ -39,7 +39,15 @@ function ulms_emergency_shutdown_fallback(): void {
         return;
     }
     while (ob_get_level() > 0) {
-        @ob_end_clean();
+        // Forward-progress escape: a buffer started without PHP_OUTPUT_HANDLER_REMOVABLE
+        // can never be closed, so @ob_end_clean() returns false and ob_get_level() never
+        // falls. Without this guard the drain spins forever and loses a PHP-FPM worker.
+        // This mirrors the canonical idiom in lib/setup.php ("Prevent infinite loop when
+        // buffer can not be closed"). @ob_end_clean() returns false exactly when no
+        // progress is possible, so an explicit level comparison would be redundant.
+        if (!@ob_end_clean()) {
+            break;
+        }
     }
     @header_remove('Content-Length');
     @http_response_code(500);

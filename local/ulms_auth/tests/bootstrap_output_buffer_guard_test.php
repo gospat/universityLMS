@@ -80,7 +80,9 @@ final class bootstrap_output_buffer_guard_test extends \advanced_testcase {
     }
 
     /**
-     * The wrapper must still own a shutdown fallback that drains the buffer safely.
+     * The wrapper must still own a shutdown fallback that drains the buffer safely
+     * and, critically, makes forward progress: a non-removable buffer must break
+     * the drain rather than spin the worker forever.
      *
      * Asserted only against the ULMS wrapper when it is the file present: the CI
      * template is a different file and never contains this function.
@@ -102,9 +104,57 @@ final class bootstrap_output_buffer_guard_test extends \advanced_testcase {
         }
 
         $this->assertMatchesRegularExpression(
-            '/while\s*\(\s*ob_get_level\s*\(\s*\)\s*>\s*0\s*\)\s*\{\s*@ob_end_clean\s*\(\s*\)\s*;/',
+            '/while\s*\(\s*ob_get_level\s*\(\s*\)\s*>\s*0\s*\)\s*\{\s*if\s*\(\s*!\s*@ob_end_clean\s*\(\s*\)\s*\)\s*\{\s*break\s*;\s*\}\s*\}/s',
             $source,
-            'The bootstrap fallback must drain every open buffer with a guarded loop.'
+            'The bootstrap fallback must drain every open buffer with a guarded loop that breaks ' .
+            'as soon as a buffer cannot be closed (forward progress).'
+        );
+    }
+
+    /**
+     * The real bootstrap drain is executed in an isolated, bounded subprocess.
+     *
+     * The fixture reads the actual root config.php, extracts the fatal-branch
+     * drain from ulms_emergency_shutdown_fallback() and runs that verbatim source
+     * with a non-removable buffer open. The corrected drain returns immediately;
+     * a regression that drops the forward-progress escape spins and is caught by
+     * the hard timeout, so the test fails instead of hanging the suite.
+     */
+    public function test_bootstrap_drain_is_bounded_in_subprocess(): void {
+        global $CFG;
+
+        if (!function_exists('proc_open')) {
+            $this->markTestSkipped('proc_open() is unavailable; bounded subprocess verification cannot run.');
+        }
+
+        $configpath = $CFG->dirroot . '/config.php';
+        $source = is_readable($configpath) ? (string)file_get_contents($configpath) : '';
+
+        if (strpos($source, 'ulms_emergency_shutdown_fallback') === false) {
+            // The CI template is in place instead of the ULMS wrapper; there is no
+            // bootstrap drain to exercise in this environment.
+            $this->assertStringNotContainsString('@ob_end_flush', $source);
+
+            return;
+        }
+
+        $fixture = __DIR__ . '/fixtures/ulms_ob_drain_probe.php';
+        $result = $this->run_bounded_subprocess([PHP_BINARY, $fixture, 'bootstrap', $configpath]);
+
+        $this->assertFalse(
+            $result['timedout'],
+            'The bootstrap drain failed to make forward progress on a non-removable buffer '
+            . '(regression to an unguarded drain). Output: ' . $result['out']
+        );
+        $this->assertSame(
+            0,
+            $result['code'],
+            'The bootstrap drain probe must exit cleanly. Output: ' . $result['out']
+        );
+        $this->assertStringContainsString(
+            'BOOTSTRAP-DRAIN level_before=1 level_after=1',
+            $result['out'],
+            'The bootstrap drain must stop as soon as the non-removable buffer cannot be closed.'
         );
     }
 
@@ -140,14 +190,14 @@ final class bootstrap_output_buffer_guard_test extends \advanced_testcase {
      * spins forever (a PHP-FPM worker is lost per occurrence). Each drain body
      * must therefore `break` as soon as it cannot make progress.
      *
-     * The root bootstrap (config.php) is deliberately excluded: it is governed by
-     * a separate approval and is replaced by the CI template during PHPUnit runs.
-     * This test covers the ULMS plugin and theme trees the stabilisation owns.
+     * The scan includes the tracked root config.php (now that its correction is
+     * authorised) as well as every ULMS plugin and theme file, so the same
+     * invariant is enforced across the whole ULMS-owned surface.
      */
     public function test_every_buffer_drain_loop_has_a_forward_progress_escape(): void {
         $bad = [];
 
-        foreach ($this->ulms_plugin_theme_php_files() as $path) {
+        foreach ($this->ulms_php_files() as $path) {
             $source = file_get_contents($path);
             if ($source === false) {
                 continue;
@@ -280,5 +330,63 @@ final class bootstrap_output_buffer_guard_test extends \advanced_testcase {
         sort($files);
 
         return $files;
+    }
+
+    /**
+     * Runs a subprocess with a hard wall-clock timeout.
+     *
+     * The bootstrap-drain regression must FAIL, not hang, if the forward-progress
+     * escape is ever removed, so the subprocess is bounded. The poll loop always
+     * sleeps and always honours a deadline, so the harness itself can never spin.
+     *
+     * @param string[] $command Command and arguments (no shell is used).
+     * @param int $timeout Seconds before the child is killed.
+     * @return array{out:string,code:int,timedout:bool}
+     */
+    private function run_bounded_subprocess(array $command, int $timeout = 15): array {
+        $descriptors = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
+        $proc = proc_open($command, $descriptors, $pipes);
+        if (!is_resource($proc)) {
+            return ['out' => '', 'code' => -1, 'timedout' => false];
+        }
+
+        fclose($pipes[0]);
+        stream_set_blocking($pipes[1], false);
+        stream_set_blocking($pipes[2], false);
+
+        $out = '';
+        $exitcode = null;
+        $deadline = microtime(true) + $timeout;
+
+        // Bounded poll: the loop condition is the wall-clock deadline, so it can
+        // never run unconditionally, and it always sleeps between checks.
+        while (microtime(true) <= $deadline) {
+            $out .= (string)stream_get_contents($pipes[1]);
+            $out .= (string)stream_get_contents($pipes[2]);
+
+            $status = proc_get_status($proc);
+            if (!$status['running']) {
+                $exitcode = (int)$status['exitcode'];
+                break;
+            }
+            usleep(50000);
+        }
+
+        $timedout = ($exitcode === null);
+        if ($timedout) {
+            proc_terminate($proc, 9);
+        }
+
+        $out .= (string)stream_get_contents($pipes[1]);
+        $out .= (string)stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        $closecode = proc_close($proc);
+
+        return [
+            'out' => $out,
+            'code' => $exitcode ?? $closecode,
+            'timedout' => $timedout,
+        ];
     }
 }
